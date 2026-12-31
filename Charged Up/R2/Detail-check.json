@@ -1,0 +1,78 @@
+{
+  "boolean_ms": 88701.452,
+  "budget_exceeded": false,
+  "budget_s": 240,
+  "checked": 209,
+  "count": 0,
+  "interferences": [],
+  "ms": 1254.87,
+  "pairs_below_threshold": 0,
+  "pairs_candidate": 447,
+  "pairs_cleared": 87,
+  "pairs_excluded": 1,
+  "pairs_intersected": 360,
+  "pairs_not_checked": 0,
+  "skipped_pairs": 0,
+  "slowest": [
+    {
+      "a": "Fillet2 (am-3480:3/4IN Compliant Wheel FINAL Overmold:1)",
+      "b": "<2in Wheel Intergrated Hub Design>-<CirPattern1> (am-3480:3/2in Wheel Intergrated 0500 HEX Hub:1)",
+      "boolean_ms": 6364.142,
+      "ms": 6364.152,
+      "tessellate_ms": 0
+    },
+    {
+      "a": "Fillet2 (am-3480:4/4IN Compliant Wheel FINAL Overmold:1)",
+      "b": "<2in Wheel Intergrated Hub Design>-<CirPattern1> (am-3480:4/2in Wheel Intergrated 0500 HEX Hub:1)",
+      "boolean_ms": 6347.196,
+      "ms": 6347.202,
+      "tessellate_ms": 0
+    },
+    {
+      "a": "Fillet2",
+      "b": "<2in Wheel Intergrated Hub Design>-<CirPattern1>",
+      "boolean_ms": 6335.583,
+      "ms": 6335.594,
+      "tessellate_ms": 0
+    },
+    {
+      "a": "Fillet2 (am-3480:9/4IN Compliant Wheel FINAL Overmold:1)",
+      "b": "<2in Wheel Intergrated Hub Design>-<CirPattern1> (am-3480:9/2in Wheel Intergrated 0500 HEX Hub:1)",
+      "boolean_ms": 6292.194,
+      "ms": 6292.207,
+      "tessellate_ms": 0
+    },
+    {
+      "a": "Fillet2 (am-3480:2/4IN Compliant Wheel FINAL Overmold:1)",
+      "b": "<2in Wheel Intergrated Hub Design>-<CirPattern1> (am-3480:2/2in Wheel Intergrated 0500 HEX Hub:1)",
+      "boolean_ms": 6159.183,
+      "ms": 6159.192,
+      "tessellate_ms": 0
+    },
+    {
+      "a": "Fillet2 (am-3480:8/4IN Compliant Wheel FINAL Overmold:1)",
+      "b": "<2in Wheel Intergrated Hub Design>-<CirPattern1> (am-3480:8/2in Wheel Intergrated 0500 HEX Hub:1)",
+      "boolean_ms": 6141.086,
+      "ms": 6141.095,
+      "tessellate_ms": 0
+    },
+    {
+      "a": "Fillet2 (am-3480:10/4IN Compliant Wheel FINAL Overmold:1)",
+      "b": "<2in Wheel Intergrated Hub Design>-<CirPattern1> (am-3480:10/2in Wheel Intergrated 0500 HEX Hub:1)",
+      "boolean_ms": 6097.856,
+      "ms": 6097.865,
+      "tessellate_ms": 0
+    },
+    {
+      "a": "Fillet2 (am-3480:6/4IN Compliant Wheel FINAL Overmold:1)",
+      "b": "<2in Wheel Intergrated Hub Design>-<CirPattern1> (am-3480:6/2in Wheel Intergrated 0500 HEX Hub:1)",
+      "boolean_ms": 6021.559,
+      "ms": 6021.568,
+      "tessellate_ms": 0
+    }
+  ],
+  "tessellate_ms": 0,
+  "threads": 16,
+  "truncated": false,
+  "unchecked": []
+}

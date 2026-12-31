@@ -1,0 +1,33 @@
+# cad/advantagescope.yaml: made by 'cad2ascope init'. Edit signals, ratios and directions with the software lead.
+# Reference: docs/PLAN.md §6.3 in the cad2ascope repo.
+
+robot:
+  name: "2423-Drivetrain"
+  folder: Robot_2423-Drivetrain
+  # onshape_url: paste the assembly URL here
+  configuration: "Export=AdvantageScope"
+  version: latest
+  origin_frame: ascope_origin
+
+signals:                # values robot code provides, in SI units
+  {}
+
+joints:                 # only these mates move in AdvantageScope; ratio is relative to the parent part
+  {}
+
+mesh:
+  triangle_budget: 300000
+  exclude_names: ["*screw*", "*bolt*", "*nut*", "*washer*", "*rivet*", "*bhcs*", "*shcs*", "*fhcs*"]
+  min_part_size_mm: 6
+  keep_detail: ["*bumper*"]           # never simplified, e.g. bumper numbers
+
+cameras:
+  frame_prefix: cam_
+  photonvision_calibrations: assets/photonvision
+  fallback: {resolution: [1280, 800], fov_deg: 70}
+
+frames:
+  frame_prefix: frame_
+
+codegen:
+  java_package: frc.robot.generated

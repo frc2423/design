@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2423 • Reach study</title>
+<style>body{max-width:980px;margin:3vh auto;padding:0 18px;background:#f3f6fa;color:#182e43;font:16px system-ui}h1{letter-spacing:-1px;margin:.3em 0}button{font:inherit;padding:7px 14px;border:none;background:#214c84;color:white;border-radius:6px;margin:3px}button:hover{background:#147673}svg{background:white;border-radius:12px;max-height:63vh;width:100%;display:block;margin:12px 0}input{width:65%;vertical-align:middle}output{font-weight:600}p{line-height:1.45}</style>
+<b>2423 &nbsp; / &nbsp; CHARGED UP &nbsp; • &nbsp; R1</b><h1>Upright cone reach</h1>
+<button onclick="pose(0)">Stow</button><button onclick="pose(1093.728)">Middle</button><button onclick="pose(1209.876,true)">Shelf</button><button onclick="pose(1617.139)">High</button>
+<svg viewBox="0 0 960 850" role="img" aria-label="Side elevation showing robot, moving slides, cone target and field datums">
+<g transform="translate(210 800) scale(10 -10)">
+<path d="M-20 0H73 M-20 78H73" stroke="#a2afbe" stroke-width=".2"/>
+<path d="M61 0V78" stroke="#da472d" stroke-width=".22" stroke-dasharray="1 1"/>
+<g id="field" fill="#95a4b8"></g>
+<path d="M-11.4 3V9 M7.5 3V25" stroke="#273545" stroke-width="1.6"/>
+<circle cx="-10" cy="2" r="2"/><circle cx="10" cy="2" r="2"/><rect x="-16.1" y="1.625" width="32.2" height="4.75" fill="#2354ac"/>
+<g id="lift" transform="translate(-12.2 8) rotate(41)"></g>
+<path d="M8.15 14.25L56.2 56.019" stroke="#147673" stroke-width=".18" stroke-dasharray=".6 .6"/>
+<g id="head"><path d="M-3.9 -1V8.5H2.7V0" stroke="#ec6036" stroke-width="1.3" fill="none"/>
+<path id="cone" d="M-4.1875 -8.125H4.1875V-7.5H2.6L.5 4.6875H-.5L-2.6 -7.5H-4.1875Z" fill="#ffc42c" opacity=".8"/>
+<g fill="#15b7ab" stroke="#244557" stroke-width=".18"><circle cx="-2.6683" cy="-1.3306" r="2"/><circle cx="2.6683" r="2"/></g></g></g>
+<g font-family="system-ui" font-size="18" fill="#324966"><text x="18" y="44">78 in height limit</text><text x="830" y="45" fill="#ba3f21">48 in out</text><text x="18" y="90" id="caption"/><text x="18" y="119" id="margin"/><text x="18" y="835">Floor  /  +X forward  /  dimensions in inches</text></g></svg>
+<label>Stroke <input id="stroke" type="range" min="0" max="1617.139" step=".001" oninput="draw()"> <output id="read"></output></label>
+<p>Slide through travel with the selected field reference fixed. Yellow shows the cone at the practice pickup offset. Its taper is illustrative. The shelf view assumes a centered pickup. Grid views align the selected node with the roller midpoint. Extend away from the grid before driving in. This projection does not test collisions or grip.</p>
+<script>
+const el=id=>document.getElementById(id), c=Math.cos(41*Math.PI/180),s=Math.sin(41*Math.PI/180)
+function pose(mm,shelf=false){
+el('stroke').value=mm
+let x=8.15+mm*c/25.4,g=mm===1093.728?x-22.75:16.45
+el('field').innerHTML=shelf?'<rect x="'+(x-6.5)+'" y="36.875" width="13" height=".5"/>':'<rect x="'+g+'" width="45" height="2"/><rect x="'+(g+22.75-.83)+'" width="1.66" height="34"/><rect x="'+(g+39.75-.83)+'" width="1.66" height="46"/>'
+draw()}
+function draw(){let mm=+el('stroke').value,u=mm/25.4,x=8.15+c*u,z=14.25+s*u
+el('lift').innerHTML=['#273545','#15b7ab','#ffad28','#ec6036'].map((col,i)=>'<rect x="'+u*i/3+'" y="-1" width="31" height="2" fill="'+col+'" stroke="#142637" stroke-width=".1"/>').reverse().join('')
+el('head').setAttribute('transform','translate('+x+' '+z+')')
+el('cone').style.display=mm<150?'none':''
+el('read').textContent=mm.toFixed(2)+' mm'
+el('caption').textContent='Intake center X '+x.toFixed(2)+'   /   front axle Z '+z.toFixed(2)
+el('margin').textContent='Leading tread to limit   '+(61-x-4.668313).toFixed(3)+' in'}
+pose(1617.139)
+</script></html>

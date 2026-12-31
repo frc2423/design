@@ -1,0 +1,203 @@
+{
+  "tool": "cad2ascope",
+  "tool_version": "0.4.1",
+  "source": {
+    "input": "scope-test.zip",
+    "sha256": "62a8851044d80e07e92e5a283523728ed1c372f89fabfed27a5b1dd349e38e40",
+    "onshape_url": null,
+    "configuration": "Export=AdvantageScope",
+    "version": "latest",
+    "onshape": null
+  },
+  "robot": {
+    "name": "2423-Drivetrain",
+    "folder": "Robot_2423-Drivetrain",
+    "origin_frame": "ascope_origin",
+    "ftc": false
+  },
+  "origin_flipped": false,
+  "signals": [],
+  "wpilib": 2026,
+  "base": {
+    "file": "model.glb",
+    "links": [
+      "root",
+      "belly_pan",
+      "ascope_origin",
+      "back_bumper",
+      "front_bumper",
+      "part_5_3",
+      "part_5_4",
+      "part_5_1",
+      "part_5",
+      "b_tube_2_x1_x17_5__1",
+      "part_8_1",
+      "part_1_3",
+      "kraken_x60_brushless_motor_3",
+      "kraken_x60_brushless_motor__1__3",
+      "7113k611_ring_terminals_31",
+      "7113k611_ring_terminals_27",
+      "7113k611_ring_terminals_29",
+      "7113k611_ring_terminals_28",
+      "kraken_x44_brushless_motor__1__3",
+      "7113k611_ring_terminals_26",
+      "7113k611_ring_terminals_25",
+      "7113k611_ring_terminals_30",
+      "7113k611_ring_terminals_24",
+      "part_2_1",
+      "part_9_3",
+      "part_10_1",
+      "socket_head_cap_screw__10_32_x_2_5_16",
+      "socket_head_cap_screw__10_32_x_2_5_17",
+      "socket_head_cap_screw__10_32_x_2_5_18",
+      "socket_head_cap_screw__10_32_x_2_5_19",
+      "socket_head_cap_screw__10_32_x_2_5_15",
+      "mate_connector_1_2",
+      "part_8",
+      "part_1_1",
+      "kraken_x60_brushless_motor_1",
+      "kraken_x60_brushless_motor__1__1",
+      "7113k611_ring_terminals_15",
+      "7113k611_ring_terminals_14",
+      "7113k611_ring_terminals_12",
+      "7113k611_ring_terminals_10",
+      "kraken_x44_brushless_motor__1__1",
+      "7113k611_ring_terminals_11",
+      "7113k611_ring_terminals_9",
+      "7113k611_ring_terminals_8",
+      "7113k611_ring_terminals_13",
+      "part_2",
+      "part_9_1",
+      "part_10",
+      "socket_head_cap_screw__10_32_x_2_5_8",
+      "socket_head_cap_screw__10_32_x_2_5_5",
+      "socket_head_cap_screw__10_32_x_2_5_7",
+      "socket_head_cap_screw__10_32_x_2_5_9",
+      "socket_head_cap_screw__10_32_x_2_5_6",
+      "mate_connector_1_3",
+      "a_tube_2_x1_x17_5_",
+      "part_5_5",
+      "part_1_2",
+      "mk5n_swerve_corner_2",
+      "kraken_x60_brushless_motor_2",
+      "7113k611_ring_terminals_19",
+      "7113k611_ring_terminals_16",
+      "kraken_x60_brushless_motor__1__2",
+      "7113k611_ring_terminals_23",
+      "7113k611_ring_terminals_21",
+      "kraken_x44_brushless_motor__1__2",
+      "7113k611_ring_terminals_22",
+      "7113k611_ring_terminals_20",
+      "7113k611_ring_terminals_18",
+      "7113k611_ring_terminals_17",
+      "part_4_1",
+      "part_7_1",
+      "part_9_2",
+      "socket_head_cap_screw__10_32_x_2_5_12",
+      "socket_head_cap_screw__10_32_x_2_5_11",
+      "socket_head_cap_screw__10_32_x_2_5_10",
+      "socket_head_cap_screw__10_32_x_2_5_14",
+      "socket_head_cap_screw__10_32_x_2_5_13",
+      "mate_connector_1",
+      "part_5_2",
+      "part_1",
+      "mk5n_swerve_corner",
+      "kraken_x60_brushless_motor",
+      "7113k611_ring_terminals",
+      "7113k611_ring_terminals_3",
+      "kraken_x60_brushless_motor__1_",
+      "7113k611_ring_terminals_4",
+      "7113k611_ring_terminals_1",
+      "kraken_x44_brushless_motor__1_",
+      "7113k611_ring_terminals_5",
+      "7113k611_ring_terminals_2",
+      "7113k611_ring_terminals_6",
+      "7113k611_ring_terminals_7",
+      "part_4",
+      "part_7",
+      "part_9",
+      "socket_head_cap_screw__10_32_x_2_5",
+      "socket_head_cap_screw__10_32_x_2_5_3",
+      "socket_head_cap_screw__10_32_x_2_5_4",
+      "socket_head_cap_screw__10_32_x_2_5_1",
+      "socket_head_cap_screw__10_32_x_2_5_2",
+      "mate_connector_1_1",
+      "a_tube_2_x1_x17_5__1",
+      "b_tube_2_x1_x17_5_"
+    ],
+    "source_triangles": 961756,
+    "triangles": 299932,
+    "bytes": 10991184
+  },
+  "components": [],
+  "frozen_joints": [],
+  "cameras": [],
+  "frames": [],
+  "triangles_total": 299932,
+  "mesh": {
+    "triangle_budget": 300000,
+    "source_triangles": 961756,
+    "after_filters": 943476,
+    "after_cleanup": 788342,
+    "output_triangles": 299932,
+    "per_part_cap": 8607,
+    "capped_parts": 21,
+    "excluded_by_pattern": {
+      "*screw*": 20
+    },
+    "excluded_triangles": 18280,
+    "too_small_parts": 0,
+    "too_small_triangles": 0,
+    "keep_detail_parts": 2,
+    "clustered_mesh_files": [
+      "_"
+    ],
+    "largest_kept_parts": [
+      {
+        "name": "Belly_Pan",
+        "triangles": 191584
+      },
+      {
+        "name": "_",
+        "triangles": 43377
+      },
+      {
+        "name": "Part_1_1",
+        "triangles": 43286
+      },
+      {
+        "name": "Part_1",
+        "triangles": 43286
+      },
+      {
+        "name": "A_Tube_2_x1_x17_5_",
+        "triangles": 38852
+      },
+      {
+        "name": "B_Tube_2_x1_x17_5_",
+        "triangles": 34924
+      },
+      {
+        "name": "Part_10",
+        "triangles": 17074
+      },
+      {
+        "name": "Part_9",
+        "triangles": 17066
+      },
+      {
+        "name": "Part_9_1",
+        "triangles": 13786
+      },
+      {
+        "name": "Part_7",
+        "triangles": 13786
+      }
+    ]
+  },
+  "warnings": [
+    "No joints are listed in ..\\cad2ascope-check\\cad\\advantagescope.yaml, so the whole robot is one solid model.",
+    "24 part(s) still have default names (part_1, part_10, part_10_1, part_1_1, part_1_2 ...). Give them clear names in Onshape so reports are readable.",
+    "The PhotonVision calibration folder 'assets/photonvision' does not exist, so every camera uses the fallback resolution and field of view. Fix cameras.photonvision_calibrations in the config."
+  ]
+}

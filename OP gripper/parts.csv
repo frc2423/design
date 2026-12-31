@@ -1,0 +1,53 @@
+Source,Part (inches),Qty
+Buy,330-5M-9,2
+Buy,450-5M-9,2
+Buy,500-5M-9,1
+Cut shaft,1/2 RH tapped L1.776,1
+Cut shaft,1/2 RH tapped L1.876,2
+Cut shaft,1/2 RH tapped L22.124,1
+Cut shaft,1/2 RH tapped L4.3,4
+Cut shaft,1/2 RH tapped L7.736,1
+Cut stock,1.75 x .0625 CF tube L19.90,1
+Cut stock,Silicone 1.75 ID L19.86,1
+Laser 6061,Bearing bridge,1
+Laser 6061,Fixed arch drive,1
+Laser 6061,Fixed arch idle,1
+Laser 6061,Fork lower,1
+Laser 6061,Fork upper,1
+Laser 6061,Wrist rail,2
+Library,bearing,18
+Library,nut,11
+Library,screw 0.25,2
+Library,screw 0.3125,36
+Library,screw 0.5,24
+Library,screw 0.75,24
+Library,screw 2,3
+Library,screw 2.25,8
+Library,washer,84
+Library,wheel,8
+Library,x44,2
+Print,16T 20DP SplineXS W0.36,2
+Print,20T 5M RH W0.386,10
+Print,5M guide flange,20
+Print,60T 20DP RH W0.36,2
+Print,64T 20DP RH W0.36,1
+Print,Axle spacer L0.079,1
+Print,Axle spacer L0.089,9
+Print,Axle spacer L0.165,2
+Print,Axle spacer L0.168,2
+Print,Axle spacer L0.17,1
+Print,Axle spacer L0.184,2
+Print,Axle spacer L0.3,2
+Print,Axle spacer L0.609,1
+Print,Axle spacer L0.709,2
+Print,Bonded hex hub,2
+Print,Bridge post L1.15,3
+Print,Deck tie L1.25,8
+Print,End cap L0.125,18
+Print,Hub spacer L0.212,8
+Print,Keeper boss L0.063,36
+Print,Spline spacer L0.19625,1
+Print,Spline spacer L0.20125,1
+Print,Spline spacer L0.69075,1
+Print,Spline spacer L0.69575,1
+Print,Wrist sleeve L7.11,1

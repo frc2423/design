@@ -1,0 +1,212 @@
+# FRC mechanical design guide
+
+Use the [FRCDesign learning course](https://frcdesign.org/learning-course/) as the starting point for Onshape work. The notes below translate its setup and two stages into team practice. Follow the team's manufacturing priorities and the current design brief when course examples use different hardware or processes.
+
+For a redesign, recover the required behavior, interface dimensions and acceptance tests from the brief and prior work. Separate those requirements from choices made in the last CAD model. Sketch alternatives, compare their tradeoffs and record why the selected concept fits. Use prior CAD for measurements and comparison. Build the new feature tree from the functional layout.
+
+## Part selection and manufacturing priorities
+
+For each part, use the first option that meets the load, fit, weight, durability and service requirements. These are the team's available options, in order of preference.
+
+1. **Off-the-shelf parts we already own.** Check team inventory, available quantities and reusable assemblies before designing a custom part. Flag uncertain stock in the bill of materials (BOM).
+2. **3D-printed parts.** The team has extensive printing capacity. Default to printing custom parts when feasible. Choose material and print orientation for the loads, account for heat and creep, and test critical fits with a small sample. Specify fastener retention, print settings that affect strength and any required supports.
+3. **Laser-cut aluminum.** Use for flat parts that need more stiffness, load capacity or dimensional stability than a practical print can provide. Design around available sheet thicknesses and mark holes that need drilling, reaming or tapping.
+4. **Laser-cut or CNC-routed polycarbonate.** Choose the process to suit the sheet and available equipment. For routed profiles, allow for cutter radius and tool access.
+
+Record the source or manufacturing method for each BOM item. If none of these options meets the requirements, identify the constraint and discuss it with the team before assuming access to another process.
+
+## Start with the mechanism
+
+- Research comparable builds on [Chief Delphi](https://www.chiefdelphi.com/) and review relevant [FRCDesign](https://frcdesign.org/) lessons. Use current FIRST drawings for field and game-piece geometry and manufacturer drawings for purchased parts.
+- Define reference planes, operating positions, loads, contact points, direction of motion and travel limits before designing the structure. Keep field fixtures and game pieces as reference geometry outside the production assembly.
+- State how distances are measured. Distinguish shaft centers, working surfaces, projected distances and true spacing. Check the entire swept path, including hardware, motors and wiring.
+- Trace power through every gear mesh and belt. Confirm speed, torque and direction at each output. For compliant mechanisms, estimate compression through the full motion and validate contact with a prototype.
+
+## Team 2423 full-robot workflow
+
+Use the [2026 Main Robot](https://cad.onshape.com/documents/5261ba5e9c008f076372f51a/w/021103eb77ab090e29ae797e/e/92b7f048eff9292d64bdbf33) as the primary architecture reference. Carry forward the useful checks from earlier robots below. The current brief, team stock and season rules determine the actual hardware and dimensions.
+
+### Start every new robot with 2423 Configurable Drivetrain
+
+1. Insert [2423 Configurable Drivetrain V19](https://cad.onshape.com/documents/a00806cf8fc9f2098b1d63ee/v/fa3cc451cdf587d5f5e916b0/e/1548eab9dae75d0b4ffde957) or a newer team-approved version as a linked subassembly inside the season's **Drivetrain Assembly**. V19 adds the configurable cad2ascope origin. Record the version selected. The [2026 Drivetrain Assembly](https://cad.onshape.com/documents/6dda527a45fc8cc4cb823bd5/v/a6bfd55be4fb686493da90b4/e/2ef0e6b6ae726f61a20464b4) illustrates the structure using V18.
+2. Set the six physical inputs and the **Front Direction** selector explicitly. Compare candidate footprints against mechanism travel, bumper fit, field access and available modules. Verify the resulting geometry against current rules. The library's input ranges describe what the model accepts.
+
+| Configuration input | 2026 installed example | Check on the new robot |
+|---|---|---|
+| Width | 28 in | Inside span and side mechanism clearance |
+| Length | 26 in | Front and rear packaging and approach distance |
+| Bumper Offset Front | 2.5 mm | Front frame gap and attachment access |
+| Bumper Offset Sides | 0.4 in | Side gaps and corner fit |
+| Bumper Ground Clearance | 1.625 in | Height from the floor at operating ride height |
+| Drop Chassis | Off | Floor, belly pan and mechanism clearance |
+| Front Direction | −Y based on the front bumper | Added after 2026. Choose −Y, +X, +Y or −X in drivetrain coordinates with programming. |
+
+3. V19 inherits regeneration errors in the 26 × 26 in default configuration. Check Group 1, Mirror 1 and Circular pattern 2 with the chosen dimensions before relying on the model. Read back the inserted instance settings before laying out mechanisms. Confirm module type, handedness and orientation at all four corners. The 2026 assembly used two MK5n A and two MK5n B modules. Check the inventory each season.
+4. Keep the module assemblies, perimeter members, belly pan and bumpers supplied by the configurable assembly together. Add season-specific crossmembers, bumper mounts, battery retention, electronics and other brackets in the surrounding drivetrain document. Check the nested BOM before adding any of these items twice. If the shared assembly cannot support a required interface, document the limitation before changing the library.
+
+The **Front Direction** list rotates the local X and Y axes of `ascope_origin` about +Z. It leaves geometry, bumper names and mates unchanged. Confirm the exported forward direction against the actual robot and the software coordinate convention before calibrating cameras. The origin references the belly pan connector with a vertical offset of −1.75 in in the standard frame and −0.75 in in the dropped frame. Recheck both offsets against the wheel contact plane when changing the pan, wheels or modules.
+
+### Share geometry across subsystem documents
+
+- Keep **Main Sketches** and **Main Robot** together in the top-level document. Fix a named main sketch origin. Establish the floor, frame edge, belly pan and robot center planes from the chosen drivetrain geometry. Keep the main layout independent of downstream mechanism details to avoid circular references.
+- Separate context, space allocation, mechanism side views, cross sections and motor or belt planes into named sketches. Carry forward the robot-limit and handoff sketches from the [2024 Main Robot](https://cad.onshape.com/documents/438ff5c88827846eddcebcc2/w/d2ba88c08dbe29bc87c55e9c/e/38e4c98440737d972f8fd932). When a frame dimension changes, check these sketches against the configured base before updating downstream links.
+- Give each substantial subsystem a document with **[Subsystem] Parts**, **[Subsystem] Assembly** and an assembly BOM. Derive only the relevant geometry from a named version of Main Sketches. The 2026 drivetrain, intake, indexer, shooter and hopper all reference the main document. Use a named origin or Origin Cube in each subsystem and fasten the assembly to the shared origin or its actual mounting interface.
+- Group parts that move together. Put moving mates and travel limits inside the owning assembly. Use separate assemblies for independently serviced units such as roller stacks, as in the [2026 shooter](https://cad.onshape.com/documents/683e1518552f7a9d6b9b01d7/v/5ca0ec335ad325861cfd9e7c/e/9edcd55bb1d5be7cf13d4376). Put relations spanning mechanisms at the lowest assembly containing both.
+
+### Review the integrated robot
+
+- Retain the [2025 Top Level Robot](https://cad.onshape.com/documents/635083fd1f889dbdfc8ef30a/w/10f0abef829305daecb617ed/e/c0fca5c6d6f210ea658ca790) practice of separate **Context** assemblies for field interactions. Insert the linked robot with the relevant field geometry and game pieces. Check approach, handoff, operation and withdrawal without adding field parts to the production BOM.
+- Review electrical and vision packaging alongside mechanical CAD. Model the battery removal path, breaker access, power distribution, controller mounts and wire routing space. Place camera view geometry at the intended lens position, pitch and yaw. Check for occlusion through motion. Keep view cones, mocks and layout origins out of production quantities and mass.
+- When replacing a mechanism, inspect every top-level mate and relation for references to the previous instance, including suppressed instances. Exercise the replacement through travel. Review active mockups, duplicated alternatives and linked versions before releasing a BOM. Record the chosen configuration and the tested robot revision.
+
+### cad2ascope and AdvantageScope compatibility
+
+Apply the [cad2ascope season setup](https://github.com/FRC1076/cad2ascope/blob/main/templates/robot-repo/docs/robot-model/P1-season-setup.md) to every new robot. Design reusable subsystems for this workflow from the outset. The [author's Onshape checklist](https://www.chiefdelphi.com/t/announcing-cad2ascope-go-from-onshape-to-advantagescope-more-easily/526951/9) explains the conventions.
+
+1. **Export configuration.** Give the main robot assembly an `Export` list with `Full` as the default and `AdvantageScope` as the lightweight view. Pass the selection through to child assemblies where suppression differs. Suppress field and game-piece references, view cones, mockups, wiring, belts, chains and cosmetic detail that the visualization does not need. Hidden parts can still export. Keep the parts that carry required connectors and joints.
+2. **Robot frame.** Include exactly one explicit mate connector named `ascope_origin` on the drivetrain. Locate it at the frame perimeter center projected onto the wheel contact plane. Its +X points forward, +Y left and +Z up. Verify it after changing chassis size, drop or wheel diameter. Reuse the drivetrain's connector when present. Check the exported frame before adding a connector at another assembly level.
+3. **Grounding.** In the exported robot fix exactly one physical drivetrain part. Constrain all other bodies to the appropriate rigid or moving group. Keep reusable assemblies free to position in their parent. If a layout origin was fixed during design, transfer grounding to the drivetrain for export and check for extra grounded origins, loose parts or disconnected branches.
+4. **Mechanism movement.** Use a limited Revolute or Slider for each independent motion to visualize. Assign robot-wide unique names such as `j_intake_pivot` and `j_elevator_stage1`. Use lowercase letters, digits and underscores after `j_`. Planar, Cylindrical, Parallel and Ball mates cannot represent these motions in cad2ascope. For a closed linkage, retain one driving joint and fasten the other joints in the export configuration. Link coupled elevator sliders with a Linear Relation. Verify directions and ratios relative to the parent stage.
+5. **Cameras and measurements.** Attach `cam_<PhotonVisionName>` at each lens center with +X looking out of the lens and +Z up. Match the camera name exactly. Place `frame_<name>` connectors at code reference points such as `frame_turret_pivot`. Attach each connector to the part it follows.
+6. **Zero and validation.** Agree on sensor zero with programming. Set every `j_` mate to its code zero and save the main assembly Named Position `ascope_zero`. Restore it before exporting `AdvantageScope` as URDF with GLTF meshes, Coarse resolution and “Export rigid subassemblies as a single link” off. Run `cad2ascope inspect export.zip`, confirm every intended joint reports `MOVES`, and investigate unexpected fixed or disconnected links and cut loops. Check the origin, front direction, camera views and full sweep in AdvantageScope. Keep joint names and order, units, ratios and offsets aligned with `cad/advantagescope.yaml` and the robot code. Repeat after changing a linked version or replacing a mechanism.
+
+## Krayola CAD and High Fidelity Block CAD
+
+Choose the level of detail that answers the current design question. For a new robot or a major redesign, compare layouts first, then resolve the shared geometry of the chosen layout. For a local revision, reuse the existing layout and revisit only the interfaces affected by the change.
+
+### Krayola CAD — Which layout should we pursue?
+
+Chief Delphi also calls this **Crayola CAD** or **Cartoon CAD**. [Torrance’s design progression](https://www.chiefdelphi.com/t/progression-of-cad/440533/2) shows how a team can turn a side sketch into a movable 3D concept. [KrayonCAD](https://www.chiefdelphi.com/t/announcing-krayoncad-a-robot-planning-library-for-onshape/444484) is an optional Onshape library of configurable subsystem models for this stage.
+
+1. Start with scaled side and plan sketches. Use the same robot origin, field references, bumper envelope and game-piece dimensions for each concept.
+2. Give each subsystem a distinct color and a few simple solids. Keep moving groups separate. Show stowed, operating and extended poses, the space swept between them and the game-piece path through each handoff. Label assumptions and reserve space for undecided mechanisms.
+3. Compare reach, packaging, handoffs, likely collisions, complexity and prototype risk. Skip fastener patterns, tooth profiles and lightening pockets. If a concept depends on grip, compression or timing, run a focused physical test in parallel.
+4. Save comparable views, the reason for choosing a layout and the questions still open. Move on when the team can explain how the robot performs each task and where each subsystem fits. [Team 5892’s architecture comparison](https://www.chiefdelphi.com/t/frc-5892-energy-heros-2025-build-thread-open-alliance/479209?page=2) illustrates how to make provisional geometry visible during this decision.
+
+### High Fidelity Block CAD — What must each subsystem fit?
+
+[Team 3005’s High Fidelity Block CAD presentation](https://www.chiefdelphi.com/t/3005-robochargers-high-fidelity-block-cad/470483) describes using a precise shared model to communicate design intent, accommodate changes and start electrical planning early. Apply that approach by making the geometry that affects other designers accurate first.
+
+1. Drive the selected concept from constrained master sketches. Establish shared planes, pivot and shaft axes, contact surfaces, travel limits, mounting faces and handoff locations. Give each shared dimension one source.
+2. In block CAD, represent purchased parts with simple reference geometry. Use discs at the correct diameter, width and axial pitch for wheels, cylinders for rollers, and a cylinder or box with a mounting face and shaft for a motor. Locate bearings with shaft axes, seats and flange clearances. Omit individual bearing solids unless a clearance question requires an envelope. Reserve space for connectors, wire bends, battery removal and tool access. Label proxies as references and keep them out of the BOM and fabrication exports.
+3. Check the integrated model in all critical poses. For example, a belt may clear the frame in side view while its pulley flange hits a neighboring bearing support. Inspect an axial section through the shaft, locate the belt plane and reserve room for the flange, spacer and retaining screw before assigning the plate design.
+4. Publish a named layout revision and identify who owns each shared interface. In Onshape, use **Derived** to bring the needed block bodies, datums or layout sketches into the detailed subsystem Part Studio. Reference stable faces and axes, keep dependencies flowing from layout to detail, and avoid copying dimensions by hand. [Chief Delphi’s block CAD discussion](https://www.chiefdelphi.com/t/block-cad-best-practices/504524) covers the tradeoffs of splitting work across documents.
+5. As detailed assemblies replace blocks, overlay them at the shared origin and check for departures from the reserved space. Resolve interface changes upstream, update linked versions and recheck neighboring systems. Exclude reference blocks from mass, BOM and manufacturing exports. Finish the hardware, tolerance, motion and fabrication checks below before release.
+
+## Onshape workflow
+
+### Course setup
+
+- Organize the document by subsystem. Name the layout, Part Studios and assemblies by function. Use the compatibility check to diagnose slow graphics and simplified component configurations for large assemblies. [Documents](https://frcdesign.org/learning-course/course-setup/new-to-onshape/documents-page/) · [Performance](https://frcdesign.org/learning-course/course-setup/new-to-onshape/performance-tuning/)
+- Keep Part Studios focused on layouts, interfaces and custom parts. Insert purchased components (COTS) directly in the **assembly** using FRCDesignApp and FRCDesignLib. Match the configuration to team stock and verify the mounting geometry against vendor drawings. Use Onshape Standard Content for common hardware. [Part library](https://frcdesign.org/learning-course/course-setup/required-course-tools/part-library/)
+- Use the [FRCDesign recommended custom features](https://frcdesign.org/learning-course/course-setup/required-course-tools/featurescripts/) wherever applicable. Check the library for an existing tool before drawing equivalent geometry or writing a replacement. If a tool cannot meet a requirement, record the reason and the alternative used.
+
+### Choosing and checking Onshape features
+
+| Design task | Preferred tool | What to verify |
+|---|---|---|
+| Separate frame members | Extrude Individual, then Tube Converter | One solid per cut member, correct tube axis, open ends, wall thickness, inside clearance and anchor holes. Disable automatic hole patterns when the joint needs a custom pattern. |
+| Plate profiles | Fillet All Edges | Select the broad plate face, exclude functional corners and inspect each intended radius. Keep the laser-cut profile constant through the thickness. |
+| Plate pocketing | Team 2471 Part Lighten | Sketch rib centerlines along load paths. Set perimeter width, rib width and corner size for each plate. Include removable gearbox supports in the review. |
+| Shafts and splines | Robot Shaft and Robot Spline Profile | Confirm the stock profile, clocking, end operations, usable length and fits at each interface. |
+| Spacers and standoffs | Robot Spacer | Drive lengths from mating faces or shared dimensions. Check bore, outside diameter and contact area. Include thin keepers, pinion spacers and structural standoffs. Add secondary holes after generating the spacer blank. |
+| Timing belts and chains | Belt & Chain Gen | Use coplanar pitch circles and the correct belt or chain plane. Check pitch, width, integer tooth or link count, wrap, tensioning range and clearance to flanges and adjacent parts. |
+
+Prefer individually editable features in the Part Studio for dimensions teammates will tune. When a custom feature calls a library tool internally, expose the important inputs, identify the library and version, and document where to edit it. Distinguish nested calls from standalone features in the handoff.
+
+### Team 2471 Part Lighten defaults
+
+Use these starting dimensions for aluminum plates. All values are in inches.
+
+| Feature | Default | How to measure |
+|---|---:|---|
+| Rib width | 0.140 in | Full width across the rib |
+| Aluminum around bearings | 0.200 in | Radially outward from the bearing seat edge. Add 0.400 in to the seat diameter for the protected circle. |
+| Circle around fastener holes | Ø0.300 in | Total diameter of the protected area centered on each hole |
+| Outer contour offset | 0.125 in | Inward from the finished outside edge to the pocket |
+
+Keep the hole protection circle separate from the pocket corner diameter. Where the feature uses a shared offset, add protected sketch regions or local overrides for bearings and holes. Verify the remaining material after regeneration. Enlarge the protected area where needed to support the full washer, spacer, bearing flange or other loaded interface.
+
+### Conserve the team's annual Onshape API allowance
+
+- **Plan before connecting.** Start with the supplied links, saved source, configuration records and prior results. Use zero API calls for documentation or local analysis when those inputs suffice. For larger jobs estimate the reads, writes, configuration checks and export polls before starting. Track actual requests by operation, including retries, in the shared client. Treat this as a local count, not the team's remaining balance.
+- **Read once and reuse.** Fetch a robot assembly once per revision and configuration with the mate and connector data needed for the review. Use that response for the subsystem inventory, occurrence transforms, mates and source references. Deduplicate linked documents and elements before opening them. Fetch a child feature tree only when the assembly leaves a specific question unanswered.
+- **Share results across scripts.** Cache the OpenAPI schema by server and API version, and library definitions by pinned version. Reuse these for parameter types, examples and troubleshooting. For CAD data, key cached results by document, version or microversion, element, configuration and request options. Keep private data in an ignored local cache without credentials or headers. Invalidate affected workspace results after edits or upstream changes. Running duplicate requests in parallel still consumes calls.
+- **Prepare edits locally.** Check units, formulas, limits, parameter types and expected geometry before submitting. Skip unchanged writes. Combine related edits where supported and use patterns for repeated components. Inspect returned IDs, feature states and revision tokens before requesting the same information again. Preserve native editability, fresh revision checks and conflict protection.
+- **Combine verification.** In one read-only FeatureScript evaluation per tested configuration where practical, collect dimensions, body counts, clearances and collisions. Reuse the results for reports and previews. Test the baseline and cases that exercise changed behavior. For example, check each front direction and include a dropped chassis in one case instead of repeating every direction at every frame size. Preserve required fit, motion and release checks.
+- **Avoid repeated remote work.** Read FeatureScript notices before retrying a failed edit. After a timeout, reconcile the result before resubmitting a write. Save translation job IDs, poll with increasing delays and a stopping point, and reuse downloaded files for local checks. For CAD-only reviews, skip exports unless needed to answer the request. Stop when the requested evidence is complete.
+
+### Editing Onshape through the API
+
+- Confirm the document, workspace and target element before writing. Preserve unrelated tabs and user edits. Capture a known working revision, check for intervening changes before updates or restores, and test risky changes in a separate workspace.
+- Load credentials through the configured workflow. Never open or display the secrets file, print credentials or signed headers, or put them in source control.
+- Resolve the actual Feature Studio and exported feature from a pinned version. A similarly named Part Studio may only be an example. Check the feature specification, source and a configured example for required queries, enum types, lookup paths, units and defaults normally supplied by the UI. Two tools can use different types for the same visible option.
+- After each logical change, check compilation, dependent feature states and the linked assembly. For a generic regeneration error, open **FeatureScript notices** for the affected Part Studio and trace the first failed precondition. Refresh face and sketch selections after topology changes. Verify that each selection still resolves to the intended geometry.
+- Compare the saved source with the live revision and measure the resulting solids. Check actual lengths, bores, offsets and counts even after a clean rebuild. If a change fails, protect concurrent work and restore the last working state before handing off.
+
+### Stage 1 — From layout to assembly
+
+1. Agree on the robot origin and axes with software. A common origin is the drivebase center at floor level. In the course workflow, place Origin Cube first in each Part Studio. Use its mate connectors as shared references and exclude reference geometry from manufacturing quantities. [Top-down design](https://frcdesign.org/learning-course/stage1/1d/top-down-design/)
+2. Sketch the robot envelope, field interfaces and mechanism travel in a Main Layout Sketch Part Studio. Use side and plan views to locate axes, mounting points and working surfaces. Show extreme poses with construction geometry. Keep detailed profiles and hole patterns downstream. Fully constrain the sketches and use symmetry, patterns and named dimensions for shared relationships. [Layout sketches](https://frcdesign.org/learning-course/stage1/1d/layout-sketch/)
+3. Use Derived to bring only the needed layout sketches into each subsystem Part Studio. Model related parts together. Project shared interfaces with Use, offset sketch planes from stable datums and mirror repeated geometry. Name features and parts, group features in folders and assign materials for mass estimates. [Part Studios](https://frcdesign.org/learning-course/stage1/1d/part-modeling/)
+4. Locate plate holes first. Build the outline around their required edge margins with tangent arcs and lines. Preserve material between loaded holes. Pattern repeated mounting holes from the actual interface and check the pilot and fastener clearances. [Plate workflow](https://frcdesign.org/learning-course/stage1/1a/section2-exercise1/)
+5. Choose a motor and reduction from the required output speed and torque under load. Multiply stage ratios and allow for losses. Check gear pitch diameters, tooth compatibility and direction. Set belt or chain centers from pitch, tooth counts and an available integer length using the course calculator functions. Generate the run with Belt & Chain Gen and verify the count, wrap, alignment and tension adjustment. [Gears](https://frcdesign.org/learning-course/stage1/1b/gears/) · [Belts](https://frcdesign.org/learning-course/stage1/1b/belts/) · [Chain](https://frcdesign.org/learning-course/stage1/1b/chain/)
+6. Insert parts together at their modeled positions by accepting the insert dialog before placing them in the viewport. Group rigid parts with their origin reference and Fasten that reference to the assembly origin. Use Replicate or patterns for repeated hardware and check every resulting stack. Combine rigid subassemblies with limited Revolute or Slider mates at the moving interfaces. Drag through the travel and inspect remaining degrees of freedom. [Assembly](https://frcdesign.org/learning-course/stage1/1d/assembly-modeling/) · [Moving assemblies](https://frcdesign.org/learning-course/stage2/2b/assembly/)
+7. Reserve space for bumpers, battery access, electronics and wiring before pocketing the frame. Keep the battery low and secure. Review connector access and cable routing with electrical teammates and check current rules for bumper geometry and attachment. [Subsystem workflow](https://frcdesign.org/learning-course/stage1/1e/introduction/)
+
+### Stage 1 — Frame, gearbox and subsystem exercises
+
+- **Frame geometry.** Constrain one corner of a rectangular frame around the module envelope. Mirror the rails and crossmembers about the centerlines. For angled frames, use a side sketch to control the slope and joint locations. After converting the extrusions to tubes, check that each cut member is a separate part and that the frame sits at the intended height. [Drivetrain frame](https://frcdesign.org/learning-course/stage1/1a/section1-exercise4/) · [Triangle frame](https://frcdesign.org/learning-course/stage1/1a/section1-exercise6/)
+- **Gussets and joints.** Project the tube holes into the gusset sketch and build the perimeter around the joint. In the assembly, check the actual grip length of each rivet and the space for the setting tool. Where a through-bolt could crush thin tubing, fit a block inside the tube across the bolt row. Chamfer its entry and check the bore alignment in section view. [Gussets](https://frcdesign.org/learning-course/stage1/1a/section2-exercise2/) · [Rivets](https://frcdesign.org/learning-course/stage1/1a/section3-exercise1/) · [Crush blocks](https://frcdesign.org/learning-course/stage1/1c/exercise4/)
+- **Gearbox packaging.** Draw pitch circles to establish shaft centers and separate outside envelopes for collision checks. For a two-stage reduction, place the first driven gear and second pinion on the same intermediate shaft. Check both mesh planes in section. For a belt output, align pulley grooves and leave room to install the belt. Keep the motor screws accessible after fitting the transmission. [Two-stage gearbox](https://frcdesign.org/learning-course/stage1/1b/exercise2/) · [Gear and belt gearbox](https://frcdesign.org/learning-course/stage1/1b/exercise3/) · [Flipped gearbox](https://frcdesign.org/learning-course/stage1/1c/exercise5/)
+- **Direction and torque transfer.** An equal-tooth external gear pair reverses rotation at the same speed. Use this when two outputs need opposite directions and trace each branch to its working surface. For printed pulleys, check for a compatible metal hub or pinion insert to carry torque and resist bore wear. [Direction swap](https://frcdesign.org/learning-course/stage1/1c/exercise6/) · [Printed pulley interfaces](https://frcdesign.org/learning-course/stage1/1c/exercise3/)
+- **Telescoping mechanisms.** Choose guide blocks before setting the gap between nested tubes. Check guide engagement at full extension and the clearance between the moving stage and its retaining hardware at full retraction. Use a section view through the retention bolt to verify its path. [Telescoping hook](https://frcdesign.org/learning-course/stage1/1c/exercise4/)
+- **Centering and spacing.** In plan view, mirror one wheel about the desired piece centerline to control the opening. Check whether the contact directions guide an offset piece toward the center. Where several spacers share a thickness, evaluate a printed block with aligned bores to simplify assembly. [Indexer centering](https://frcdesign.org/learning-course/stage1/1c/exercise8/) · [Vertical rollers](https://frcdesign.org/learning-course/stage1/1c/exercise7/)
+- **Robot integration.** Lay out electronics with room for plugs, wire bends and inspection. Model the bumper profile along the frame and check access to its mounts. Wait until design review is complete to pocket the bellypan and plates. Preserve mounting lands and continuous ribs between supports. [Electronics](https://frcdesign.org/learning-course/stage1/1e/electronics/) · [Bumpers](https://frcdesign.org/learning-course/stage1/1e/exercise4/) · [Bellypan pocketing](https://frcdesign.org/learning-course/stage1/1e/exercise3/)
+
+### Stage 2 — Apply the workflow to mechanisms
+
+- **Intakes.** Sketch the game-piece path first, including off-center entry, handoff and any bumper crossing. Place rollers around that path and check contact velocity at each surface. Maximize capture width within the available envelope. Match roller compliance to the piece and test grip before increasing compression. For floor pickup, the course suggests starting near twice maximum robot speed at the roller surface. For stationary pickup, size speed from transfer time and available torque. Protect exposed structure and provide a sensor location. [Intake rules](https://frcdesign.org/learning-course/stage2/2c/intake-golden-rules/) · [Rollers](https://frcdesign.org/learning-course/stage2/2c/rollers/)
+- **Roller and pivot choices.** Compare a driven shaft with a fixed axle carrying a roller on bearings. A fixed axle can brace the sides. For a moving arm, consider transmitting roller power through the pivot axis to keep the motor on the base. Check arm torque, impact loads, backlash and access to the tensioner at both travel limits. [Pivot drive](https://frcdesign.org/learning-course/stage2/2c/zombie-axles/) · [Tensioning](https://frcdesign.org/learning-course/stage2/2b/tensioning/)
+- **Shooters.** Start with the desired trajectory and exit speed. Relate wheel diameter and RPM to surface speed, then test slip, compression, wrap and spin. Keep the structure stiff and pulleys close to bearings. Check recovery between shots and isolate friction from misalignment or spacers rubbing outer races. [Exit velocity](https://frcdesign.org/learning-course/stage2/2a/exit-velocity/) · [Friction](https://frcdesign.org/learning-course/stage2/2a/friction-efficiency/)
+- **Elevators.** Lay out stage overlap, guides, cable paths, anchors and tensioning access before placing the gearbox and crossmembers. Check stage synchronization and cable clearance at both limits. Use limited Slider mates and a Linear Relation matching the actual rigging ratio. [Rigging](https://frcdesign.org/learning-course/stage2/2d/rigging/) · [Assembly](https://frcdesign.org/learning-course/stage2/2d/assembly/)
+
+### Stage 2 — Motion and adjustment checks
+
+- **Shooter repeatability.** Compare exit speed and spin across the expected range of piece sizes. Check how shaft deflection changes the gap under load. Keep both bearing locations for a belt run on one plate where practical to reduce accumulated alignment error. [Compression and wrap](https://frcdesign.org/learning-course/stage2/2a/compression-wrap/) · [Spin control](https://frcdesign.org/learning-course/stage2/2a/spin-control/) · [Friction](https://frcdesign.org/learning-course/stage2/2a/friction-efficiency/)
+- **Dead axle pivots.** Compare tube diameters for bending stiffness, mass and available bushing sizes. Check play at the end of the arm when reversing direction. Inspect hub fit, sprocket alignment and chain slack separately. Reserve a straight run for an inline tensioner or allow the drive mount to slide. [Strength](https://frcdesign.org/learning-course/stage2/2b/strength/) · [Backlash](https://frcdesign.org/learning-course/stage2/2b/backlash/) · [Tensioning](https://frcdesign.org/learning-course/stage2/2b/tensioning/)
+- **Cascade elevators.** Let the guide block geometry set the spacing between stages. Trace each cable from anchor to clamp and check the clamp fasteners against the crossmember. For a shared cable with one adjustable end, release the clamp during tensioning so both sides can equalize, then secure it and verify stage alignment. [Elevator blocks](https://frcdesign.org/learning-course/stage2/2d/elevator-blocks/) · [Cable clamps](https://frcdesign.org/learning-course/stage2/2d/cable-clamp/) · [Cable ends](https://frcdesign.org/learning-course/stage2/2d/cable-ends/)
+
+### Review and iteration
+
+Change a driving dimension in a test workspace and verify that the dependent parts, transmission and mates update together. Restore the intended value, inspect the assembly and compare the result with the functional brief. Review the feature tree for fragile references and repeated work. Ask a teammate to check the design and record what to practice next. [Self-review](https://frcdesign.org/learning-course/stage1/1a/focusing-on-improvement/) · [Next steps](https://frcdesign.org/learning-course/next-steps/)
+
+## Design for weight, stiffness and service
+
+- Start with a compact perimeter around the required interfaces. Connect bearings, mounting points and structural members with continuous ribs. Give each loaded spacer mount a direct path into a bearing boss, crossmember or substantial perimeter rib. Add a diagonal brace where a mount would otherwise sit on a flexible tab.
+- After filleting and pocketing, compare every hole with the intended pattern. Check that each circular hole has a closed boundary and full support under the washer, spacer end or bearing flange. Measure minimum material from the bore edge to the exterior, to pockets and to neighboring holes separately. Inspect both faces where recesses differ. Review a labeled plan view of each plate.
+- Set margins from load, material, thickness, manufacturing tolerance and bearing or fastener requirements. Record the tightest margins and their locations. Compare mass or volume before and after pocketing and check stiffness separately. A closed hole alone does not establish adequate support.
+- Keep the motor inside the frame where possible. Clock the actual motor model to check the mounting pattern, pilot, wire exit, connector access, shaft shoulder and blind-hole depth. Leave a path to install and remove the motor.
+- Support loaded gear shafts on both sides of the gears and pulleys. A removable bearing plate on through-bolted standoffs gives access for assembly. Check the standoffs against the full gear outside diameters, belt runs and pulley flanges.
+- Preserve functional inside dimensions when increasing plate thickness. Recalculate the shaft ends, spacers, motor offset, gear and pulley planes, bolt lengths and thread engagement together. Derive related positions from shared datums where possible.
+
+## Model the real parts and hardware
+
+- Never hand-model a purchased component for realistic CAD. Use the configured library model or, if unavailable, the manufacturer's CAD. In Onshape, insert the source part or subassembly into the target assembly. Do not derive or instantiate purchased components in the mechanism Part Studio, including through FeatureScript. Mate one instance to the intended interface and pattern repeated instances where appropriate. Exclude block proxies when inserting the detailed parts.
+- Check included accessories, body dimensions, hub width, bore orientation, shaft length, mounting pattern and anchor holes. Keep vendor files alongside the generator. If no suitable model is available, flag the missing part and retain only a labeled planning envelope until an accurate source is available.
+- Check both the across-flats and across-corners dimensions of rounded hex stock against bearing IDs. Include bearing width and flange thickness. Keeper washers should overlap the flange and leave the inner race free. Size their stand-offs to the actual flange.
+- Flag equal nominal shaft and bore diameters for a tolerance check. Compare the largest permitted shaft with the smallest permitted bore for a slip fit and test actual stock. Check that rotating spacers contact the intended race and clear the seal and stationary hardware.
+- Provide axial retention on both ends of each cut shaft. Account for the motor shaft separately. Walk from shoulder to washer through bearings, gears, pulleys and every spacer. Check each sum against the available length and allow for actual tolerances and shimming. A missing spacer behind the pinion can leave the gear free to move.
+- Include tube plugs, their anchors through the tube walls, plate bolts, nuts, washers and every spacer in CAD and the BOM. Keep hardware clear of the game piece. Check tube corner radii and weld seams against plug stock.
+- Use tapped holes where the plate material and engagement permit. Subtract the washer, stand-off and unthreaded stack from under-head screw length. Verify usable thread depth, bottoming clearance and protrusion. Distinguish clearance holes from tap drills in the DXFs and machining notes. Model smooth threaded interfaces consistently.
+
+## Rebuild and check
+
+State what was verified and where. Distinguish a Part Studio interference check, a rigid assembly insertion and a moving assembly tested through travel. Identify simplified gears, pulley cores, threads and vendor envelopes. A toothed belt over a smooth core can establish packaging but cannot validate tooth engagement. Keep simplified geometry out of fabrication exports until the working profiles and fits are verified.
+
+1. Work inside the project folder. Keep the native CAD reference, source and parameters, vendor inputs, STEP, DXFs, print-ready 3MF or STL files, hardware BOM, spacer list, machining notes and preview together. Record the Onshape document and version links or keep the native SolidCraft file and build123d generator as applicable. Use relative paths and document units. Validate generators in a scratch copy to protect approved exports.
+2. Assert dimensions, angle, belt centers, gear pitch distances, bearing alignment, plate thicknesses, axial sums and hardware counts. Read exported DXFs back to verify units, hole counts, coordinates and diameters.
+3. For printed parts, check the exported mesh in the slicer for scale, orientation, wall thickness and unsupported features. For sheet parts, verify the profile against the selected stock and cutting process.
+4. Run a full interference check in the native assembly. In Onshape, check representative poses and travel limits. For SolidCraft, import the final STEP and inspect unchecked pairs, skipped bodies and time limits. Measure critical fits and inspect an isometric view. Detailed vendor models may take several minutes. Check the pending result before repeating an import. An independent build123d intersection check helps isolate problems.
+5. Review access for bolts, shafts and tools. A static interference pass only establishes fit at the modeled pose. Verify gear mesh through rotation, belt tension, strength, wire clearance and game-piece compression separately.
+6. Regenerate BOM and cut lists from final geometry. Reconcile CAD bodies with physical items. Count a modeled screw head and shank together and check for accessories already included in purchased assemblies. Group spacers by bore, outside diameter, length, material and secondary operations. Mark spacer lists as subsets of the BOM. Compare ZIP entries with the working files before retiring obsolete revisions. Keep one approved package per project. Respect live CAD lock files and save exports out of temporary folders.

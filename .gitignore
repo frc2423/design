@@ -1,0 +1,5 @@
+secrets.txt
+/.deps/
+__pycache__/
+*.pyc
+/OP gripper/cache/
