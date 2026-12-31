@@ -46,7 +46,7 @@ Use the [2026 Main Robot](https://cad.onshape.com/documents/5261ba5e9c008f076372
 
 The **Front Direction** list rotates the local X and Y axes of `ascope_origin` about +Z. It leaves geometry, bumper names and mates unchanged. Confirm the exported forward direction against the actual robot and the software coordinate convention before calibrating cameras. The origin references the belly pan connector with a vertical offset of −1.75 in in the standard frame and −0.75 in in the dropped frame. Recheck both offsets against the wheel contact plane when changing the pan, wheels or modules.
 
-For layout work in 3D Builds, use the adjustable copy in [Configurable Drivetrain](Configurable%20Drivetrain/README.md) in place of a generated frame. It has the same inputs except Drop Chassis. Its README says how to place it in a robot, and which details are guesses. The Onshape library remains the source of truth.
+For layout work in 3D Builds, use the adjustable copy in [Configurable Drivetrain](Configurable%20Drivetrain/README.md) in place of a generated frame. It has the same inputs, with some ranges guessed. Its README says how to place it in a robot, and which details are guesses. The Onshape library remains the source of truth.
 
 ### Share geometry across subsystem documents
 

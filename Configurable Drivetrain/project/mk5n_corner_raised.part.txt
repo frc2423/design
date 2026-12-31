@@ -1,0 +1,11 @@
+partdown 3
+part "MK5n Swerve Corner, raised" {
+  // rough: the export names no material, so printing is a guess
+  material "PETG"
+  made by print
+  or made by machine, material "6061-T6"
+  color "#5fa73d"
+  // Corner for the standard frame height
+  body = import("mk5n_corner_raised.step")
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
