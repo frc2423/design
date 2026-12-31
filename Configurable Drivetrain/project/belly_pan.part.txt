@@ -1,0 +1,55 @@
+partdown 3
+part "Belly Pan" {
+  material "6061-T6"
+  color "#eaeaea"
+  made by laser
+  or made by cnc_router, material "Polycarbonate" (density: 1200 kg/m3)
+  param width = 27 inch in 22..34 inch "Frame width"
+  param length = 26 inch in 22..34 inch "Frame length"
+  param thick = 0.08 inch in 0.04..0.25 inch "Thickness"
+  let hx = width / 2
+  let hy = length / 2
+  // Each corner is cut away for a module. These points keep their distance from the frame corner at every size
+  sketch outline_plan on xy {
+    corner = polygon([[hx - 6.8 inch, hy + 1 inch], [hx - 6.8 inch, hy - 1.1 inch], [hx - 5.6 inch, hy - 1.1 inch], [hx - 5.6 inch, hy - 6.3635 inch], [hx - 2.991 inch, hy - 7.7 inch], [hx + 1 inch, hy - 7.7 inch], [hx + 1 inch, hy + 1 inch]], corner: [0, 0.375 inch, 0.375 inch, 0.375 inch, 0.375 inch, 0, 0])
+    side = corner + mirror(corner, across: y)
+    sheet = rect(width, length) - side - mirror(side, across: x)
+  }
+  sheet = extrude(outline_plan, thick, down: true)
+  // Half-inch mounting grid for electronics, kept clear of the module cutouts
+  sketch grid_plan on xy {
+    zone_right = polygon([[0, 0], [hx - 3.25 inch, 0], [hx - 3.25 inch, hy - 9.4058 inch], [hx - 7.25 inch, hy - 7.3686 inch], [hx - 7.25 inch, hy - 2.75 inch], [0, hy - 2.75 inch]])
+    zone_top = zone_right + mirror(zone_right, across: y)
+    dots = repeat(circle(d: 0.202 inch), at: spread(zone_top + mirror(zone_top, across: x), step: 0.5 inch, margin: 0, center: [0, 0]))
+  }
+  grid_holes = cut(grid_plan)
+  // Rivet holes into the middle of each rail. The rail's grid is centered on a hole at some lengths and between two at others, so the spacing is 1 in or 1.5 in to meet its holes
+  let rail_y = floor((length - 8.9 inch) / 0.5 inch) + 1
+  let rail_x = floor((width - 8.9 inch) / 0.5 inch) + 1
+  let odd_y = rail_y - 2 * floor(rail_y / 2)
+  let odd_x = rail_x - 2 * floor(rail_x / 2)
+  let side_n = odd_y * (2 * floor((hy - 7.85 inch) / 1 inch) + 1) + (1 - odd_y) * (2 * floor((hy - 8.6 inch) / 1.5 inch) + 2)
+  let end_n = odd_x * (2 * floor((hx - 6.95 inch) / 1 inch) + 1) + (1 - odd_x) * (2 * floor((hx - 7.7 inch) / 1.5 inch) + 2)
+  let side_step = 1.5 inch - odd_y * 0.5 inch
+  let end_step = 1.5 inch - odd_x * 0.5 inch
+  sketch rivet_plan on xy {
+    sides = repeat(circle(d: 0.202 inch), at: grid(center: [0, 0], count: [2, side_n], step: [width - 1 inch, side_step]))
+    ends = repeat(circle(d: 0.202 inch), at: grid(center: [0, 0], count: [end_n, 2], step: [end_step, length - 1 inch]))
+  }
+  rivet_holes = cut(rivet_plan)
+  // rough: slots between the grid and the rails. Their spacing rule is read from one exported size, and the small corner cutouts are left out
+  let end_slots = floor((hx - 7.565 inch - 0.75 inch) / 1.296 inch) + 1
+  let side_slots = floor((hy - 9.24 inch - 1.05 inch) / 1.296 inch) + 1
+  sketch slot_plan on xy {
+    end_one = rect(0.625 inch, 0.25 inch, corner: 0.06 inch)
+    end_set = repeat(end_one, at: grid(center: [0.438 inch + (end_slots - 1) * 0.648 inch, hy - 1.85 inch], count: [end_slots, 2], step: [1.296 inch, 0.65 inch]))
+    side_one = rect(0.25 inch, 0.625 inch, corner: 0.06 inch)
+    side_set = repeat(side_one, at: grid(center: [hx - 2.35 inch, 0.859 inch + (side_slots - 1) * 0.648 inch], count: [2, side_slots], step: [0.65 inch, 1.296 inch]))
+    neck_set = repeat(side_one, at: grid(center: [hx - 6.35 inch, hy - 4.223 inch], count: [2, 3], step: [0.65 inch, 1.296 inch]))
+    quarter = end_set + side_set + neck_set
+    half = quarter + mirror(quarter, across: y)
+    slots = half + mirror(half, across: x)
+  }
+  slots = cut(slot_plan)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
