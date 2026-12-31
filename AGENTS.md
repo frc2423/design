@@ -1,6 +1,6 @@
 # FRC mechanical design guide
 
-Use the [FRCDesign learning course](https://frcdesign.org/learning-course/) as the starting point for Onshape work. The notes below translate its setup and two stages into team practice. Follow the team's manufacturing priorities and the current design brief when course examples use different hardware or processes.
+Iterate locally in [3D Builds](#local-iteration-in-3d-builds) first, then finish the design in Onshape. Use the [FRCDesign learning course](https://frcdesign.org/learning-course/) as the starting point for Onshape work. The notes below translate its setup and two stages into team practice. Follow the team's manufacturing priorities and the current design brief when course examples use different hardware or processes.
 
 For a redesign, recover the required behavior, interface dimensions and acceptance tests from the brief and prior work. Separate those requirements from choices made in the last CAD model. Sketch alternatives, compare their tradeoffs and record why the selected concept fits. Use prior CAD for measurements and comparison. Build the new feature tree from the functional layout.
 
@@ -70,9 +70,43 @@ Apply the [cad2ascope season setup](https://github.com/FRC1076/cad2ascope/blob/m
 5. **Cameras and measurements.** Attach `cam_<PhotonVisionName>` at each lens center with +X looking out of the lens and +Z up. Match the camera name exactly. Place `frame_<name>` connectors at code reference points such as `frame_turret_pivot`. Attach each connector to the part it follows.
 6. **Zero and validation.** Agree on sensor zero with programming. Set every `j_` mate to its code zero and save the main assembly Named Position `ascope_zero`. Restore it before exporting `AdvantageScope` as URDF with GLTF meshes, Coarse resolution and “Export rigid subassemblies as a single link” off. Run `cad2ascope inspect export.zip`, confirm every intended joint reports `MOVES`, and investigate unexpected fixed or disconnected links and cut loops. Check the origin, front direction, camera views and full sweep in AdvantageScope. Keep joint names and order, units, ratios and offsets aligned with `cad/advantagescope.yaml` and the robot code. Repeat after changing a linked version or replacing a mechanism.
 
+## Local iteration in 3D Builds
+
+Use **3D Builds**, Claude's CAD artifact type, for design iterations before Onshape. It replaces SolidCraft for all new work. Settle the layout and custom part geometry here, then move to Onshape for library parts, team documents, final mates and release. Skip this step for a small change to a design that already lives in Onshape.
+
+The existing `.solidcraft` files and their scripts stay as records of past projects. Do not convert them or build new work on them unless asked.
+
+### Set up a design
+
+1. Create one design from the 3D Builds artifact type for each robot or mechanism. Follow the instructions the type supplies. Its language and commands change between releases, so read them again instead of relying on memory. If 3D Builds is unavailable in the session, say so and ask before using another CAD tool.
+2. Record the design link in the project folder's notes, with what it covers and the version last reviewed. Designs start private. Its owner has to share it before teammates can open it.
+3. Use the robot axes from this guide: +X forward, +Y left, +Z up, with floor Z at zero. Set the design's units to imperial and write each dimension in the unit it was given in.
+
+### Build the model
+
+- Put each dimension that several parts use in one shared layout file as a named, labeled parameter with a sensible range. Have the other parts read it from there.
+- Draw each custom part in its own file. Group parts that move together into a subassembly. Use slider and revolute joints with travel limits, link coupled elevator stages by their ratio, and save named poses for stowed, operating and extended positions.
+- Follow the Krayola CAD and High Fidelity Block CAD stages below. Label simplified gears, belts, motors and other envelopes as references. Import manufacturer STEP files for purchased parts when the detail matters.
+- Give each part its real material and manufacturing method, using the team's order of preference.
+
+### Check before leaving 3D Builds
+
+- Run the exact interference check at each named pose, then check the joints through travel. The quick overlap check that runs with every build uses meshes and can miss small overlaps. Treat an unknown or timed-out result as unchecked.
+- Joint limits are independent. Where one joint restricts another, such as lift against wrist angle, record the allowed combinations and check them separately.
+- Report stress tests and simulations as estimates. They do not replace the prototype and load checks in this guide.
+
+### Move to Onshape
+
+1. Export the design as STEP at a named pose, normally the joint zero. The file is in millimeters and keeps part names and subassemblies. Read it back and compare the solid count and overall size with the design.
+2. Save the STEP and a copy of the design's source files in the project folder with the notes, so the repository holds the version that was handed over.
+3. Import the STEP into Onshape as a reference. It carries no parameters, sketches or joints. Rebuild the layout and custom parts as native features from the shared dimensions, insert purchased parts from the library, recreate the mates and limits, and overlay the result on the reference to find differences.
+4. Name one source of truth. After the handoff, Onshape holds the released design. For another concept round, update the 3D Builds design first and carry the changed dimensions across once.
+
+One planned import uses far fewer Onshape API calls than iterating there. Follow the API allowance rules below.
+
 ## Krayola CAD and High Fidelity Block CAD
 
-Choose the level of detail that answers the current design question. For a new robot or a major redesign, compare layouts first, then resolve the shared geometry of the chosen layout. For a local revision, reuse the existing layout and revisit only the interfaces affected by the change.
+Choose the level of detail that answers the current design question. For a new robot or a major redesign, compare layouts first, then resolve the shared geometry of the chosen layout. Work through both stages in 3D Builds before opening Onshape. For a local revision, reuse the existing layout and revisit only the interfaces affected by the change.
 
 ### Krayola CAD — Which layout should we pursue?
 
@@ -90,7 +124,7 @@ Chief Delphi also calls this **Crayola CAD** or **Cartoon CAD**. [Torrance’s d
 1. Drive the selected concept from constrained master sketches. Establish shared planes, pivot and shaft axes, contact surfaces, travel limits, mounting faces and handoff locations. Give each shared dimension one source.
 2. In block CAD, represent purchased parts with simple reference geometry. Use discs at the correct diameter, width and axial pitch for wheels, cylinders for rollers, and a cylinder or box with a mounting face and shaft for a motor. Locate bearings with shaft axes, seats and flange clearances. Omit individual bearing solids unless a clearance question requires an envelope. Reserve space for connectors, wire bends, battery removal and tool access. Label proxies as references and keep them out of the BOM and fabrication exports.
 3. Check the integrated model in all critical poses. For example, a belt may clear the frame in side view while its pulley flange hits a neighboring bearing support. Inspect an axial section through the shaft, locate the belt plane and reserve room for the flange, spacer and retaining screw before assigning the plate design.
-4. Publish a named layout revision and identify who owns each shared interface. In Onshape, use **Derived** to bring the needed block bodies, datums or layout sketches into the detailed subsystem Part Studio. Reference stable faces and axes, keep dependencies flowing from layout to detail, and avoid copying dimensions by hand. [Chief Delphi’s block CAD discussion](https://www.chiefdelphi.com/t/block-cad-best-practices/504524) covers the tradeoffs of splitting work across documents.
+4. Publish a named layout revision and identify who owns each shared interface. In 3D Builds, have the detailed parts read the shared layout file. In Onshape, use **Derived** to bring the needed block bodies, datums or layout sketches into the detailed subsystem Part Studio. Reference stable faces and axes, keep dependencies flowing from layout to detail, and avoid copying dimensions by hand. [Chief Delphi’s block CAD discussion](https://www.chiefdelphi.com/t/block-cad-best-practices/504524) covers the tradeoffs of splitting work across documents.
 5. As detailed assemblies replace blocks, overlay them at the shared origin and check for departures from the reserved space. Resolve interface changes upstream, update linked versions and recheck neighboring systems. Exclude reference blocks from mass, BOM and manufacturing exports. Finish the hardware, tolerance, motion and fabrication checks below before release.
 
 ## Onshape workflow
@@ -204,9 +238,9 @@ Change a driving dimension in a test workspace and verify that the dependent par
 
 State what was verified and where. Distinguish a Part Studio interference check, a rigid assembly insertion and a moving assembly tested through travel. Identify simplified gears, pulley cores, threads and vendor envelopes. A toothed belt over a smooth core can establish packaging but cannot validate tooth engagement. Keep simplified geometry out of fabrication exports until the working profiles and fits are verified.
 
-1. Work inside the project folder. Keep the native CAD reference, source and parameters, vendor inputs, STEP, DXFs, print-ready 3MF or STL files, hardware BOM, spacer list, machining notes and preview together. Record the Onshape document and version links or keep the native SolidCraft file and build123d generator as applicable. Use relative paths and document units. Validate generators in a scratch copy to protect approved exports.
+1. Work inside the project folder. Keep the native CAD reference, source and parameters, vendor inputs, STEP, DXFs, print-ready 3MF or STL files, hardware BOM, spacer list, machining notes and preview together. Record the 3D Builds design link and the Onshape document and version links. Keep a copy of the 3D Builds source files and any build123d generator as applicable. Use relative paths and document units. Validate generators in a scratch copy to protect approved exports.
 2. Assert dimensions, angle, belt centers, gear pitch distances, bearing alignment, plate thicknesses, axial sums and hardware counts. Read exported DXFs back to verify units, hole counts, coordinates and diameters.
 3. For printed parts, check the exported mesh in the slicer for scale, orientation, wall thickness and unsupported features. For sheet parts, verify the profile against the selected stock and cutting process.
-4. Run a full interference check in the native assembly. In Onshape, check representative poses and travel limits. For SolidCraft, import the final STEP and inspect unchecked pairs, skipped bodies and time limits. Measure critical fits and inspect an isometric view. Detailed vendor models may take several minutes. Check the pending result before repeating an import. An independent build123d intersection check helps isolate problems.
+4. Run a full interference check in the native assembly. In Onshape, check representative poses and travel limits. In 3D Builds, run the exact interference check at each named pose and inspect anything it reports as unknown or unchecked. Measure critical fits and inspect an isometric view. Detailed vendor models may take several minutes. Check the pending result before repeating an import. An independent build123d intersection check helps isolate problems.
 5. Review access for bolts, shafts and tools. A static interference pass only establishes fit at the modeled pose. Verify gear mesh through rotation, belt tension, strength, wire clearance and game-piece compression separately.
 6. Regenerate BOM and cut lists from final geometry. Reconcile CAD bodies with physical items. Count a modeled screw head and shank together and check for accessories already included in purchased assemblies. Group spacers by bore, outside diameter, length, material and secondary operations. Mark spacer lists as subsets of the BOM. Compare ZIP entries with the working files before retiring obsolete revisions. Keep one approved package per project. Respect live CAD lock files and save exports out of temporary folders.
