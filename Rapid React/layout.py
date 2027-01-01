@@ -54,7 +54,8 @@ WHEEL = 2.0                                     # 4 in stealth wheel radius, fee
 TURN = WHEEL + BALL - SQUEEZE                   # wheel center to ramp or hood
 FEED = (-1.0, FLOOR + TURN)
 FLY = (FEED[0] + 2 * (WHEEL + (BALL - SQUEEZE) / 2), FEED[1] + 4.7)
-LEAN, LEAN_S = 22.5, 42.0                       # nose down, and height of the new bar in the robot, when the stowed intake hits the old bar
+CUSHION = 35.0                                 # intake held this far down from stowed when the old bar hits it
+LEAN, LEAN_S = 2.0, 38.1                        # nose down, and height of the new bar in the robot, at that moment
 EXIT = 72.0                                     # exit angle above level. Hood slots: 66 to 80
 
 
@@ -127,7 +128,7 @@ def build():
     P("i_bar", n="Crash bar, 2x1", k="frame", s="bar", g="intake", pl="side", **c((CRASH[0] + .25, CRASH[1] + 1)), **dict(zip(("u2", "v2"), r2(stow((CRASH[0] - .25, CRASH[1] - 1))))), t=1, w0=-12.9, w1=12.9)
     P("i_side", n="Intake side plate", k="poly", s="plate", g="intake", pl="side", of=["i_roll", "i_bar0", "i_pivot"], m=.45, w0=12.95, w1=13.2, mir=True)
     P("i_bar0", n="Crash bar screws", k="guide", s="circle", g="intake", pl="side", **c(CRASH), d=1.6, w0=12.95, w1=13.2, mir=True)
-    P("i_up", n="Stow stop, takes the hit from the old bar", k="printed", s="poly", g="", pl="side", pts=[[-8.8, 17], [-7.72, 17], [-7.72, 18.8], [-8.66, 18.8]], w0=12.25, w1=13.3, mir=True)
+    P("i_up", n="Stow stop, backup for the hit", k="printed", s="poly", g="", pl="side", pts=[[-8.8, 17], [-7.72, 17], [-7.72, 18.8], [-8.66, 18.8]], w0=12.25, w1=13.3, mir=True)
     P("i_pad", n="Down stop, rests on the bumper", k="printed", s="poly", g="intake", pl="side", pts=[r2(stow(p)) for p in ((-15.8, 6.05), (-14.1, 6.05), (-14.1, 6.95), (-15.8, 7.1))], w0=12.6, w1=13.5, mir=True)
     P("i_arm2", n="Upper roller plate", k="poly", s="plate", g="intake", pl="side", of=["i_roll", "i_bar1", "i_roll2b"], m=.3, w0=7.1, w1=7.35, mir=True)
     P("i_bar1", n="Crash bar screws, inner", k="guide", s="circle", g="intake", pl="side", **c(CRASH), d=1.6, w0=7.1, w1=7.35, mir=True)
@@ -187,10 +188,10 @@ def build():
            ("tip", "Tip back", 8, SWING, "The winches pay out. The robot's own weight rolls the arms onto the stop and points the telescopes at the next bar."),
            ("hook", "Hook the next bar", TRAVEL, SWING, "The springs push the hooks up past the next bar. The slope on the hook moves the robot aside, and it settles back under the bar."),
            ("swing", "Swing across", t(REACH[1]), 0, "The winches pull. The old bar drops out of the tipping arms, and the robot swings under the new one."),
-           ("lean", "Stop on the old bar", t(LEAN_S), 0, "The intake stays stowed. When the robot swings back, the intake's side plates hit the bar it just left, which stops the swing. The winches then let out a little at the bottom of each swing and pull at its ends, which takes out the rest."),
+           ("lean", "Stop on the old bar", t(LEAN_S), 0, "The intake is held 35 degrees out. When the robot swings back, its crash bar end hits the bar the robot just left. The motor gives way at a set torque, so the intake folds in about 12 degrees and takes the energy out of the swing."),
            ("again", "Pull up again", 0, 0, "Same as on the mid bar. Repeat once more for the traversal bar, and finish hanging on the tipping arms.")]
     for i, (k, n, v, w, say) in enumerate(pos):
-        put("positions/" + k, {"n": n, "o": i + 1, "v": {"tele": round(v, 2), "arm": round(w, 2), "intake": STOW if k in ("touch", "over", "floor", "down") else 0}, "say": say, **({"start": True} if k == "start" else {"set": "Intake" if k in ("touch", "over", "floor", "down", "ready") else "Shooter" if k in ("spin", "shoot", "second", "hub") else "Climb"})})
+        put("positions/" + k, {"n": n, "o": i + 1, "v": {"tele": round(v, 2), "arm": round(w, 2), "intake": STOW if k in ("touch", "over", "floor", "down") else CUSHION if k == "lean" else 0}, "say": say, **({"start": True} if k == "start" else {"set": "Intake" if k in ("touch", "over", "floor", "down", "ready") else "Shooter" if k in ("spin", "shoot", "second", "hub") else "Climb"})})
     put("dims/travel", {"n": "Telescope hook above carpet", "a": ["#floor"], "b": ["t_hook", "t"], "ax": "v", "view": "side", "off": 8})
     put("dims/pivot_up", {"n": "Pivot off the carpet", "a": ["#floor"], "b": ["@arm"], "ax": "v", "view": "side", "off": 16, "in": ["start"]})
     for i in ("breaker", "radio", "pdh", "core"):

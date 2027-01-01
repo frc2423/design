@@ -15,7 +15,7 @@ A 2022 robot that climbs floor, mid, high, traversal with AndyMark climber kits 
 3. The winches pay out. The robot's weight rolls the arms 32 degrees back onto a stop. The bar is now behind the balance point, so the robot hangs 27 degrees nose down and the telescopes point at the next bar.
 4. The kit springs push the telescopes up. The sloped hook slides past the next bar, and the robot settles back under it.
 5. The winches pull, the old bar drops out of the arms, and the robot swings under the new bar.
-6. On the way back, about 23 degrees nose down, the back edge of the stowed intake hits the bar the robot just left. That stops the swing. The winches then let out a little at the bottom of each swing and pull near its ends, following the gyro, until the swing is small enough to finish the pull. Steps 2 to 5 repeat.
+6. During the first swing the intake comes out to 35 degrees from stowed, 7.5 in past the frame. On the way back, about 2 degrees nose down, its crash bar end hits the bar the robot just left. The pivot motor holds it like a brake that slips at about 800 lb in, so it folds in about 12 degrees and stops the swing in one hit. The winches finish the pull, the intake stows while the robot tips, and steps 2 to 5 repeat.
 
 The robot finishes on the arms, so the winches carry no load at the end.
 
@@ -54,7 +54,7 @@ Same structure as the team's 2026 robot, measured from its STEP export, and resi
 | Flywheel | 4 in | 4 in at (11.5, 23.45), hood radius 10.5 |
 | Path | in one side, out the other | the same |
 
-The intake swings 78 degrees and stows inside the frame. When down, pads on its side plates rest on the top of the rear bumper. When stowed, a stop on each arm tower holds the side plates, and takes the hit from the bar during the climb. Two driven floor rollers carry cargo between the tipping arms to a 4 in feed wheel. The robot holds two: one under the flywheel, one on the floor rollers. The tipping arms moved out to 11.25 each side of center, and each turns on its own short axle, so cargo passes between them.
+The intake swings 78 degrees and stows inside the frame. When down, pads on its side plates rest on the top of the rear bumper. When stowed, a stop on each arm tower holds the side plates, as a backup if the hit pushes the intake all the way in. Two driven floor rollers carry cargo between the tipping arms to a 4 in feed wheel. The robot holds two: one under the flywheel, one on the floor rollers. The tipping arms moved out to 11.25 each side of center, and each turns on its own short axle, so cargo passes between them.
 
 The hood is fixed in use and bolts at 66 to 80 degrees above level, drawn at 72. Distances are bumper to hub center; the fender is about 34.
 
@@ -79,15 +79,14 @@ The hood is fixed in use and bolts at 66 to 80 degrees above level, drawn at 72.
 ## Checked
 
 - No overlap in the 17 sketch positions. The intake's swing was stepped every 6 degrees and clears the robot. It reaches furthest when fully down.
-- No bar comes closer than 2.6 in to the robot, apart from the hooks, arms and stowed intake it is meant to touch.
-- Estimated 23 s from driving in to hanging on traversal. It was 37 s when the robot waited for the swing to settle.
-- 21 to 24.5 s for hook friction from 0.15 to 0.6 and winch speeds from 20 to 30 in/s, so the hooks need no grippy lining. If the winches reach speed slowly (120 in/s2 instead of 200) it takes 31 s.
-- Folding the intake down to land on the bar was about 3 s faster, but hit it three times as hard. Travis chose to leave it stowed.
-- **Alliance wall:** on the first swing to the traversal bar, the front bumper comes within 0.7 in of the wall. Too close, and still to be solved.
+- No bar comes closer than 2.5 in to the robot, apart from the hooks, arms and intake it is meant to touch.
+- Estimated 16 s from driving in to hanging on traversal. It was 23 s with the intake stowed and the winches taking out the swing, and 37 s waiting for it to settle.
+- 16 to 18 s over hook friction from 0.15 to 0.6, motor slip from 650 to 800 lb in, and soft to hard padding. Slower winches cost the most: 20 to 25 s at 20 in/s or when they speed up slowly.
+- **Alliance wall:** on the first swing to the traversal bar, the front bumper comes within 0.6 in of the wall. Too close, and still to be solved. Pulling at 35 in/s there gives about 2 in.
 
 ## Guesses that matter
 
-- The stowed intake hits the bar with a peak of about 190 to 290 lb, depending on the padding. The side plates, stow stops and arm towers still need a stress test for it.
+- The intake hits the bar with a peak of about 300 to 550 lb, depending on the padding. The crash bar, side plates and pivot still need a stress test for it. Holding 800 lb in takes roughly a third of a Kraken X60's stall torque at 45:1, for under half a second. The real intake ratio is not chosen yet.
 - Weight 152 lb with bumpers and battery, balance point (0.67, 8.93). The list is `MASS` in `layout.py`. 1.5 in of error in the balance point moves the next bar about 1.2 in against the telescopes, so the back stop is adjustable.
 - Cargo has to center itself from the 18 in intake to the 10.5 in shooter. Angled wheels on the upper roller would help. Not tested.
 - Between the upper roller and the first floor roller the ball coasts about 4 in.

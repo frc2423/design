@@ -489,7 +489,7 @@
    "mir": true
   },
   "i_up": {
-   "n": "Stow stop, takes the hit from the old bar",
+   "n": "Stow stop, backup for the hit",
    "k": "printed",
    "s": "poly",
    "pl": "side",
@@ -1459,7 +1459,7 @@
    "w0": -42,
    "w1": 42,
    "u": 2.18,
-   "v": 42,
+   "v": 38.1,
    "d": 1.66,
    "in": [
     "lean"
@@ -1473,8 +1473,8 @@
    "g": "",
    "w0": -42,
    "w1": 42,
-   "u": -14.11,
-   "v": 18.61,
+   "u": -21.27,
+   "v": 21.9,
    "d": 1.66,
    "in": [
     "lean"
@@ -1754,11 +1754,11 @@
    "n": "Stop on the old bar",
    "o": 16,
    "v": {
-    "tele": 8.5,
+    "tele": 4.6,
     "arm": 0,
-    "intake": 0
+    "intake": 35
    },
-   "say": "The intake stays stowed. When the robot swings back, the intake's side plates hit the bar it just left, which stops the swing. The winches then let out a little at the bottom of each swing and pull at its ends, which takes out the rest.",
+   "say": "The intake is held 35 degrees out. When the robot swings back, its crash bar end hits the bar the robot just left. The motor gives way at a set torque, so the intake folds in about 12 degrees and takes the energy out of the swing.",
    "set": "Climb"
   },
   "again": {
