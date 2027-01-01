@@ -77,7 +77,7 @@ The hood is fixed in use and bolts at 66 to 80 degrees above level, drawn at 72.
 
 ## Checked
 
-- No overlap in the nine sketch positions. The intake's swing between stowed and down was not stepped through.
+- No overlap in the nine sketch positions. The intake's swing was stepped every 6 degrees and clears the robot. It reaches furthest when fully down.
 - No bar comes closer than 1.8 in to the robot (the stowed intake, on the way up to the high bar), apart from the hooks and arms it is meant to touch. This needs the winches to pull only near the ends of each swing, to wait above the old bar until the swing is under 22 degrees, and a hook lining with 0.6 friction.
 - Pulling the whole time instead swings the robot 46 to 50 degrees and hits the old bar. The winches need to follow the gyro.
 - Estimated 37 s from driving in to hanging on traversal, much of it waiting for the swing to settle. 31 s with a 0.8 friction lining, over a minute with bare metal hooks (0.3).
