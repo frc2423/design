@@ -100,7 +100,7 @@ def press(p0, pv, solid, k, c, mu):
     return f * nx + mu * f * tx / w, f * nz + mu * f * tz / w, n.x, n.y, f, Y.PIPE / 2 - d
 
 
-def climb(mu, speed, out=Y.CUSHION, grip=800, wait=37, give=0, accel=200, inner=.45, outer=.75, calm=14, rest=(.35, .6), k=300, c=8):
+def climb(mu, speed, out=Y.CUSHION, grip=500, wait=37, give=0, accel=200, inner=.45, outer=.75, calm=14, rest=(.35, .6), k=300, c=8):
     """mu: friction of the hook lining. out: degrees the intake is held down from stowed when the old bar hits it.
     grip: torque at which its motor gives way, lb in. wait, give: pull to this height, then let out by up to this much
     at the bottom of each swing and pull near its ends, until the swing is small."""
@@ -178,8 +178,8 @@ def climb(mu, speed, out=Y.CUSHION, grip=800, wait=37, give=0, accel=200, inner=
 if __name__ == "__main__":
     print("seconds from the start of the drive, largest swing, closest a bar comes, bumper to alliance wall, hardest landing")
     for n, o in (("intake 35 degrees out, giving way", {}), ("stowed", {"out": 0, "wait": 37, "give": 6})):
-        x = climb(.3, 25, **o); print(f"  {n:38} {x[0]:5.1f} s {x[1]:4.0f} deg {x[2]:5.2f} in {wall:5.2f} in {max([q[2] for q in hits], default=0):4} lb")
-    climb(.3, 25)
+        x = climb(.3, 40, **o); print(f"  {n:38} {x[0]:5.1f} s {x[1]:4.0f} deg {x[2]:5.2f} in {wall:5.2f} in {max([q[2] for q in hits], default=0):4} lb")
+    climb(.3, 40)
     for k, v in sorted(near.items(), key=lambda kv: kv[1][0]): print("  ", k, v)
     for dx in (-1.5, -.5, .5, 1.5):
         q = Y.next_bar(Y.REST, (Y.CG[0] + dx, Y.CG[1])); print(f"  CG {dx:+} in: tilt {degrees(Y.tilt(Y.REST, (Y.CG[0] + dx, Y.CG[1]))):.1f}, next bar moves {q[0]-Y.REACH[0]:+.2f} in against the telescope line; arm margin {degrees(Y.tilt(Y.REST,(Y.CG[0]+dx,Y.CG[1])))-Y.ARM_BACK:.1f} back, {Y.ARM_FWD+degrees(Y.tilt(Y.CATCH,(Y.CG[0]+dx,Y.CG[1]))):.1f} front")

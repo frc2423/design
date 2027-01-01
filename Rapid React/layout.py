@@ -19,7 +19,7 @@ CG = tuple(round(sum(m[0] * m[i] for m in MASS.values()) / WEIGHT, 2) for i in (
 # Tipping arm
 PIVOT = (-4.5, 9.5)
 REST = (-12.0, 34.0)        # bar after the robot has tipped back onto the stop
-BIAS = 0.3                  # the robot hangs this far into the next bar, so the hook stays on it
+BIAS = 0.34                 # the robot hangs this far into the next bar, so the hook stays on it. Puts the telescope tube on the 1/2 in grid, X 3.5
 
 
 def tilt(p, cg=CG):
@@ -54,6 +54,7 @@ WHEEL = 2.0                                     # 4 in stealth wheel radius, fee
 TURN = WHEEL + BALL - SQUEEZE                   # wheel center to ramp or hood
 FEED = (-1.0, FLOOR + TURN)
 FLY = (FEED[0] + 2 * (WHEEL + (BALL - SQUEEZE) / 2), FEED[1] + 4.7)
+CARRY = 12.0                                   # intake this far down while two cargo are held, so its upper roller clears the second one
 CUSHION = 35.0                                 # intake held this far down from stowed when the old bar hits it
 LEAN, LEAN_S = 2.0, 38.1                        # nose down, and height of the new bar in the robot, at that moment
 EXIT = 72.0                                     # exit angle above level. Hood slots: 66 to 80
@@ -148,7 +149,7 @@ def build():
     P("smotor", n="Flywheel motor", k="motor", s="circle", g="", pl="side", u=10.6, v=FEED[1] - 1, d=2.36, w0=5.6, w1=9.1)
     P("fmotor", n="Feed and floor motor", k="motor", s="circle", g="", pl="side", u=6.2, v=11.5, d=2.36, w0=-9.1, w1=-5.6)
     ball = lambda i, n, p, where: P(i, n=n, k="piece", s="circle", g="", pl="side", u=round(p[0], 2), v=round(p[1], 2), d=BALL, ball=True, w0=-BALL / 2, w1=BALL / 2, **{"in": where})
-    STAGED, HELD = (FEED[0] + 6.25, FEED[1] + 1.2), (-6.1, FLOOR + 4.9)
+    STAGED, HELD = (FEED[0] + 6.25, FEED[1] + 1.2), (FEED[0] - .3, FLOOR + 4.3)
     out = lambda a, more=0: (FLY[0] + (TURN - BALL / 2 + .5) * cos(radians(a)) - more * sin(radians(a)), FLY[1] + (TURN - BALL / 2 + .5) * sin(radians(a)) + more * cos(radians(a)))
     for i, n, one, two in (("touch", "Touch the cargo", (-28.1, 4.75), None), ("over", "Over the bumper", (-20.6, 9.9), None), ("floor", "On the floor rollers", HELD, None),
                            ("down", "Pick up the second cargo", STAGED, (-28.1, 4.75)), ("ready", "Two held", STAGED, HELD), ("start", "", STAGED, None),
@@ -191,7 +192,7 @@ def build():
            ("lean", "Stop on the old bar", t(LEAN_S), 0, "The intake is held 35 degrees out. When the robot swings back, its crash bar end hits the bar the robot just left. The motor gives way at a set torque, so the intake folds in about 12 degrees and takes the energy out of the swing."),
            ("again", "Pull up again", 0, 0, "Same as on the mid bar. Repeat once more for the traversal bar, and finish hanging on the tipping arms.")]
     for i, (k, n, v, w, say) in enumerate(pos):
-        put("positions/" + k, {"n": n, "o": i + 1, "v": {"tele": round(v, 2), "arm": round(w, 2), "intake": STOW if k in ("touch", "over", "floor", "down") else CUSHION if k == "lean" else 0}, "say": say, **({"start": True} if k == "start" else {"set": "Intake" if k in ("touch", "over", "floor", "down", "ready") else "Shooter" if k in ("spin", "shoot", "second", "hub") else "Climb"})})
+        put("positions/" + k, {"n": n, "o": i + 1, "v": {"tele": round(v, 2), "arm": round(w, 2), "intake": STOW if k in ("touch", "over", "floor", "down") else CUSHION if k == "lean" else CARRY if k in ("ready", "spin", "shoot", "second") else 0}, "say": say, **({"start": True} if k == "start" else {"set": "Intake" if k in ("touch", "over", "floor", "down", "ready") else "Shooter" if k in ("spin", "shoot", "second", "hub") else "Climb"})})
     put("dims/travel", {"n": "Telescope hook above carpet", "a": ["#floor"], "b": ["t_hook", "t"], "ax": "v", "view": "side", "off": 8})
     put("dims/pivot_up", {"n": "Pivot off the carpet", "a": ["#floor"], "b": ["@arm"], "ax": "v", "view": "side", "off": 16, "in": ["start"]})
     for i in ("breaker", "radio", "pdh", "core"):
