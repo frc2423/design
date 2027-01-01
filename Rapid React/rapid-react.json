@@ -470,8 +470,6 @@
    "of": [
     "i_roll",
     "i_bar0",
-    "i_land",
-    "i_land2",
     "i_pivot"
    ],
    "m": 0.45,
@@ -490,30 +488,32 @@
    "d": 1.6,
    "mir": true
   },
-  "i_land": {
-   "n": "Landing corner, hits the old bar",
-   "k": "guide",
-   "s": "circle",
+  "i_up": {
+   "n": "Stow stop, takes the hit from the old bar",
+   "k": "printed",
+   "s": "poly",
    "pl": "side",
-   "g": "intake",
-   "w0": 12.95,
-   "w1": 13.2,
-   "u": -5.258,
-   "v": 16.6,
-   "d": 2.7,
-   "mir": true
-  },
-  "i_land2": {
-   "n": "Landing edge, inner end",
-   "k": "guide",
-   "s": "circle",
-   "pl": "side",
-   "g": "intake",
-   "w0": 12.95,
-   "w1": 13.2,
-   "u": -4.591,
-   "v": 14.902,
-   "d": 2.7,
+   "g": "",
+   "w0": 12.25,
+   "w1": 13.3,
+   "pts": [
+    [
+     -8.8,
+     17
+    ],
+    [
+     -7.72,
+     17
+    ],
+    [
+     -7.72,
+     18.8
+    ],
+    [
+     -8.66,
+     18.8
+    ]
+   ],
    "mir": true
   },
   "i_pad": {
@@ -1459,7 +1459,7 @@
    "w0": -42,
    "w1": 42,
    "u": 2.18,
-   "v": 36.5,
+   "v": 42,
    "d": 1.66,
    "in": [
     "lean"
@@ -1473,8 +1473,8 @@
    "g": "",
    "w0": -42,
    "w1": 42,
-   "u": -19.77,
-   "v": 18.31,
+   "u": -14.11,
+   "v": 18.61,
    "d": 1.66,
    "in": [
     "lean"
@@ -1751,14 +1751,14 @@
    "set": "Climb"
   },
   "lean": {
-   "n": "Land on the old bar",
+   "n": "Stop on the old bar",
    "o": 16,
    "v": {
-    "tele": 3,
+    "tele": 8.5,
     "arm": 0,
-    "intake": 78
+    "intake": 0
    },
-   "say": "The intake folds down in the first swing. When the robot swings back, the intake's side plates land on the bar it just left, and that stops the swing. Then the intake folds up and the winches finish the pull.",
+   "say": "The intake stays stowed. When the robot swings back, the intake's side plates hit the bar it just left, which stops the swing. The winches then let out a little at the bottom of each swing and pull at its ends, which takes out the rest.",
    "set": "Climb"
   },
   "again": {

@@ -18,7 +18,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--arm);outline-of
 input[type=range]{flex:1 1 220px;min-height:44px;accent-color:var(--arm)}
 #say{font-size:18px;min-height:3em;margin:4px 0}#num{color:var(--soft);margin:0}
 </style></head><body>
-<header><div><h1>Floor to traversal on gravity</h1><p>The telescopes only pull. The orange arms swing freely on one pivot, and the robot's own weight rolls them back so the telescopes point at the next bar. The purple intake folds down and lands on the bar it just left, which stops each swing.</p></div></header>
+<header><div><h1>Floor to traversal on gravity</h1><p>The telescopes only pull. The orange arms swing freely on one pivot, and the robot's own weight rolls them back so the telescopes point at the next bar. The purple intake stays stowed, and its back edge hits the bar it just left to stop each swing.</p></div></header>
 <main><svg id="v" viewBox="-50 -106 150 112" role="img" aria-label="Side view of the robot climbing the hangar bars"></svg>
 <p id="say" aria-live="polite"></p><p id="num"></p>
 <div class="row"><button id="play">Pause</button><input id="at" type="range" min="0" step="1" aria-label="Time in the climb"></div>
@@ -26,7 +26,7 @@ input[type=range]{flex:1 1 220px;min-height:44px;accent-color:var(--arm)}
 <p id="num2" style="color:var(--soft)">Side view to scale, from the 2022 manual's bar sizes. Robot weight (152 lb with battery and bumpers), its balance point, winch speed (25 in/s) and the padding on the intake are estimates. The swing is a rigid-body calculation.</p></main>
 <script>{
 const D=/*DATA*/,$=i=>document.getElementById(i),F=D.frames,P=D.parts;
-const say=["Drive under the mid bar with everything down, raise the telescopes, then back up until the tubes touch the bar.","The winches pull the robot up. The bar pushes the orange arms aside, and they drop back over it.","The winches pay out. The robot's weight rolls the arms back onto the stop, which tips the robot about 27°.","The telescopes now point at the next bar. Their springs push the hooks up past it, and the robot settles back under it.","The winches pull, the old bar drops out of the arms, and the robot swings under the new one. The purple intake folds down, lands on the old bar and stops the swing. Then it folds up and the winches finish the pull.","On the traversal bar, hanging from the arms. The winches carry no load."];
+const say=["Drive under the mid bar with everything down, raise the telescopes, then back up until the tubes touch the bar.","The winches pull the robot up. The bar pushes the orange arms aside, and they drop back over it.","The winches pay out. The robot's weight rolls the arms back onto the stop, which tips the robot about 27°.","The telescopes now point at the next bar. Their springs push the hooks up past it, and the robot settles back under it.","The winches pull, the old bar drops out of the arms, and the robot swings under the new one. The back of the stowed intake hits the old bar, which stops the swing. The winches let out a little at the bottom of each swing and pull near its ends, until it is small enough to finish the pull.","On the traversal bar, hanging from the arms. The winches carry no load."];
 const col={bumper:'var(--band)',alu:'var(--alu)',tele:'var(--tele)',arm:'var(--arm)'};
 const pts=a=>a.map(p=>p[0].toFixed(2)+','+(-p[1]).toFixed(2)).join(' ');
 const poly=(a,c,o='')=>`<polygon points="${pts(a)}" fill="${c}" ${o}/>`,box=(x0,z0,x1,z1,c,o)=>poly([[x0,z0],[x1,z0],[x1,z1],[x0,z1]],c,o);

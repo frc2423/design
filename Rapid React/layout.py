@@ -50,12 +50,11 @@ BALL, SQUEEZE = 9.5, 1.0
 FLOOR = 8.25                                    # channel floor, over the intake pivot tube
 IN_PIVOT, STOW = (-11.6, 7.38), 78.0            # 2026 robot: 2.4 inside the frame, 7.38 up
 ROLL, ROLL2, CRASH = (-25.5, 9.9), (-19.3, 15.5), (-26.7, 12.9)   # down. 2 in tube, 3 in compliant wheels, 2x1
-LAND2 = (-17.5, 15.8)                            # the side plates stop the swing on the old bar between ROLL2 and here
 WHEEL = 2.0                                     # 4 in stealth wheel radius, feed and flywheel
 TURN = WHEEL + BALL - SQUEEZE                   # wheel center to ramp or hood
 FEED = (-1.0, FLOOR + TURN)
 FLY = (FEED[0] + 2 * (WHEEL + (BALL - SQUEEZE) / 2), FEED[1] + 4.7)
-LEAN, LEAN_S = 7.0, 36.5                        # nose down, and height of the new bar in the robot, when the intake lands on the old bar
+LEAN, LEAN_S = 22.5, 42.0                       # nose down, and height of the new bar in the robot, when the stowed intake hits the old bar
 EXIT = 72.0                                     # exit angle above level. Hood slots: 66 to 80
 
 
@@ -126,10 +125,9 @@ def build():
     P("i_roll", n="Intake roller, 2 in tube", k="roller", s="circle", g="intake", pl="side", **c(ROLL), d=2, w0=-12.2, w1=12.2, trace=True)
     P("i_roll2", n="Upper roller, 3 in wheels", k="roller", s="circle", g="intake", pl="side", **c(ROLL2), d=3, w0=-7, w1=7)
     P("i_bar", n="Crash bar, 2x1", k="frame", s="bar", g="intake", pl="side", **c((CRASH[0] + .25, CRASH[1] + 1)), **dict(zip(("u2", "v2"), r2(stow((CRASH[0] - .25, CRASH[1] - 1))))), t=1, w0=-12.9, w1=12.9)
-    P("i_side", n="Intake side plate", k="poly", s="plate", g="intake", pl="side", of=["i_roll", "i_bar0", "i_land", "i_land2", "i_pivot"], m=.45, w0=12.95, w1=13.2, mir=True)
+    P("i_side", n="Intake side plate", k="poly", s="plate", g="intake", pl="side", of=["i_roll", "i_bar0", "i_pivot"], m=.45, w0=12.95, w1=13.2, mir=True)
     P("i_bar0", n="Crash bar screws", k="guide", s="circle", g="intake", pl="side", **c(CRASH), d=1.6, w0=12.95, w1=13.2, mir=True)
-    P("i_land", n="Landing corner, hits the old bar", k="guide", s="circle", g="intake", pl="side", **c(ROLL2), d=2.7, w0=12.95, w1=13.2, mir=True)
-    P("i_land2", n="Landing edge, inner end", k="guide", s="circle", g="intake", pl="side", **c(LAND2), d=2.7, w0=12.95, w1=13.2, mir=True)
+    P("i_up", n="Stow stop, takes the hit from the old bar", k="printed", s="poly", g="", pl="side", pts=[[-8.8, 17], [-7.72, 17], [-7.72, 18.8], [-8.66, 18.8]], w0=12.25, w1=13.3, mir=True)
     P("i_pad", n="Down stop, rests on the bumper", k="printed", s="poly", g="intake", pl="side", pts=[r2(stow(p)) for p in ((-15.8, 6.05), (-14.1, 6.05), (-14.1, 6.95), (-15.8, 7.1))], w0=12.6, w1=13.5, mir=True)
     P("i_arm2", n="Upper roller plate", k="poly", s="plate", g="intake", pl="side", of=["i_roll", "i_bar1", "i_roll2b"], m=.3, w0=7.1, w1=7.35, mir=True)
     P("i_bar1", n="Crash bar screws, inner", k="guide", s="circle", g="intake", pl="side", **c(CRASH), d=1.6, w0=7.1, w1=7.35, mir=True)
@@ -189,10 +187,10 @@ def build():
            ("tip", "Tip back", 8, SWING, "The winches pay out. The robot's own weight rolls the arms onto the stop and points the telescopes at the next bar."),
            ("hook", "Hook the next bar", TRAVEL, SWING, "The springs push the hooks up past the next bar. The slope on the hook moves the robot aside, and it settles back under the bar."),
            ("swing", "Swing across", t(REACH[1]), 0, "The winches pull. The old bar drops out of the tipping arms, and the robot swings under the new one."),
-           ("lean", "Land on the old bar", t(LEAN_S), 0, "The intake folds down in the first swing. When the robot swings back, the intake's side plates land on the bar it just left, and that stops the swing. Then the intake folds up and the winches finish the pull."),
+           ("lean", "Stop on the old bar", t(LEAN_S), 0, "The intake stays stowed. When the robot swings back, the intake's side plates hit the bar it just left, which stops the swing. The winches then let out a little at the bottom of each swing and pull at its ends, which takes out the rest."),
            ("again", "Pull up again", 0, 0, "Same as on the mid bar. Repeat once more for the traversal bar, and finish hanging on the tipping arms.")]
     for i, (k, n, v, w, say) in enumerate(pos):
-        put("positions/" + k, {"n": n, "o": i + 1, "v": {"tele": round(v, 2), "arm": round(w, 2), "intake": STOW if k in ("touch", "over", "floor", "down", "lean") else 0}, "say": say, **({"start": True} if k == "start" else {"set": "Intake" if k in ("touch", "over", "floor", "down", "ready") else "Shooter" if k in ("spin", "shoot", "second", "hub") else "Climb"})})
+        put("positions/" + k, {"n": n, "o": i + 1, "v": {"tele": round(v, 2), "arm": round(w, 2), "intake": STOW if k in ("touch", "over", "floor", "down") else 0}, "say": say, **({"start": True} if k == "start" else {"set": "Intake" if k in ("touch", "over", "floor", "down", "ready") else "Shooter" if k in ("spin", "shoot", "second", "hub") else "Climb"})})
     put("dims/travel", {"n": "Telescope hook above carpet", "a": ["#floor"], "b": ["t_hook", "t"], "ax": "v", "view": "side", "off": 8})
     put("dims/pivot_up", {"n": "Pivot off the carpet", "a": ["#floor"], "b": ["@arm"], "ax": "v", "view": "side", "off": 16, "in": ["start"]})
     for i in ("breaker", "radio", "pdh", "core"):

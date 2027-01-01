@@ -87,6 +87,9 @@ def log(t, grip, bar, th, s, arm, say, skip=(), down=0):
 LAND = unary_union([affinity.rotate(INTAKE, Y.STOW, origin=Y.IN_PIVOT), FIXED["bumpers"]]).simplify(.04)
 
 
+LAND0 = unary_union([INTAKE, FIXED["bumpers"]]).simplify(.04)
+
+
 def press(p0, pv, solid, k, c, mu):
     """Push of the old bar on the robot: force x, z in lb and where it acts. p0 bar center and pv its speed, robot frame."""
     q = Point(p0); n = nearest_points(solid.boundary, q)[0]; d = hypot(n.x - p0[0], n.y - p0[1]) or 1e-9
@@ -98,9 +101,10 @@ def press(p0, pv, solid, k, c, mu):
     return f * nx + mu * f * tx / w, f * nz + mu * f * tz / w, n.x, n.y, f, Y.PIPE / 2 - d
 
 
-def climb(mu, speed, near_top=True, top=.87, calm=14, hold=50, quiet=22, lean=True, up_at=36.5, soft=16, rest=(.35, .6), fold_at=-.05, k=300, c=8):
+def climb(mu, speed, near_top=True, stowed=True, wait=37, give=6, accel=200, inner=.45, outer=.75,  top=.87, calm=14, hold=50, quiet=22, lean=True, up_at=36.5, soft=16, rest=(.35, .6), fold_at=-.05, k=300, c=8):
     """mu: friction of the hook lining. near_top: pull only near the ends of each swing.
-    lean: fold the intake down and let it land on the old bar, which stops the swing."""
+    lean: the intake stops the swing on the old bar, stowed, or else folded down.
+    wait, give: pull to this height, then let out by up to this much at the bottom of each swing until it is small."""
     global frames, near, wall, hits, up
     up = 0
     frames, near, wall, hits = [], {}, 99, []; t = 0; dt = .002; worst = 0
@@ -131,7 +135,7 @@ def climb(mu, speed, near_top=True, top=.87, calm=14, hold=50, quiet=22, lean=Tr
         ease(1.1, lambda k: (Y.REST, bar, eq(Y.REST) - side * (max(0, 1 - abs(k - .88) / .12)), lo + 5.8 + (hi - lo - 5.8) * k, Y.SWING), 3)
         ease(.3, lambda k: (Y.REST, bar, eq(Y.REST), hi + (Y.REACH[1] - hi) * k, Y.SWING), 3)
         # free swing under the next bar. h is angular momentum about it
-        bar = BARS[i + 1]; a = Y.CG[0] - Y.BAR_X; s = Y.REACH[1] - .5; th = eq(Y.REST); h = 0; down = 0; lift = False; old = BARS[i]; pp = None; t0 = t; v = 0; arm = Y.SWING; done = None
+        bar = BARS[i + 1]; a = Y.CG[0] - Y.BAR_X; s = Y.REACH[1] - .5; th = eq(Y.REST); h = 0; down = 0; lift = low = False; old = BARS[i]; pp = None; t0 = t; v = 0; arm = Y.SWING; done = None
         while True:
             B = Y.CG[1] - s; I = K2 + a * a + B * B; om = (h - a * -v) / I
             L = sqrt(a * a + B * B); phi = th - eq((Y.BAR_X, s)); amp = hypot(phi, om / sqrt(G * L / I)); worst = max(worst, abs(phi)); up = max(up, degrees(th))
@@ -139,18 +143,25 @@ def climb(mu, speed, near_top=True, top=.87, calm=14, hold=50, quiet=22, lean=Tr
             pull = pull and not (near_top and s < hold and degrees(amp) > quiet)   # wait above the stowed intake until the swing is small enough
             if lean:
                 pull = s > (lo if lift and down == 0 else up_at) and t - t0 > .15 and not rest[0] < t - t0 < rest[1]
-                if s <= up_at and degrees(amp) < soft and (om > 0 and phi > fold_at or degrees(amp) < 4): lift = True
-            v = -speed if pull else 0; s += v * dt
+                if stowed:                          # let out through the bottom of each swing and pull near its ends, which takes energy out
+                    if s <= wait + .1: low = True
+                    lift = lift or low and degrees(amp) < calm and abs(phi) > .6 * amp
+                    if lift: pull = s > lo
+                    elif low: pull = s > wait and abs(phi) > outer * amp
+                    else: pull = s > wait and t - t0 > .15 and not rest[0] < t - t0 < rest[1]
+                elif s <= up_at and degrees(amp) < soft and (om > 0 and phi > fold_at or degrees(amp) < 4): lift = True
+            goal = -speed if pull else speed if lean and stowed and low and not lift and abs(phi) < inner * amp and s < wait + give else 0
+            v += max(-accel * dt, min(accel * dt, goal - v)); s += v * dt
             if lean:
                 p = to_robot(old, (Y.BAR_X, s), bar, th); f = None
-                if t - t0 > .3: down = min(Y.STOW, down + 250 * dt) if not lift else max(0, down - 250 * dt)
-                if pp and s < 52 and down == Y.STOW: f = press(p, ((p[0] - pp[0]) / dt, (p[1] - pp[1]) / dt), LAND, k, c, .3)
+                if t - t0 > .3 and not stowed: down = min(Y.STOW, down + 250 * dt) if not lift else max(0, down - 250 * dt)
+                if pp and (stowed and t - t0 > .3 or s < 52 and down == Y.STOW): f = press(p, ((p[0] - pp[0]) / dt, (p[1] - pp[1]) / dt), LAND0 if stowed else LAND, k, c, .3)
                 pp = p
                 if f:
                     h += ((f[2] - Y.BAR_X) * f[1] - (f[3] - s) * f[0]) / (Y.WEIGHT / G) * dt; hits.append((round(t, 2), i, round(f[4]), round(f[2], 1), round(f[3], 1), round(s, 1), round(degrees(th)), round(f[5], 1)))
             h += (-G * (a * cos(th) - B * sin(th)) - mu * Y.PIPE / 2 * G * copysign(1, om)) * dt if abs(om) > 1e-4 else -G * (a * cos(th) - B * sin(th)) * dt
             th += om * dt; arm = max(0, arm - 90 * dt) if t - t0 > .25 else arm
-            log(t, (Y.BAR_X, s), bar, th, s, arm if arm > 0 else defl(s), 4, (("*", "telescope hook"), ("*", "arm hook"), ("*", "arm")) + (((i, "intake"),) if lean and not lift else ()), down)
+            log(t, (Y.BAR_X, s), bar, th, s, arm if arm > 0 else defl(s), 4, (("*", "telescope hook"), ("*", "arm hook"), ("*", "arm")) + (((i, "intake"),) if lean and (stowed or not lift) else ()), down)
             t += dt
             if s <= lo and done is None: done = t
             if t - t0 > 20: t += 99; break
@@ -160,8 +171,8 @@ def climb(mu, speed, near_top=True, top=.87, calm=14, hold=50, quiet=22, lean=Tr
 
 if __name__ == "__main__":
     print("seconds from the start of the drive, largest swing, closest a bar comes, bumper to alliance wall, hardest landing")
-    for n, mu, sp, o in (("intake stops it, bare hooks", .3, 25, {}), ("no stop, slow pull, grippy hooks", .6, 15, {"lean": False})):
-        r = climb(mu, sp, **o); print(f"  {n:34} {r[0]:5.1f} s {r[1]:4.0f} deg {r[2]:5.2f} in {wall:5.2f} in {max([h[4 - 2] for h in hits], default=0):4} lb")
+    for n, mu, sp, o in (("stowed intake, winches damp the rest", .3, 25, {}), ("the same, winches only pull", .3, 25, {"give": 0}), ("intake folded down", .3, 25, {"stowed": False}), ("no stop, slow pull, grippy hooks", .6, 15, {"lean": False})):
+        r = climb(mu, sp, **o); print(f"  {n:38} {r[0]:5.1f} s {r[1]:4.0f} deg {r[2]:5.2f} in {wall:5.2f} in {max([h[4 - 2] for h in hits], default=0):4} lb")
     climb(.3, 25)
     for k, v in sorted(near.items(), key=lambda kv: kv[1][0]): print("  ", k, v)
     for dx in (-1.5, -.5, .5, 1.5):
