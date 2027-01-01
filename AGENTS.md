@@ -95,6 +95,8 @@ Chief Delphi also calls this **Crayola CAD** or **Cartoon CAD**. [Torrance’s d
 
 ## Onshape workflow
 
+For the full list of course lessons and their starting values, see [FRCDesign course reference](#frcdesign-course-reference).
+
 ### Course setup
 
 - Organize the document by subsystem. Name the layout, Part Studios and assemblies by function. Use the compatibility check to diagnose slow graphics and simplified component configurations for large assemblies. [Documents](https://frcdesign.org/learning-course/course-setup/new-to-onshape/documents-page/) · [Performance](https://frcdesign.org/learning-course/course-setup/new-to-onshape/performance-tuning/)
@@ -180,6 +182,102 @@ Keep the hole protection circle separate from the pocket corner diameter. Where 
 ### Review and iteration
 
 Change a driving dimension in a test workspace and verify that the dependent parts, transmission and mates update together. Restore the intended value, inspect the assembly and compare the result with the functional brief. Review the feature tree for fragile references and repeated work. Ask a teammate to check the design and record what to practice next. [Self-review](https://frcdesign.org/learning-course/stage1/1a/focusing-on-improvement/) · [Next steps](https://frcdesign.org/learning-course/next-steps/)
+
+## FRCDesign course reference
+
+This section covers every page of the [FRCDesign learning course](https://frcdesign.org/learning-course/), read on 2027-01-01. Some pages came from copies saved up to three months earlier. Use the map to find the lesson for a task, and the values as starting points. Open the page itself before relying on a detail, because the course changes and much of its geometry is only in images, videos and linked Onshape documents.
+
+### Course map
+
+Add a page name to its module path to get the address. For example, `stage1/1b/` and `belts` give `https://frcdesign.org/learning-course/stage1/1b/belts/`.
+
+| Module | Path | Pages | Open it for |
+|---|---|---|---|
+| Setup: CAD | `course-setup/` | `new-to-cad` | Why the course uses Onshape |
+| Setup: Onshape | `course-setup/new-to-onshape/` | `account-setup`, `performance-tuning`, `documents-page` | Accounts, slow graphics and finding documents |
+| Setup: tools | `course-setup/required-course-tools/` | `part-library`, `featurescripts` | Installing FRCDesignApp and the custom features |
+| Stage 1 start | `stage1/` | `introduction` | How the course works |
+| 1A Onshape fundamentals | `stage1/1a/` | `focusing-on-improvement`, `section1-setup`, `section1-exercise0` to `section1-exercise6` | Self-review, sketches, tubes, drivetrain, box and triangle frames |
+| 1A Plates | `stage1/1a/` | `section2-exercise1` to `section2-exercise4` | Plate outlines, gussets, patterns and motor mounts |
+| 1A Assemblies | `stage1/1a/` | `section3-exercise1` to `section3-exercise5` | Rivets, Replicate, swerve modules, bolts and a full frame |
+| 1B Power transmissions | `stage1/1b/` | `introduction`, `motors`, `shafts-bearings`, `torque-speed`, `gears`, `belts`, `chain`, `exercise1` to `exercise3`, `summary` | Ratios, center distances and gearboxes |
+| 1C Practice mechanisms | `stage1/1c/` | `introduction`, `exercise-overview`, `exercise1` to `exercise8`, `summary` | In order: flat intake, dead axle rollers, shooter, telescoping hook, flipped gearbox, direction swap, vertical rollers, indexer centering |
+| 1D Design methodology | `stage1/1d/` | `introduction`, `top-down-design`, `project-overview`, `layout-sketch`, `part-modeling`, `assembly-modeling`, `adding-components`, `top-level-assembly`, `summary` | Main layout, Derived, Origin Cube and the robot assembly |
+| 1E Subsystem workflow | `stage1/1e/` | `introduction`, `project-overview`, `battery-mounting`, `electronics`, `exercise1` to `exercise5`, `review-summary` | In order: battery holder, electronics, bellypan pocketing, bumpers, bumper mounts |
+| 2A Basic shooter | `stage2/2a/` | `introduction`, `project-overview`, `structure-rigidity`, `ball-trajectory`, `exit-velocity`, `compression-wrap`, `spin-control`, `friction-efficiency`, `layout-sketch`, `part-studio`, `assembly`, `summary` | Flywheels, hoods and feeders |
+| 2B Dead axle pivot | `stage2/2b/` | `introduction`, `project-overview`, `strength`, `friction`, `power-transmission`, `tensioning`, `backlash`, `layout-sketch`, `part-studio`, `assembly`, `summary` | Arms, wrists and other rotating joints |
+| 2C Slapdown intake | `stage2/2c/` | `introduction`, `project-overview`, `intake-golden-rules`, `robustness`, `pivot`, `rollers`, `zombie-axles`, `layout-sketch`, `part-studio`, `assembly`, `summary` | Intakes that reach over the bumper |
+| 2D Cascade elevator | `stage2/2d/` | `introduction`, `project-overview`, `elevator-blocks`, `chain-attachment`, `rigging`, `cable-clamp`, `cable-ends`, `drive-system`, `layout-sketch`, `part-studio`, `assembly`, `summary` | Elevators and their rigging |
+| After the course | | `next-steps` | Practice projects, design reviews and strategy resources |
+
+The course mentions a Stage 3, which was not published when this was read.
+
+### Where the team guide differs
+
+The team's rules win where the two differ. These are the differences found:
+
+| Topic | The course | Do this |
+|---|---|---|
+| Drivetrain | Model a 26 × 26 in frame with SDS MK4i modules. Its 1.75 in tube height, 4.625 in wheel box and 4.25 in corner offset belong to that module. | Start from 2423 Configurable Drivetrain and take the offsets from the installed modules. |
+| Bumpers | 3/4 in ground clearance and a 1/4 in gap to the frame | Use the chosen drivetrain configuration and the current game manual. |
+| Ribs | 0.15 in for gearbox plates, bellypan and bumper mounts, 0.2 in for the battery holder | Use the Team 2471 Part Lighten defaults above. |
+| Purchased parts in a Part Studio | Derives block motors, pulleys, gearbox and rigging parts to build around | Insert purchased parts in the assembly. Use an interface sketch or a labeled reference in the Part Studio. |
+| Material | 6061 aluminum or 1/4 in polycarbonate plates | Follow the team's part selection order. |
+| Verification | Compares the instance count, and sometimes the weight, with a finished example | Use those as a quick check only, then run the checks in this guide. |
+
+### Power transmission values
+
+- **Motors.** CIM class motors, including NEO, Vortex, Falcon 500, Kraken X60 and Cu60, are drawn as a 2.5 in circle with #10-32 mounting holes on a 2 in bolt circle. Some are 60 mm across. Confirm the actual motor, since others such as the Kraken X44 differ.
+- **Holes.** The exercises use 0.196 in for #10-32 clearance, 1.125 in for bearing seats, and 1.25 in for the motor boss or 1.5 in where a 12T pinion has to pass through. Adjust for the cutting process.
+- **Ratios.** Divide driven teeth by driving teeth for each stage and multiply the stages. Ignoring losses, torque rises as speed falls. The course gives about 30:1 to 200:1 for arms, little or no reduction for shooters and rollers, and no more than 1:2 when speeding up.
+- **Gears.** Pitch diameter is teeth divided by diametral pitch, normally 20 DP. Draw tangent pitch circles and enter the fraction, such as `(60/20)`, so the tooth count stays visible.
+- **Belts.** FRC belts are normally 5 mm pitch and 9 or 15 mm wide. Use `#PulleyPD_5mm(teeth)` and `#BeltCTC_5mm(belt, pulley1, pulley2)`. Confirm the length is a whole number of teeth in a size that can be bought.
+- **Chain.** #25 has 0.25 in pitch and is the usual choice. #35 has 0.375 in pitch and suits very high torque. Use `#SprocketPD_25(teeth)` and `#ChainCTC_25(links, sprocket1, sprocket2)`, with an even number of links. Allow pitch diameter plus one pitch for clearance.
+- **Origin Cube supplies these functions.** Make it the first feature in the Part Studio. Keep the formula in the sketch instead of pasting a number from a calculator. Leave belt teeth off in Belt & Chain Gen to keep rebuilds fast.
+- **Center distance allowance.** To cut friction, the course shortens belt centers by 0.01 to 0.02 in. Use 0.015 in for rollers linked in series and 0.02 in for intake rollers. Use the exact distance where backlash matters, such as a pivot drive.
+- **Shafts.** Common hex sizes are 1/2 and 3/8 in. Rounded hex can run in round bearings. Use no more than two fixed bearings on a shaft. Use bushings for slow, heavily loaded pivots and bearings for fast, lighter loads.
+
+### Modeling habits from the exercises
+
+- Use the fewest dimensions that fully define a sketch, and tie geometry to the origin with symmetry and equal constraints. Use a driven dimension to watch a clearance without controlling it. Hold Shift while sketching to avoid accidental constraints.
+- Set tube extrudes to **New** so neighbors do not merge. In Tube Converter, use “centered on tube” for drivetrain rails and “auto offset” for other tubes. Leave about 1/8 in where a slanted tube meets another tube.
+- Dimension holes from tube edges, or project one hole and pattern it. Projecting every generated hole breaks the sketch when the tube length changes. Sketch gussets by hand, since the course warns that the gusset feature breaks when tubes change.
+- Put motors, gears and belts in the plate sketch first, then holes, then the outline. Pick motor screws that stay reachable past the gear.
+- In the assembly, hold Shift to lock a mate connector that is not on the face. Use Replicate for hardware and Assembly Mirror with **Transform** for opposite sides so no duplicate parts are created.
+- Keep moving stages out of the base group. Build each moving group as a rigid assembly, with a mate connector owned by its Origin Cube at the pivot, and join them at the level above.
+- Run Check Interference and use section views before calling the assembly finished.
+
+### Structure and hardware
+
+- Drivetrain example: 2 × 1 in tube with 1/8 in wall, 2 × 2 in crossmember with 1/16 in wall, and a 1/8 in 6061 bellypan. Hole patterns use 0.5 in spacing.
+- Choose rivet grip length from the total thickness joined. The bellypan example uses 3/16 in aluminum rivets with 0.125 to 0.250 in grip. Include at least one bolt and nut at each riveted joint so the rivets do not work loose.
+- Measure a bolt's path and round up to the next stock length. Check whether the far side is tapped. Put washers under every bolt in polycarbonate, and under both the head and nut at slotted holes.
+- Tube plugs join tube ends without gussets. Nut strips join plates to tubes or to perpendicular plates. Use a crush block or crush plate where a bolt squeezes thin tube.
+- Use a metal or pinion insert in printed pulleys. Merge several spacers into one printed block where it eases assembly, and keep matching rollers identical to reduce spares.
+- To tension a chain with a sliding gearbox, slot its bolt holes and push on a flat face of the plate with a screw so the chain load cannot move it.
+
+### Battery, electronics and bumpers
+
+- Mount the 13 lb battery as low as possible in a close-fitting holder, with a strong buckle strap 1 or 2 in wide. The example strap wraps both the battery and the bellypan. Its 6.705 × 7.225 in cutout should be checked against the team's batteries.
+- Put the main breaker near the battery and power distribution, where people can reach it. Put the IMU near the robot center. Follow the radio maker's mounting guide. Place the signal light where the current manual requires.
+- The course says the roboRIO is retired for 2027 and lists SystemCore as the controller. Confirm legal electronics in the current manual.
+- The course's fasteners are #10-32 for the PDH, #4-40 for the roboRIO, 1/4-20 for the main breaker, #6-32 for Pigeon 2.0 and #8-32 for Canandgyro. Its Electronic Mounting feature generates the holes.
+- Pocketing the bellypan saves about 3 to 4 lb but adds machining time. The example uses a diamond pattern, with every mounting hole tied to a rib.
+- Keep bumpers in their own Part Studio and assembly. Mounts need to stop the bumpers from lifting and allow fast changes. The example uses studs in the bumper wood, which drop into slots in four 3/16 in aluminum mounts.
+
+### Mechanism starting points
+
+- **Shooter.** The example uses 4 in wheels, two Kraken X60 motors, a 4:3 reduction and two 4 in brass flywheels, aiming above 12 m/s for the 2020 ball. Flywheel mass shortens recovery and lengthens spin-up. Use solid wheels at high speed, since compliant wheels can expand or fail. Use pulleys larger than 24T on the flywheel. Low-friction hood tape or powered back rollers reduce spin. Power both sides of the feeder for sticky pieces. Estimate spin-up, recovery and speed with the ReCalc flywheel calculator, and set compression by prototype.
+- **Shooter layout.** Draw the field target, robot envelope, wheel, compressed wheel circle and ball path in that order. The example's 7 in ball uses 0.5 in of compression at the flywheel. Support the side plates with standoffs and a brace to the drivetrain.
+- **Pivot.** Use a fixed 3/4 or 7/8 in round tube as the axle, and bolt a large sprocket to the arm. Both sizes have bushings with a 1.125 in outside diameter that fit common plate sprockets. The example uses 7/8 in tube and a 60T #25 sprocket. Keep live axles for light loads. Use three reduction stages or fewer, counting the sprockets. Shim hex fits and align the sprockets on both sides.
+- **Chain tension.** Leave a straight run for an inline tensioner. If it could reach a sprocket, slide or rotate the gearbox instead.
+- **Intake.** Make the opening as wide as possible and let the robot center the piece after pickup. Use firm rollers for soft pieces and soft rollers for hard ones. Grippier material is often better than more compression. The example uses 1/4 in polycarbonate main plates, one Kraken at 1.6:1 for three rollers, and drives both arms from one cross shaft to avoid twisting.
+- **Intake pivot ratio.** The course suggests about 30:1 to 42:1, checked with an arm calculator. Its example lists 16:1 with 12:48 sprockets as 42:1, but those figures multiply to 64:1, so do not copy it. The example has no absolute encoder and sets zero at the stowed stop or the floor.
+- **Roller power through the pivot.** The course calls this a “zombie axle”. The pivot shaft holds the arm and spins to drive the rollers, which keeps the motor on the base.
+- **Elevator rigging.** Choose the cable paths before the motors and crossmember, because they set both. In cascade rigging each stage moves the same distance relative to its parent, and the intermediate stages carry more force. Continuous rigging needs less reduction, but the order in which stages move depends on friction.
+- **Elevator layout.** Start with the extended side view, then check the retracted view and the front view. Bought blocks from WCP or TTB set the gap between stages. The example drives the first stage by chain, with NEO motors on MAXPlanetary gearboxes.
+- **Elevator cables.** Use at least one loop per stage, with a ratcheting spool on one end and a fixed loop on the other. Drill the spool shaft to anchor the cable and use a self-tightening knot. A failed cable end can disable the elevator for a match.
+- **Elevator mates.** Use one limited Slider per moving stage and a 1:1 Linear Relation for the cascade example.
 
 ## Design for weight, stiffness and service
 
