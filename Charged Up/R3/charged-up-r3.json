@@ -1,0 +1,1045 @@
+{
+ "name": "Charged Up R3",
+ "robot": {
+  "l": 26.0,
+  "w": 28.0,
+  "bt": 3.5,
+  "bz": [
+   1.0,
+   5.75
+  ],
+  "bumper": true,
+  "rz": 1.75,
+  "swerve": "mk5n",
+  "per": 120,
+  "start": 54,
+  "height": 78,
+  "reach": 48,
+  "weight": 125,
+  "src": "2023 manual: R103 to R105, G106, G107"
+ },
+ "groups": {
+  "mast": {
+   "n": "Mast",
+   "o": 1,
+   "up": ""
+  },
+  "stage": {
+   "n": "Lift, middle stage",
+   "o": 2,
+   "up": "",
+   "j": {
+    "t": "slide",
+    "pl": "side",
+    "u": 0,
+    "v": 19.605,
+    "a": 41,
+    "min": 0,
+    "max": 21
+   }
+  },
+  "carriage": {
+   "n": "Lift, carriage",
+   "o": 3,
+   "up": "stage",
+   "j": {
+    "t": "slide",
+    "pl": "side",
+    "u": 5,
+    "v": 23.952,
+    "a": 41,
+    "min": 0,
+    "max": 21,
+    "with": "stage",
+    "x": 1
+   }
+  },
+  "head": {
+   "n": "Wrist and intake",
+   "o": 4,
+   "up": "carriage",
+   "j": {
+    "t": "pivot",
+    "pl": "side",
+    "u": 10.0,
+    "v": 31.5,
+    "min": -35,
+    "max": 90
+   }
+  },
+  "elec": {
+   "n": "Electronics",
+   "o": 5,
+   "up": ""
+  },
+  "grid": {
+   "n": "Grid, distance",
+   "o": 20,
+   "up": "",
+   "j": {
+    "t": "slide",
+    "pl": "side",
+    "u": 0,
+    "v": 5,
+    "a": 0,
+    "min": 16.5,
+    "max": 60
+   }
+  },
+  "sub": {
+   "n": "Substation, distance",
+   "o": 21,
+   "up": "",
+   "j": {
+    "t": "slide",
+    "pl": "side",
+    "u": 0,
+    "v": 37,
+    "a": 0,
+    "min": 16.5,
+    "max": 60
+   }
+  }
+ },
+ "parts": {
+  "fixed_rail": {
+   "n": "Fixed rails, 2 x 1",
+   "g": "mast",
+   "w0": 12.6,
+   "w1": 13.6,
+   "lb": 2.3,
+   "u": -12.2,
+   "v": 9.0,
+   "u2": 11.196,
+   "v2": 29.3378,
+   "t": 2,
+   "s": "bar",
+   "k": "frame",
+   "pl": "side",
+   "mir": true
+  },
+  "post_front": {
+   "n": "Front posts, 2 x 1",
+   "k": "frame",
+   "s": "box",
+   "g": "mast",
+   "pl": "side",
+   "u": 3.5,
+   "a": 2,
+   "v": 12.099,
+   "b": 16.699,
+   "w0": 12.6,
+   "w1": 13.6,
+   "mir": true,
+   "lb": 1.3
+  },
+  "post_rear": {
+   "n": "Rear posts, 2 x 1",
+   "k": "frame",
+   "s": "box",
+   "g": "mast",
+   "pl": "side",
+   "u": -3.5,
+   "a": 2,
+   "v": 9.057,
+   "b": 10.614,
+   "w0": 12.6,
+   "w1": 13.6,
+   "mir": true,
+   "lb": 0.8
+  },
+  "stage_rail": {
+   "n": "Middle stage rails, 2 x 1",
+   "g": "stage",
+   "w0": 11.1,
+   "w1": 12.1,
+   "lb": 2.3,
+   "u": -12.2,
+   "v": 9.0,
+   "u2": 11.196,
+   "v2": 29.3378,
+   "t": 2,
+   "s": "bar",
+   "k": "frame",
+   "pl": "side",
+   "mir": true
+  },
+  "car_rail": {
+   "n": "Carriage rails, 2 x 1",
+   "g": "carriage",
+   "w0": 9.6,
+   "w1": 10.6,
+   "lb": 2.3,
+   "u": -12.2,
+   "v": 9.0,
+   "u2": 11.196,
+   "v2": 29.3378,
+   "t": 2,
+   "s": "bar",
+   "k": "frame",
+   "pl": "side",
+   "mir": true
+  },
+  "bracket": {
+   "n": "Wrist brackets, 1/4 in aluminum",
+   "k": "plate",
+   "s": "poly",
+   "pl": "side",
+   "g": "carriage",
+   "w0": 9.35,
+   "w1": 9.6,
+   "mir": true,
+   "rd": 0.6,
+   "lb": 1.6,
+   "pts": [
+    [
+     11.3,
+     32.3
+    ],
+    [
+     10.2,
+     33.1
+    ],
+    [
+     8.7,
+     32.3
+    ],
+    [
+     1.6,
+     21.896156981863925
+    ],
+    [
+     3.0,
+     21.11315841480664
+    ],
+    [
+     10.9,
+     28.080523643554837
+    ]
+   ]
+  },
+  "roll_front": {
+   "n": "Front roller, 2 in flex wheels",
+   "k": "roller",
+   "s": "circle",
+   "g": "head",
+   "pl": "side",
+   "u": 27.0,
+   "v": 30.0,
+   "d": 2.0,
+   "w0": -4.25,
+   "w1": 4.25,
+   "lb": 0.9,
+   "trace": true
+  },
+  "roll_mid": {
+   "n": "Middle roller, 2 in flex wheels",
+   "k": "roller",
+   "s": "circle",
+   "g": "head",
+   "pl": "side",
+   "u": 23.0,
+   "v": 30.0,
+   "d": 2.0,
+   "w0": -4.25,
+   "w1": 4.25,
+   "lb": 0.9,
+   "trace": false
+  },
+  "roll_cube": {
+   "n": "Cube roller, 2 in flex wheels",
+   "k": "roller",
+   "s": "circle",
+   "g": "head",
+   "pl": "side",
+   "u": 12.7571,
+   "v": 30.0,
+   "d": 2.0,
+   "w0": -4.25,
+   "w1": 4.25,
+   "lb": 0.9,
+   "trace": false
+  },
+  "cheek": {
+   "n": "Intake side plates",
+   "k": "plate",
+   "s": "poly",
+   "pl": "side",
+   "g": "head",
+   "w0": 6.0,
+   "w1": 6.25,
+   "mir": true,
+   "rd": 0.4,
+   "lb": 3.0,
+   "pts": [
+    [
+     27.85,
+     29.55
+    ],
+    [
+     27.85,
+     30.5
+    ],
+    [
+     26.95,
+     34.3
+    ],
+    [
+     25.6,
+     36.0
+    ],
+    [
+     23.7,
+     36.0
+    ],
+    [
+     22.0,
+     35.9
+    ],
+    [
+     13.4,
+     35.9
+    ],
+    [
+     9.6,
+     32.7
+    ],
+    [
+     8.9,
+     31.5
+    ],
+    [
+     9.6,
+     30.3
+    ],
+    [
+     12.2571,
+     29.2
+    ],
+    [
+     13.3571,
+     29.2
+    ],
+    [
+     14.6,
+     30.9
+    ],
+    [
+     21.1,
+     30.9
+    ],
+    [
+     22.4,
+     29.2
+    ],
+    [
+     27.4,
+     29.15
+    ]
+   ]
+  },
+  "tip_stop": {
+   "n": "Cone tip socket, printed",
+   "k": "printed",
+   "s": "box",
+   "pl": "side",
+   "g": "head",
+   "u": 25.0,
+   "v": 32.6625,
+   "a": 2.4,
+   "b": 0.7,
+   "w0": -6,
+   "w1": 6,
+   "lb": 0.3
+  },
+  "cube_stop": {
+   "n": "Cube back stop, polycarbonate",
+   "k": "poly",
+   "s": "bar",
+   "pl": "side",
+   "g": "head",
+   "u": 14.0,
+   "v": 35.65,
+   "u2": 22.4,
+   "v2": 35.65,
+   "t": 0.125,
+   "w0": -6,
+   "w1": 6,
+   "lb": 0.5
+  },
+  "gear_a": {
+   "n": "40T gear, drives middle roller",
+   "k": "roller",
+   "s": "circle",
+   "g": "head",
+   "pl": "side",
+   "u": 24.0,
+   "v": 33.8079,
+   "d": 2.0,
+   "w0": 6.35,
+   "w1": 6.85,
+   "fine": true
+  },
+  "gear_b": {
+   "n": "40T gear, drives front and cube rollers",
+   "k": "roller",
+   "s": "circle",
+   "g": "head",
+   "pl": "side",
+   "u": 26.0,
+   "v": 33.8079,
+   "d": 2.0,
+   "w0": 6.35,
+   "w1": 6.85,
+   "fine": true
+  },
+  "intake_motor": {
+   "n": "Intake motor, Kraken X44, 16T pinion",
+   "k": "motor",
+   "s": "circle",
+   "g": "head",
+   "pl": "side",
+   "u": 24.4788,
+   "v": 35.1235,
+   "d": 1.9,
+   "w0": 3.1,
+   "w1": 6.0,
+   "fine": true,
+   "lb": 0.75
+  },
+  "belt_a": {
+   "n": "Belt to middle roller, 60T",
+   "k": "belt",
+   "s": "belt",
+   "g": "head",
+   "pl": "side",
+   "of": [
+    "gear_a",
+    "roll_mid"
+   ],
+   "t1": 20,
+   "t2": 20,
+   "w0": 7.0,
+   "w1": 7.36,
+   "fine": true
+  },
+  "belt_b": {
+   "n": "Belt to front roller, 60T",
+   "k": "belt",
+   "s": "belt",
+   "g": "head",
+   "pl": "side",
+   "of": [
+    "gear_b",
+    "roll_front"
+   ],
+   "t1": 20,
+   "t2": 20,
+   "w0": 7.0,
+   "w1": 7.36,
+   "fine": true
+  },
+  "belt_c": {
+   "n": "Belt to cube roller, 160T",
+   "k": "belt",
+   "s": "belt",
+   "g": "head",
+   "pl": "side",
+   "of": [
+    "gear_b",
+    "roll_cube"
+   ],
+   "t1": 20,
+   "t2": 20,
+   "w0": 7.45,
+   "w1": 7.8100000000000005,
+   "fine": true
+  },
+  "wrist_shaft": {
+   "n": "Wrist shaft, MAXSpline",
+   "k": "shaft",
+   "s": "circle",
+   "g": "carriage",
+   "pl": "side",
+   "u": 10.0,
+   "v": 31.5,
+   "d": 1.1,
+   "w0": -9.6,
+   "w1": 9.6,
+   "fine": true,
+   "lb": 1.2
+  },
+  "wrist_motor": {
+   "n": "Wrist motor and gearbox, Kraken X60",
+   "k": "motor",
+   "s": "circle",
+   "g": "carriage",
+   "pl": "side",
+   "u": 1.6,
+   "v": 21.9,
+   "d": 2.4,
+   "w0": 1.9,
+   "w1": 9.35,
+   "fine": true,
+   "lb": 2.9
+  },
+  "stage_tie": {
+   "n": "Middle stage tie, 1 x 1",
+   "k": "frame",
+   "s": "box",
+   "g": "stage",
+   "pl": "side",
+   "u": -10.2,
+   "v": 12.59,
+   "a": 1,
+   "b": 1,
+   "r": 41,
+   "w0": -12.1,
+   "w1": 12.1,
+   "fine": true,
+   "lb": 0.6
+  },
+  "car_tie": {
+   "n": "Carriage tie, 2 x 1",
+   "k": "frame",
+   "s": "bar",
+   "g": "carriage",
+   "pl": "side",
+   "u": -6.5,
+   "v": 13.95,
+   "u2": -4.99,
+   "v2": 15.27,
+   "t": 1,
+   "w0": -9.6,
+   "w1": 9.6,
+   "fine": true,
+   "lb": 0.8
+  },
+  "mast_tie": {
+   "n": "Mast tie, 2 x 1",
+   "k": "frame",
+   "s": "box",
+   "g": "mast",
+   "pl": "side",
+   "u": -3.5,
+   "v": 9.5,
+   "a": 1,
+   "b": 2,
+   "w0": -12.6,
+   "w1": 12.6,
+   "fine": true,
+   "lb": 0.9
+  },
+  "mast_tie2": {
+   "n": "Front mast tie, 2 x 1",
+   "k": "frame",
+   "s": "box",
+   "g": "mast",
+   "pl": "side",
+   "u": 3.5,
+   "v": 15,
+   "a": 1,
+   "b": 2,
+   "w0": -12.6,
+   "w1": 12.6,
+   "fine": true,
+   "lb": 0.9
+  },
+  "lift_motor": {
+   "n": "Lift motor and gearbox, Kraken X60",
+   "k": "motor",
+   "s": "circle",
+   "g": "mast",
+   "pl": "side",
+   "u": -6.2,
+   "v": 9.6,
+   "d": 2.4,
+   "w0": 4.6,
+   "w1": 11.0,
+   "fine": true,
+   "lb": 3.0
+  },
+  "battery": {
+   "n": "Battery",
+   "k": "elec",
+   "s": "box",
+   "g": "elec",
+   "pl": "side",
+   "u": -10.0,
+   "v": 5.1,
+   "a": 3,
+   "b": 6.6,
+   "w0": -3.57,
+   "w1": 3.57,
+   "lb": 13.35,
+   "fine": true,
+   "c": "black"
+  },
+  "pdh": {
+   "n": "Power hub, REV PDH",
+   "k": "elec",
+   "s": "box",
+   "g": "elec",
+   "pl": "side",
+   "u": -3.4,
+   "v": 2.65,
+   "a": 4.4,
+   "b": 1.6,
+   "w0": -4.45,
+   "w1": 4.45,
+   "lb": 1.2,
+   "fine": true
+  },
+  "core": {
+   "n": "Systemcore",
+   "k": "elec",
+   "s": "box",
+   "g": "elec",
+   "pl": "side",
+   "u": 2.5,
+   "v": 2.35,
+   "a": 2.8,
+   "b": 1.1,
+   "w0": -2.7,
+   "w1": 2.7,
+   "lb": 0.6,
+   "fine": true,
+   "c": "dark"
+  },
+  "breaker": {
+   "n": "Main breaker",
+   "k": "elec",
+   "s": "box",
+   "g": "elec",
+   "pl": "side",
+   "u": -7.0,
+   "v": 2.85,
+   "a": 1.7,
+   "b": 2,
+   "w0": -3,
+   "w1": 0,
+   "lb": 0.5,
+   "fine": true,
+   "c": "dark"
+  },
+  "radio": {
+   "n": "Radio, VH-109",
+   "k": "elec",
+   "s": "box",
+   "g": "elec",
+   "pl": "side",
+   "u": 6.0,
+   "v": 2.9,
+   "a": 1.2,
+   "b": 2.1,
+   "w0": -2.3,
+   "w1": 2.3,
+   "lb": 0.4,
+   "fine": true,
+   "c": "dark"
+  },
+  "cone": {
+   "n": "Cone",
+   "k": "piece",
+   "c": "orange",
+   "s": "poly",
+   "pl": "side",
+   "g": "head",
+   "w0": -4.19,
+   "w1": 4.19,
+   "pts": [
+    [
+     20.81,
+     19.5
+    ],
+    [
+     29.19,
+     19.5
+    ],
+    [
+     29.19,
+     20.4
+    ],
+    [
+     28.3,
+     20.4
+    ],
+    [
+     25.88,
+     32.312
+    ],
+    [
+     24.12,
+     32.312
+    ],
+    [
+     21.7,
+     20.4
+    ],
+    [
+     20.81,
+     20.4
+    ]
+   ],
+   "in": [
+    "transit",
+    "low",
+    "mid",
+    "high",
+    "shelf_cone"
+   ],
+   "lb": 1.44
+  },
+  "cube": {
+   "n": "Cube",
+   "k": "piece",
+   "c": "blue",
+   "ball": false,
+   "s": "box",
+   "pl": "side",
+   "g": "head",
+   "u": 17.8785,
+   "v": 30.75,
+   "a": 9.5,
+   "b": 9.5,
+   "rd": 1.5,
+   "w0": -4.75,
+   "w1": 4.75,
+   "in": [
+    "mid_cube",
+    "high_cube"
+   ],
+   "lb": 0.16
+  },
+  "cube_on": {
+   "n": "Cube on the shelf",
+   "k": "piece",
+   "c": "blue",
+   "ball": false,
+   "s": "box",
+   "pl": "side",
+   "g": "sub",
+   "u": 6.5,
+   "v": 42.125,
+   "a": 9.5,
+   "b": 9.5,
+   "rd": 1.5,
+   "w0": -4.75,
+   "w1": 4.75,
+   "in": [
+    "shelf_cube"
+   ]
+  },
+  "grid_cone": {
+   "n": "Grid, cone nodes",
+   "k": "field",
+   "s": "element",
+   "pl": "side",
+   "g": "grid",
+   "e": "grid_cone",
+   "u": 0,
+   "v": 0,
+   "w0": -11,
+   "w1": 11,
+   "in": [
+    "low",
+    "mid",
+    "high"
+   ]
+  },
+  "grid_cube": {
+   "n": "Grid, cube nodes",
+   "k": "field",
+   "s": "element",
+   "pl": "side",
+   "g": "grid",
+   "e": "grid_cube",
+   "u": 0,
+   "v": 0,
+   "w0": -9.125,
+   "w1": 9.125,
+   "in": [
+    "mid_cube",
+    "high_cube"
+   ]
+  },
+  "sub": {
+   "n": "Double substation",
+   "k": "field",
+   "s": "element",
+   "pl": "side",
+   "g": "sub",
+   "e": "double_sub",
+   "u": 0,
+   "v": 0,
+   "w0": -7,
+   "w1": 7,
+   "in": [
+    "shelf_cone",
+    "shelf_cube"
+   ]
+  },
+  "way_mid_cube": {
+   "n": "Way of the cube",
+   "k": "guide",
+   "s": "flow",
+   "pl": "side",
+   "g": "",
+   "w0": -1,
+   "w1": 1,
+   "pts": [
+    [
+     10.75,
+     39.38
+    ],
+    [
+     17.99,
+     38.5
+    ],
+    [
+     25.23,
+     35.85
+    ],
+    [
+     32.46,
+     31.43
+    ],
+    [
+     39.7,
+     25.25
+    ]
+   ],
+   "d": 9.5,
+   "rd": 3,
+   "speed": 107,
+   "count": 1,
+   "every": 0.5,
+   "c": "blue",
+   "in": [
+    "mid_cube"
+   ]
+  },
+  "way_high_cube": {
+   "n": "Way of the cube",
+   "k": "guide",
+   "s": "flow",
+   "pl": "side",
+   "g": "",
+   "w0": -1,
+   "w1": 1,
+   "pts": [
+    [
+     25.84,
+     52.5
+    ],
+    [
+     33.65,
+     51.55
+    ],
+    [
+     41.46,
+     48.69
+    ],
+    [
+     49.27,
+     43.92
+    ],
+    [
+     57.08,
+     37.25
+    ]
+   ],
+   "d": 9.5,
+   "rd": 3,
+   "speed": 111,
+   "count": 1,
+   "every": 0.5,
+   "c": "blue",
+   "in": [
+    "high_cube"
+   ]
+  }
+ },
+ "positions": {
+  "start": {
+   "n": "Start",
+   "o": 1,
+   "start": true,
+   "v": {
+    "stage": 0.0,
+    "head": 90
+   },
+   "say": "Lift down and intake folded up. Everything is inside the frame."
+  },
+  "shelf_cone": {
+   "n": "Cone from the shelf",
+   "o": 2,
+   "set": "Pick up",
+   "v": {
+    "stage": 13.623,
+    "head": 0,
+    "sub": 39.063
+   },
+   "say": "The intake comes straight down over an upright cone. The front and middle rollers pull it up by its tip into the socket."
+  },
+  "shelf_cube": {
+   "n": "Cube from the shelf",
+   "o": 3,
+   "set": "Pick up",
+   "v": {
+    "stage": 6.277,
+    "head": 45,
+    "sub": 21.727
+   },
+   "say": "The same motor runs backward, and the middle and cube rollers pull the cube in. The wrist tilts 45 degrees to keep the front roller off the substation wall."
+  },
+  "transit": {
+   "n": "Carry",
+   "o": 4,
+   "v": {
+    "stage": 0.0,
+    "head": 90
+   },
+   "say": "Folded for driving. The cone lies level above the front bumper."
+  },
+  "low": {
+   "n": "Cone low",
+   "o": 5,
+   "set": "Cone",
+   "v": {
+    "stage": 0.0,
+    "head": -25,
+    "grid": 16.5
+   },
+   "say": "The wrist tips down over the hybrid node and the rollers push the cone out."
+  },
+  "mid": {
+   "n": "Cone mid",
+   "o": 6,
+   "set": "Cone",
+   "v": {
+    "stage": 11.813,
+    "head": 0,
+    "grid": 20.081
+   },
+   "say": "The cone hangs upright, 1 in over the post, then the lift lowers it on."
+  },
+  "high": {
+   "n": "Cone high",
+   "o": 7,
+   "set": "Cone",
+   "v": {
+    "stage": 21.0,
+    "head": 0,
+    "grid": 16.948
+   },
+   "say": "Full lift. The cone hangs 1 in over the post."
+  },
+  "mid_cube": {
+   "n": "Cube mid",
+   "o": 8,
+   "set": "Cube",
+   "v": {
+    "stage": 0.0,
+    "head": 90,
+    "grid": 16.95
+   },
+   "say": "The rollers toss the cube from the carry position. The lift stays down."
+  },
+  "high_cube": {
+   "n": "Cube high",
+   "o": 9,
+   "set": "Cube",
+   "v": {
+    "stage": 10.0,
+    "head": 90,
+    "grid": 16.95
+   },
+   "say": "The lift goes up about half way, and the rollers toss the cube."
+  }
+ },
+ "dims": {
+  "pivot_up": {
+   "n": "Wrist pivot off the carpet",
+   "a": [
+    "#floor"
+   ],
+   "b": [
+    "@head"
+   ],
+   "ax": "v",
+   "view": "side",
+   "off": -24,
+   "in": [
+    "start",
+    "transit"
+   ]
+  },
+  "arm": {
+   "n": "Wrist pivot to front roller",
+   "a": [
+    "@head"
+   ],
+   "b": [
+    "roll_front",
+    "c"
+   ],
+   "ax": "d",
+   "view": "side",
+   "off": 9,
+   "in": [
+    "mid",
+    "high",
+    "low"
+   ]
+  },
+  "cone_gap": {
+   "n": "Cone bay, roller to roller",
+   "a": [
+    "roll_mid",
+    "c"
+   ],
+   "b": [
+    "roll_front",
+    "c"
+   ],
+   "ax": "d",
+   "view": "side",
+   "off": -4,
+   "in": [
+    "shelf_cone",
+    "mid",
+    "high"
+   ]
+  },
+  "cube_gap": {
+   "n": "Cube bay, roller to roller",
+   "a": [
+    "roll_cube",
+    "c"
+   ],
+   "b": [
+    "roll_mid",
+    "c"
+   ],
+   "ax": "d",
+   "view": "side",
+   "off": 5,
+   "in": [
+    "start",
+    "shelf_cube"
+   ]
+  }
+ },
+ "notes": {},
+ "ok": [
+  "@mast|@stage",
+  "@carriage|@stage",
+  "@carriage|@head",
+  "cone|roll_front",
+  "cone|roll_mid",
+  "cone|tip_stop",
+  "cube|roll_mid",
+  "cube|roll_cube"
+ ]
+}
