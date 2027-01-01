@@ -17,7 +17,7 @@ GRIP = 8.125                              # cone base below the roller plane, as
 CONE_H, CONE_BASE, TIP = 12.8125, 8.375, 12.8125 - GRIP
 CUBE = 9.5
 BELT, PITCH = 60, 5 / 25.4                # roller belts, 5 mm HTD, 20T to 20T
-BELT_LONG = 175
+BELT_LONG = 185                           # front roller to cube roller, on the left side
 JACK = 1.0                                # two 40T 20 DP gears in mesh, 2 in apart
 BUMPER = 3.5                              # 3 1/4 in bumper and 1/4 in gap
 L, W = 26.0, 28.0
@@ -36,7 +36,7 @@ h = lambda u, w: [round(O[0] + u, 4), round(O[1] + w, 4)]
 half = (CONE_GAP + ROLL_D) / 2
 ctr = lambda teeth: (teeth - 20) * PITCH / 2               # center distance of equal 20T pulleys
 jw = math.sqrt(ctr(BELT) ** 2 - (half - JACK) ** 2)
-CUBE_ROLLER = JACK - math.sqrt(ctr(BELT_LONG) ** 2 - jw ** 2)
+CUBE_ROLLER = half - ctr(BELT_LONG)
 bay = -half + -CUBE_ROLLER - ROLL_D                         # open gap of the cube bay
 cu = (CUBE_ROLLER - half) / 2                               # middle of the cube bay
 CUBE_UP = 0.75                                              # cube middle above the roller plane when held
@@ -82,13 +82,13 @@ P["tip_stop"] = {"n": "Cone tip socket, printed", "k": "printed", "s": "box", "p
 P["cube_stop"] = {"n": "Cube back stop, polycarbonate", "k": "poly", "s": "bar", "pl": "side", "g": "head", "u": h(-12, 0)[0], "v": h(0, 5.65)[1], "u2": h(-3.1, 0)[0], "v2": h(0, 5.65)[1], "t": 0.125, "w0": -6, "w1": 6, "lb": 0.5}
 # Detail
 q = h(-JACK, jw); P["gear_a"] = {"n": "40T gear, drives middle roller", "k": "roller", "s": "circle", "g": "head", "pl": "side", "u": q[0], "v": q[1], "d": 2.0, "w0": 6.35, "w1": 6.85, "fine": True}
-q = h(JACK, jw); P["gear_b"] = {"n": "40T gear, drives front and cube rollers", "k": "roller", "s": "circle", "g": "head", "pl": "side", "u": q[0], "v": q[1], "d": 2.0, "w0": 6.35, "w1": 6.85, "fine": True}
+q = h(JACK, jw); P["gear_b"] = {"n": "40T gear, drives front roller", "k": "roller", "s": "circle", "g": "head", "pl": "side", "u": q[0], "v": q[1], "d": 2.0, "w0": 6.35, "w1": 6.85, "fine": True}
 ang = R(70); q = h(-JACK + 1.4 * math.cos(ang), jw + 1.4 * math.sin(ang))
 P["intake_motor"] = {"n": "Intake motor, Kraken X44, 16T pinion", "k": "motor", "s": "circle", "g": "head", "pl": "side", "u": q[0], "v": q[1], "d": 1.9, "w0": 3.1, "w1": 6.0, "fine": True, "lb": 0.75}
 pul = 20 * PITCH / math.pi
-for k, n, a, b in (("pl_a", "gear_a", "gear_a", "roll_mid"), ("pl_b", "gear_b", "gear_b", "roll_front"), ("pl_c", "gear_b", "gear_b", "roll_cube")):
+for k, n, a, b in (("pl_a", "gear_a", "gear_a", "roll_mid"), ("pl_b", "gear_b", "gear_b", "roll_front"), ("pl_c", "roll_front", "roll_front", "roll_cube")):
     pass
-for k, n, who, t1 in (("belt_a", "Belt to middle roller, 60T", ("gear_a", "roll_mid"), 7.0), ("belt_b", "Belt to front roller, 60T", ("gear_b", "roll_front"), 7.0), ("belt_c", "Belt to cube roller, 175T", ("gear_b", "roll_cube"), 7.45)):
+for k, n, who, t1 in (("belt_a", "Belt to middle roller, 60T", ("gear_a", "roll_mid"), 7.0), ("belt_b", "Belt to front roller, 60T", ("gear_b", "roll_front"), 7.0), ("belt_c", "Belt from front to cube roller, 185T, left side", ("roll_front", "roll_cube"), -7.18)):
     P[k] = {"n": n, "k": "belt", "s": "belt", "g": "head", "pl": "side", "of": list(who), "t1": 20, "t2": 20, "w0": t1, "w1": t1 + .36, "fine": True}
 P["wrist_shaft"] = {"n": "Wrist shaft, MAXSpline", "k": "shaft", "s": "circle", "g": "carriage", "pl": "side", "u": PIVOT[0], "v": PIVOT[1], "d": 1.1, "w0": -9.6, "w1": 9.6, "fine": True, "lb": 1.2}
 P["wrist_motor"] = {"n": "Wrist motor and gearbox, Kraken X60", "k": "motor", "s": "circle", "g": "carriage", "pl": "side", "u": -3.6, "v": round(on(-3.6) + 2.6, 2), "d": 2.4, "w0": 1.9, "w1": 9.35, "fine": True, "lb": 2.9}
@@ -127,7 +127,7 @@ P["cube_up"] = {"n": "Ground intake roller, 2 in polycarbonate tube", "k": "roll
 _b = (CU[0] + BASH[0], CU[1] + BASH[1])
 P["bash"] = {"n": "Bash bar, 2 x 1 tube", "k": "frame", "s": "box", "g": "cuber", "pl": "side", "u": round(_b[0], 3), "v": round(_b[1], 3), "a": 1, "b": 2, "r": 12, "w0": -7.5, "w1": 7.5, "lb": .6}
 P["cube_arm"] = {"n": "Ground intake side plates, 1/4 in polycarbonate", "k": "plate", "s": "poly", "pl": "side", "g": "cuber", "w0": 7.5, "w1": 7.75, "mir": True, "rd": .6, "lb": 1.3,
-                 "pts": [back(q) for q in ((CP[0] - .9, CP[1] - .4), (CP[0] + .5, CP[1] - .9), along(SCOOP - .5, 5.2), along(SCOOP - .5, 1.5), along(SCOOP + .9, 1.5), along(SCOOP + 2.2, 4.0), along(CGAP - 2.6, 2.2), along(CGAP - .9, -.5), along(CGAP + .5, -.9), (_b[0] + .75, _b[1] - .8), (_b[0] + .4, _b[1] + 1.2), (_b[0] - .9, _b[1] + 1.1), along(3.4, 6.6), (CP[0] - .2, CP[1] + .95))]}
+                 "pts": [back(q) for q in ((CP[0] - .9, CP[1] - .4), (CP[0] + .5, CP[1] - .9), along(SCOOP - .5, 5.2), along(SCOOP - .5, 1.5), along(SCOOP + .9, 1.5), along(SCOOP + 2.2, 4.0), along(CGAP - 2.6, 2.2), along(CGAP - .9, -.5), along(CGAP + .5, -.9), (_b[0] + .75, _b[1] - .8), (_b[0] + .4, _b[1] + 1.2), (_b[0] - .9, _b[1] + 1.1), along(7.9, 7.1), along(7.0, 7.5), along(3.4, 6.9), (CP[0] - .2, CP[1] + .95))]}
 a, b, e = back(along(SCOOP - .06, -1.2)), back(along(SCOOP - .06, 5.65)), back(along(SCOOP + 4.6, 5.65))
 P["scoop"] = {"n": "Scoop, one bent 1/8 in polycarbonate sheet", "k": "poly", "s": "bar", "pl": "side", "g": "cuber", "u": a[0], "v": a[1], "u2": b[0], "v2": b[1], "t": .125, "w0": -7.5, "w1": 7.5, "lb": .5}
 P["cube_back"] = {"n": "Scoop, back of the same sheet", "k": "poly", "s": "bar", "pl": "side", "g": "cuber", "u": b[0], "v": b[1], "u2": e[0], "v2": e[1], "t": .125, "w0": -7.5, "w1": 7.5, "lb": .3}
@@ -135,8 +135,8 @@ P["cube_hold"] = {"n": "Cube intake pivot plates, 1/4 in aluminum", "k": "plate"
 P["cube_shaft"] = {"n": "Ground intake pivot, MAXSpline", "k": "shaft", "s": "circle", "pl": "side", "g": "mast", "u": round(CP[0], 3), "v": round(CP[1], 3), "d": 1.1, "w0": -7.9, "w1": 7.9, "lb": .9}
 # Roller motor: 16T to 30T pulleys as in 2026, on a 100T belt outside the plate
 _c = (lambda k: (k + math.sqrt(k * k - 8 * (14 * PITCH / math.pi) ** 2 / 4)) / 4)(100 * PITCH - 23 * PITCH)
-_g = along(3.4, 6.6); _u = math.atan2(_g[1] + .9 - CU[1], _g[0] - CU[0])
-a = back((CU[0] + _c * math.cos(_u), CU[1] + _c * math.sin(_u)))
+_n = 6.42                                                     # clears the cube and the back of the scoop
+a = back(along(CGAP - math.sqrt(_c ** 2 - _n ** 2), _n))
 P["cube_motor"] = {"n": "Ground intake motor, Kraken X44", "k": "motor", "s": "circle", "g": "cuber", "pl": "side", "u": a[0], "v": a[1], "d": 1.9, "w0": 4.6, "w1": 7.5, "fine": True, "lb": .75}
 P["cube_belt"] = {"n": "Belt to the roller, 100T, 16T to 30T", "k": "belt", "s": "belt", "g": "cuber", "pl": "side", "of": ["cube_motor", "cube_up"], "t1": 16, "t2": 30, "w0": 7.8, "w1": 8.16, "fine": True}
 P["cube_swing"] = {"n": "Cube pivot motor and gearbox, Kraken X60", "k": "motor", "s": "circle", "g": "mast", "pl": "side", "u": round(CP[0] - 3.1, 3), "v": round(CP[1] + 1.5, 3), "d": 2.4, "w0": -5.4, "w1": 1.0, "fine": True, "lb": 2.9}
@@ -184,7 +184,7 @@ groups = {
     "grid": {"n": "Grid, distance", "o": 20, "up": "", "j": {"t": "slide", "pl": "side", "u": 0, "v": 5, "a": 0, "min": FRONT, "max": 60}},
     "sub": {"n": "Substation, distance", "o": 21, "up": "", "j": {"t": "slide", "pl": "side", "u": 0, "v": 37, "a": 0, "min": FRONT, "max": 60}}}
 r2 = lambda x: round(x, 3)
-LOW, LOW_LIFT = -25, 4.0
+LOW, LOW_LIFT = -25, 5.0
 low_x = place(LOW_LIFT, LOW, 0, 0)[0]
 V = lambda stroke, wrist, cuber=REST, **k: {"stage": r2(stroke / 2), "head": wrist, "cuber": cuber, **{a: r2(b) for a, b in k.items()}}
 positions = {
@@ -198,7 +198,7 @@ positions = {
     "shelf_cube": {"n": "Cube from the shelf", "o": 8, "set": "Cube", "v": V(CS, CW, sub=sub_cube), "say": "The claw can also take cubes straight from the shelf."},
     "shelf_cone": {"n": "Cone from the shelf", "o": 9, "set": "Cone", "v": V(SHELF, 0, sub=sub_cone), "say": "The claw comes straight down over an upright cone. The front and middle rollers pull it up by its tip into the socket."},
     "transit": {"n": "Carry cone", "o": 10, "set": "Cone", "v": V(0, 90), "say": "Folded for driving. The cone lies level above the front bumper."},
-    "low": {"n": "Cone low", "o": 11, "set": "Cone", "v": V(LOW_LIFT, LOW, grid=max(FRONT, low_x - 8)), "say": "The lift rises 4 in to clear the cube intake, the wrist tips down over the hybrid node, and the rollers push the cone out."},
+    "low": {"n": "Cone low", "o": 11, "set": "Cone", "v": V(LOW_LIFT, LOW, grid=max(FRONT, low_x - 8)), "say": "The lift rises 5 in to clear the cube intake, the wrist tips down over the hybrid node, and the rollers push the cone out."},
     "mid": {"n": "Cone mid", "o": 12, "set": "Cone", "v": V(MID, LEAN, grid=grid_mid), "say": "The wrist leans up 8 degrees, which swings the cone's base forward over the post. Then the lift lowers it on."},
     "high": {"n": "Cone high", "o": 13, "set": "Cone", "v": V(HIGH, LEAN, grid=grid_high), "say": "Full lift, with the same 8 degree lean. The base hangs 1 in over the post."}}
 dims = {

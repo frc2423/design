@@ -1,11 +1,12 @@
 # 2423 | Charged Up R3
 
-A 2023 robot on the 2423 Configurable Drivetrain: an angled lift with a folding cone and cube claw at the front, and a one-roller ground intake under the front of the lift that hands cubes to the claw. This is the 2D sketch stage, not yet approved for 3D. Nothing here is ready to cut.
+A 2023 robot on the 2423 Configurable Drivetrain: an angled lift with a folding cone and cube claw at the front, and a one-roller ground intake under the front of the lift that hands cubes to the claw. Travis approved the sketch on 2027-01-01, and the first 3D version is built: https://claude.ai/artifact/LJ3SpQDgS5Ptm36nj4BXzG (private to Travis). Nothing here is ready to cut.
 
 - `sketch.html`: the side view with every position. Open it in a browser.
 - `sketch.py`: every shared dimension, and the script that writes `charged-up-r3.json`.
 - `charged-up-r3.json`: the same sketch for the `robot-sketch` skill. Its 2023 field pieces come from `add_2023_field.py`, run on a copy of the skill folder.
 - `check_moves.cjs`: overlap and limit check over the full travel. `node check_moves.cjs <robot-sketch folder>`.
+- `3d/build_3d.py`: writes every 3D Builds file from the numbers in `sketch.py`. `python3 build_3d.py <folder>`, where the folder already holds the configurable drivetrain and the bought parts' STEP files from the 3D Builds page.
 - `estimates.py`: motor, speed and tipping estimates. Weights are guesses.
 
 Two other layouts are only in the git history: a pivoting telescoping arm, and a cube intake at the back that shot cubes itself. Travis preferred the angled lift, then asked for an intake under it that hands off to the claw (2027-01-01).
@@ -33,7 +34,7 @@ Two other layouts are only in the git history: a pivoting telescoping arm, and a
 | Cube from the shelf | 14.75 | 55 | 62 |
 | Cone from the shelf | 28.29 | 0 | 62 |
 | Carry cone | 0 | 90 | 62 |
-| Cone low | 4 | -25 | 62 |
+| Cone low | 5 | -25 | 62 |
 | Cone mid | 21.09 | 8 | 62 |
 | Cone high | 39.38 | 8 | 62 |
 
@@ -46,14 +47,14 @@ Order: intake up to 62, lift up 4, intake to 90, claw down to -60, rollers acros
 Software rules:
 
 - Lift up 4 before the intake goes past 85.
-- Lift up 3 before the claw goes below -5 with the intake at rest.
+- Lift up 5 before the claw goes below 15 with the intake at rest. In 3D, the claw's cube belt touches the bash bar below that.
 - Intake out of its start fold before the lift goes above 4.
 
 ## Rollers
 
 Every claw roller uses AndyMark am-3946 compliant wheels, 3 x 1 in, at Travis's request.
 
-- **Claw:** three identical rollers. Cone bay centers 5.0 apart, 2.0 open. Cube bay 8.32 open. The middle roller turns opposite to the other two, so motor direction picks the piece. Belts are 60T, and 175T to the cube roller.
+- **Claw:** three identical rollers. Cone bay centers 5.0 apart, 2.0 open. Cube bay 8.32 open. The middle roller turns opposite to the other two, so motor direction picks the piece. Belts are 60T, and 185T from the front roller to the cube roller, on the left side.
 - Kept from `practice intake`: 12 between side plates, X44 with a 16T pinion, two meshed 40T gears, 20T pulleys on 60T 5 mm belts, 1.5 wheel pitch, cone base 8.125 below the rollers.
 - The wrist leans 8 degrees when placing cones. That swings the cone base over the post, so the claw reaches 46.5 of the 48 allowed.
 
@@ -71,6 +72,8 @@ Travis asked for a lighter, simpler version on 2027-01-01: one polycarbonate rol
 
 - The other side of the pinch is a scoop, one bent 1/8 polycarbonate sheet. It is 8.25 from the roller, the same squeeze as the claw.
 - About 6 lb moving against about 9.5 with two rollers, both estimates.
+
+- 3D stress estimates: the polycarbonate plates alone folded sideways at about 10 lbf each, so 1/4 7075 arms now run from the hub to just past the tie. With them, the bar takes about 315 lbf from the front before the plates buckle and about 58 lbf from the side before they yield. Treat the plates as swap parts and keep spares.
 
 ## Cube shots
 
@@ -93,4 +96,8 @@ Bumper touching the grid, drag coefficient 1.0 (guess), no slip or bounce.
 - Tips at about 0.4 g of braking with a cone high, with estimated weights.
 - One roller against a fixed scoop needs a prototype first. The cube has to slide or roll along the scoop.
 - The handoff needs a prototype: roller timing, and how far a soft cube sags.
+- Stand-ins: the three MAXPlanetary gearboxes and the elevator bearing blocks. Belts, chains and pulleys have no teeth. Screws and wires are not modeled.
+- No hard stops yet on the lift, wrist or intake, and nothing but motor brake mode holds the lift up.
+- Plates are not lightened. That waits for the design review.
+- 18 compliant wheels needed, and the robot models show 14.
 - Lift guide fit to the owned Thrifty Elevator Kit, rigging, stops, gearbox mounts, battery removal and wiring.
