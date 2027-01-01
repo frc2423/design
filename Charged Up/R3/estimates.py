@@ -13,7 +13,7 @@ pull = (2 * (head + cone + carriage) + stage) * s * 1.3 * LB
 tq = pull * 1.757 / 2 * IN
 print(f"lift: {pull:.0f} N on the chain, {100*tq/(X60[0]*12*.85):.0f}% of stall at 12:1, carriage {2*.8*X60[1]/12*math.pi*1.757/60:.0f} in/s")
 parts = [(62, 0, 5), (13.35, -10, 5.1), (16, 0, 4), (8, -2, 3), (mast, -1, 15), (3.3, 8.5, 10.0)]   # last one: cube pivot motor and plates. Chassis, battery, bumpers, electronics, mast: lb, x, z
-CUBER = 7.5                                                                       # cube intake, guess
+CUBER = sum(P[k]["lb"] * (2 if P[k].get("mir") else 1) for k in ("cube_up", "bash", "cube_arm", "scoop", "cube_back", "cube_motor")) + .5                                                                       # moving weight, guess, .5 for belt and screws
 def tip(stroke, wrist, cuber=REST):
     P2 = (PIVOT[0] + stroke * c, PIVOT[1] + stroke * s)
     a = place(stroke, wrist, -7, 1); b = place(stroke, wrist, 0, -4)
@@ -26,3 +26,4 @@ for n, a in (("carry", (0, 90)), ("cone mid", (MID, 0)), ("cone high", (HIGH, 0)
 w, x, z, g = tip(0, 90, 0); print(f"cube intake down: balance point {x:.1f} in forward, {z:.1f} up, tips at {(L/2-2.6-x)/z:.2f} g")
 q = cturn((CL[0] + 2, CL[1] + 5), 0); m = CUBER * (q[0] - CP[0]) * LB * IN
 print(f"cube intake pivot: {m:.1f} N m level, {100*m/(X60[0]*60*.8):.0f}% of stall at 60:1, free swing {.8*X60[1]/60*6:.0f} deg/s")
+print(f"ground intake: {CUBER:.1f} lb moving, roller surface {X44[1]*16/30*math.pi*CROLL/12/60:.0f} ft/s free")

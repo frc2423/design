@@ -1,6 +1,6 @@
 # 2423 | Charged Up R3
 
-A 2023 robot on the 2423 Configurable Drivetrain: an angled lift with a folding cone and cube claw at the front, and a floor cube intake under the front of the lift that hands cubes to the claw. This is the 2D sketch stage, not yet approved for 3D. Nothing here is ready to cut.
+A 2023 robot on the 2423 Configurable Drivetrain: an angled lift with a folding cone and cube claw at the front, and a one-roller ground intake under the front of the lift that hands cubes to the claw. This is the 2D sketch stage, not yet approved for 3D. Nothing here is ready to cut.
 
 - `sketch.html`: the side view with every position. Open it in a browser.
 - `sketch.py`: every shared dimension, and the script that writes `charged-up-r3.json`.
@@ -19,12 +19,12 @@ Two other layouts are only in the git history: a pivoting telescoping arm, and a
 | Frame | 28 wide x 26 long, bumper offset 0.25 front, ground clearance 1 |
 | Lift | 41 degrees, two sliding stages of 19.69, rails 31 long |
 | Wrist pivot, lift down | (9.6, 28.44), travel -60 to 90 |
-| Cube intake pivot | (10.75, 9.14), 0 on the floor, 90 at the handoff, 117 folded for the start |
+| Cube intake pivot | (9.99, 9.46), 0 on the floor, 90 at the handoff, 112 folded for the start |
 | Motors | 8 swerve, X60 lift 12:1, X60 wrist 60:1, X44 claw, X60 cube pivot 60:1, X44 cube rollers |
 
 | Position | Lift travel | Wrist | Cube intake |
 |---|---|---|---|
-| Start | 0 | 90 | 117 |
+| Start | 0 | 90 | 112 |
 | Cube from the floor | 0 | 90 | 0 |
 | Intake up, its rest pose | 0 | 90 | 62 |
 | Handoff | 4 | -60 | 90 |
@@ -39,7 +39,7 @@ Two other layouts are only in the git history: a pivoting telescoping arm, and a
 
 ## Handoff
 
-The claw's cube rollers and the intake's rollers face each other, 3.3 between centers, so 0.3 apart. The cube moves 4.8 straight across. `sketch.py` finds the intake pivot from the floor pose and the handoff pose, so changing either one moves the pivot.
+The claw's cube rollers face the open side of the intake, 2.8 from the intake roller's center, so 0.3 apart. The cube moves 4.3 straight across. `sketch.py` finds the intake pivot from the floor pose and the handoff pose, so changing either one moves the pivot.
 
 Order: intake up to 62, lift up 4, intake to 90, claw down to -60, rollers across, then the same back.
 
@@ -51,12 +51,26 @@ Software rules:
 
 ## Rollers
 
-Every roller uses AndyMark am-3946 compliant wheels, 3 x 1 in, at Travis's request.
+Every claw roller uses AndyMark am-3946 compliant wheels, 3 x 1 in, at Travis's request.
 
 - **Claw:** three identical rollers. Cone bay centers 5.0 apart, 2.0 open. Cube bay 8.32 open. The middle roller turns opposite to the other two, so motor direction picks the piece. Belts are 60T, and 175T to the cube roller.
-- **Cube intake:** two rollers, 11.24 apart, 8.24 open. They reverse to hand the cube over.
 - Kept from `practice intake`: 12 between side plates, X44 with a 16T pinion, two meshed 40T gears, 20T pulleys on 60T 5 mm belts, 1.5 wheel pitch, cone base 8.125 below the rollers.
 - The wrist leans 8 degrees when placing cones. That swings the cone base over the post, so the claw reaches 46.5 of the 48 allowed.
+
+## Ground intake
+
+Travis asked for a lighter, simpler version on 2027-01-01: one polycarbonate roller and a bash bar, like the 2026 robot. Measured from the 2026 STEP export:
+
+| Item | 2026 | Here |
+|---|---|---|
+| Roller tube | 2 OD x 24.5 long | 2 OD x 14.5 long |
+| Bash bar | 2 x 1 tube, 27 long | 2 x 1 tube, 15 long |
+| Bar from roller | 0.91 ahead, 2.85 above | 0.9 ahead, 2.85 above |
+| Side plates | 1/4 | 1/4 polycarbonate |
+| Roller pulleys | 16T to 30T, belt each side | 16T to 30T, one 100T belt |
+
+- The other side of the pinch is a scoop, one bent 1/8 polycarbonate sheet. It is 8.25 from the roller, the same squeeze as the claw.
+- About 6 lb moving against about 9.5 with two rollers, both estimates.
 
 ## Cube shots
 
@@ -77,5 +91,6 @@ Bumper touching the grid, drag coefficient 1.0 (guess), no slip or bounce.
 - Roller gaps and grip need a prototype. The cone taper was estimated.
 - Cones come from the shelf only, standing upright.
 - Tips at about 0.4 g of braking with a cone high, with estimated weights.
+- One roller against a fixed scoop needs a prototype first. The cube has to slide or roll along the scoop.
 - The handoff needs a prototype: roller timing, and how far a soft cube sags.
 - Lift guide fit to the owned Thrifty Elevator Kit, rigging, stops, gearbox mounts, battery removal and wiring.

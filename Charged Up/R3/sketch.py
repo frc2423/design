@@ -100,32 +100,45 @@ P["lift_motor"] = {"n": "Lift motor and gearbox, Kraken X60", "k": "motor", "s":
 for k, n, u, v, a, b, w0, w1, lb in (("battery", "Battery", -10.0, 5.1, 3, 6.6, -3.57, 3.57, 13.35), ("pdh", "Power hub, REV PDH", -3.4, 2.65, 4.4, 1.6, -4.45, 4.45, 1.2), ("core", "Systemcore", 2.5, 2.35, 2.8, 1.1, -2.7, 2.7, 0.6), ("breaker", "Main breaker", -7.0, 2.85, 1.7, 2, -3, 0, 0.5), ("radio", "Radio, VH-109", 6.0, 2.9, 1.2, 2.1, -2.3, 2.3, 0.4)):
     P[k] = {"n": n, "k": "elec", "s": "box", "g": "elec", "pl": "side", "u": u, "v": v, "a": a, "b": b, "w0": w0, "w1": w1, "lb": lb, "fine": True, **({"c": "black"} if k == "battery" else {"c": "dark"} if k != "pdh" else {})}
 # Floor cube intake under the front of the lift. It hands the cube up to the claw. Drawn with its joint at 0 on the floor.
-CL, CTILT, CGAP = (18.45, 4.6), 30, 8.24 + ROLL_D           # lower roller, slope of the line to the upper roller, spacing
+# One powered roller and a bash bar, like the 2026 robot: 2 in polycarbonate tube, and a 2 x 1 tube in front of and above it.
+# A bent polycarbonate scoop is the other side of the pinch, so there is no second roller, shaft or belt.
+CROLL = 2.0                                                 # roller tube
+CL, CTILT = (17.4, 3.6), 30                                 # lines up with the claw's middle roller at the handoff; slope of the mouth
+SCOOP, CGAP = 1.75, 11.0                                    # scoop face and roller center, measured along the mouth from CL
+BASH = (0.9, 2.85)                                          # bash bar from the roller, intake on the floor, as on the 2026 robot
 CU = (CL[0] + CGAP * math.cos(R(CTILT)), CL[1] + CGAP * math.sin(R(CTILT)))
-CH = ((CL[0] + CU[0]) / 2 - CUBE_UP * math.sin(R(CTILT)), (CL[1] + CU[1]) / 2 + CUBE_UP * math.cos(R(CTILT)))
+_cd = (SCOOP + CGAP - CROLL / 2) / 2                         # middle of the cube along the mouth
+CH = (CL[0] + _cd * math.cos(R(CTILT)) - CUBE_UP * math.sin(R(CTILT)), CL[1] + _cd * math.sin(R(CTILT)) + CUBE_UP * math.cos(R(CTILT)))
 # Handoff: the two pairs of rollers face each other, 3.3 in between centers. The pivot is the one point that
 # turns the held cube from the floor pose into that line.
-HAND_W, HAND_LIFT, HAND_GAP = -60, 4.0, 3.3                 # claw angle, lift height, roller plane to roller plane
+HAND_W, HAND_LIFT, HAND_GAP = -60, 4.0, 2.8                 # claw angle, lift height, roller plane to roller plane
 HAND = HAND_W + 90 - (CTILT - 90)                           # cube intake angle
 _to, _d = place(HAND_LIFT, HAND_W, cu, CUBE_UP), HAND_GAP + 2 * CUBE_UP
 _from = (_to[0] - _d * math.cos(R(HAND_W + 90)), _to[1] - _d * math.sin(R(HAND_W + 90)))
 _k = .5 / math.tan(R(HAND / 2))
 CP = ((CH[0] + _from[0]) / 2 - _k * (_from[1] - CH[1]), (CH[1] + _from[1]) / 2 + _k * (_from[0] - CH[0]))
-CSTOW, REST = 117.0, 62.0                                   # start, and while the lift works
+CSTOW, REST = 112.0, 62.0                                   # start, and while the lift works
 back = lambda p: [round(p[0], 3), round(p[1], 3)]
 def cturn(p, a):
     x, z = p[0] - CP[0], p[1] - CP[1]
     return CP[0] + x * math.cos(R(a)) - z * math.sin(R(a)), CP[1] + x * math.sin(R(a)) + z * math.cos(R(a))
 along = lambda d, n: (CL[0] + d * math.cos(R(CTILT)) - n * math.sin(R(CTILT)), CL[1] + d * math.sin(R(CTILT)) + n * math.cos(R(CTILT)))
-for k, n, q in (("cube_low", "Cube intake, lower roller", CL), ("cube_up", "Cube intake, upper roller", CU)):
-    q = back(q); P[k] = {"n": n + ", 3 in compliant wheels", "k": "roller", "s": "circle", "g": "cuber", "pl": "side", "u": q[0], "v": q[1], "d": ROLL_D, "w0": -7, "w1": 7, "lb": 1.5, "trace": k == "cube_up"}
-P["cube_arm"] = {"n": "Cube intake side plates", "k": "plate", "s": "poly", "pl": "side", "g": "cuber", "w0": 7.5, "w1": 7.75, "mir": True, "rd": .5, "lb": 2.2,
-                 "pts": [back(q) for q in ((CP[0] - .9, CP[1] - .5), (CP[0] + .6, CP[1] - .9), (13.5, 8.6), (17.0, 7.0), (17.5, 4.4), along(-.1, -.85), along(.8, -.5), along(1.6, 1.6), along(CGAP - 1.4, 1.6), along(CGAP - .4, -.8), along(CGAP + .85, 0), along(CGAP + .2, 1.2), along(CGAP - 1.5, 5.9), along(3.2, 5.9), (CP[0], CP[1] + 1))]}
-a, b = back(along(3.5, 5.65)), back(along(CGAP - 1.6, 5.65))
-P["cube_back"] = {"n": "Cube intake back stop", "k": "poly", "s": "bar", "pl": "side", "g": "cuber", "u": a[0], "v": a[1], "u2": b[0], "v2": b[1], "t": .125, "w0": -7.5, "w1": 7.5, "lb": .5}
+P["cube_up"] = {"n": "Ground intake roller, 2 in polycarbonate tube", "k": "roller", "s": "circle", "g": "cuber", "pl": "side", "u": round(CU[0], 3), "v": round(CU[1], 3), "d": CROLL, "w0": -7.25, "w1": 7.25, "lb": .6, "trace": True}
+_b = (CU[0] + BASH[0], CU[1] + BASH[1])
+P["bash"] = {"n": "Bash bar, 2 x 1 tube", "k": "frame", "s": "box", "g": "cuber", "pl": "side", "u": round(_b[0], 3), "v": round(_b[1], 3), "a": 1, "b": 2, "r": 12, "w0": -7.5, "w1": 7.5, "lb": .6}
+P["cube_arm"] = {"n": "Ground intake side plates, 1/4 in polycarbonate", "k": "plate", "s": "poly", "pl": "side", "g": "cuber", "w0": 7.5, "w1": 7.75, "mir": True, "rd": .6, "lb": 1.3,
+                 "pts": [back(q) for q in ((CP[0] - .9, CP[1] - .4), (CP[0] + .5, CP[1] - .9), along(SCOOP - .5, 5.2), along(SCOOP - .5, 1.5), along(SCOOP + .9, 1.5), along(SCOOP + 2.2, 4.0), along(CGAP - 2.6, 2.2), along(CGAP - .9, -.5), along(CGAP + .5, -.9), (_b[0] + .75, _b[1] - .8), (_b[0] + .4, _b[1] + 1.2), (_b[0] - .9, _b[1] + 1.1), along(3.4, 6.6), (CP[0] - .2, CP[1] + .95))]}
+a, b, e = back(along(SCOOP - .06, -1.2)), back(along(SCOOP - .06, 5.65)), back(along(SCOOP + 4.6, 5.65))
+P["scoop"] = {"n": "Scoop, one bent 1/8 in polycarbonate sheet", "k": "poly", "s": "bar", "pl": "side", "g": "cuber", "u": a[0], "v": a[1], "u2": b[0], "v2": b[1], "t": .125, "w0": -7.5, "w1": 7.5, "lb": .5}
+P["cube_back"] = {"n": "Scoop, back of the same sheet", "k": "poly", "s": "bar", "pl": "side", "g": "cuber", "u": b[0], "v": b[1], "u2": e[0], "v2": e[1], "t": .125, "w0": -7.5, "w1": 7.5, "lb": .3}
 P["cube_hold"] = {"n": "Cube intake pivot plates, 1/4 in aluminum", "k": "plate", "s": "poly", "pl": "side", "g": "mast", "w0": 5.5, "w1": 5.75, "mir": True, "rd": .5, "lb": .9, "pts": [back(q) for q in ((CP[0] + 1, CP[1] - .2), (CP[0] + .6, CP[1] + .9), (CP[0] - .6, CP[1] + .9), (CP[0] - 3.9, CP[1] + .8), (CP[0] - 3.9, CP[1] - .2), (CP[0] - .9, CP[1] - 1.8), (11.2, 3.75), (12.9, 3.75), (12.9, 4.6))]}
-P["cube_shaft"] = {"n": "Cube intake pivot, MAXSpline", "k": "shaft", "s": "circle", "pl": "side", "g": "mast", "u": round(CP[0], 3), "v": round(CP[1], 3), "d": 1.1, "w0": -7.9, "w1": 7.9, "lb": .9}
-a = back(along(1.2, 7.0)); P["cube_motor"] = {"n": "Cube roller motor, Kraken X44", "k": "motor", "s": "circle", "g": "cuber", "pl": "side", "u": a[0], "v": a[1], "d": 1.9, "w0": 4.6, "w1": 7.5, "fine": True, "lb": .75}
+P["cube_shaft"] = {"n": "Ground intake pivot, MAXSpline", "k": "shaft", "s": "circle", "pl": "side", "g": "mast", "u": round(CP[0], 3), "v": round(CP[1], 3), "d": 1.1, "w0": -7.9, "w1": 7.9, "lb": .9}
+# Roller motor: 16T to 30T pulleys as in 2026, on a 100T belt outside the plate
+_c = (lambda k: (k + math.sqrt(k * k - 8 * (14 * PITCH / math.pi) ** 2 / 4)) / 4)(100 * PITCH - 23 * PITCH)
+_g = along(3.4, 6.6); _u = math.atan2(_g[1] + .9 - CU[1], _g[0] - CU[0])
+a = back((CU[0] + _c * math.cos(_u), CU[1] + _c * math.sin(_u)))
+P["cube_motor"] = {"n": "Ground intake motor, Kraken X44", "k": "motor", "s": "circle", "g": "cuber", "pl": "side", "u": a[0], "v": a[1], "d": 1.9, "w0": 4.6, "w1": 7.5, "fine": True, "lb": .75}
+P["cube_belt"] = {"n": "Belt to the roller, 100T, 16T to 30T", "k": "belt", "s": "belt", "g": "cuber", "pl": "side", "of": ["cube_motor", "cube_up"], "t1": 16, "t2": 30, "w0": 7.8, "w1": 8.16, "fine": True}
 P["cube_swing"] = {"n": "Cube pivot motor and gearbox, Kraken X60", "k": "motor", "s": "circle", "g": "mast", "pl": "side", "u": round(CP[0] - 3.1, 3), "v": round(CP[1] + 1.5, 3), "d": 2.4, "w0": -5.4, "w1": 1.0, "fine": True, "lb": 2.9}
 # Game pieces
 cone = lambda o, b: [[round(o[0] + x, 3), round(o[1] + b + z, 3)] for x, z in ((-4.19, 0), (4.19, 0), (4.19, .9), (3.3, .9), (.88, CONE_H), (-.88, CONE_H), (-3.3, .9), (-4.19, .9))]
@@ -176,10 +189,10 @@ low_x = place(LOW_LIFT, LOW, 0, 0)[0]
 V = lambda stroke, wrist, cuber=REST, **k: {"stage": r2(stroke / 2), "head": wrist, "cuber": cuber, **{a: r2(b) for a, b in k.items()}}
 positions = {
     "start": {"n": "Start", "o": 1, "start": True, "v": V(0, 90, CSTOW), "say": "Lift down, claw and cube intake folded up. Everything is inside the frame."},
-    "floor_cube": {"n": "Cube from the floor", "o": 2, "set": "Floor cube", "v": V(0, 90, 0), "say": "The cube intake swings down over the front bumper and its two rollers pull the cube in. The claw stays folded."},
+    "floor_cube": {"n": "Cube from the floor", "o": 2, "set": "Floor cube", "v": V(0, 90, 0), "say": "The cube intake swings down over the front bumper . Its one roller grabs the cube and pulls it up into the scoop, and the bash bar in front takes the hits. The claw stays folded."},
     "carry_cube": {"n": "Intake up", "o": 3, "set": "Floor cube", "v": V(0, 90, REST), "say": "The intake lifts the cube under the lift. It also rests here, empty, whenever the lift is working."},
-    "hand_off": {"n": "Handoff", "o": 4, "set": "Floor cube", "v": V(HAND_LIFT, HAND_W, HAND), "say": "The lift rises 4 in and the claw swings down until its cube rollers face the intake's rollers. The cube already reaches into the claw."},
-    "hand_over": {"n": "Claw has the cube", "o": 5, "set": "Floor cube", "v": V(HAND_LIFT, HAND_W, HAND), "say": "The intake rollers reverse and the claw rollers pull. The cube moves 4.8 in, straight across, and one pair always holds it."},
+    "hand_off": {"n": "Handoff", "o": 4, "set": "Floor cube", "v": V(HAND_LIFT, HAND_W, HAND), "say": "The lift rises 4 in and the claw swings down until its cube rollers face the open side of the intake. The cube already reaches into the claw."},
+    "hand_over": {"n": "Claw has the cube", "o": 5, "set": "Floor cube", "v": V(HAND_LIFT, HAND_W, HAND), "say": "The intake roller reverses and both claw rollers pull the cube out of the scoop, 4.3 in straight across."},
     "mid_cube": {"n": "Cube mid", "o": 6, "set": "Cube", "v": V(0, 90, grid=TOUCH), "say": "The claw tosses the cube from its folded position. The lift stays down."},
     "high_cube": {"n": "Cube high", "o": 7, "set": "Cube", "v": V(CLAW_HIGH, 90, grid=TOUCH), "say": "The lift goes up about half way, and the claw tosses the cube."},
     "shelf_cube": {"n": "Cube from the shelf", "o": 8, "set": "Cube", "v": V(CS, CW, sub=sub_cube), "say": "The claw can also take cubes straight from the shelf."},
@@ -194,7 +207,7 @@ dims = {
     "cone_gap": {"n": "Cone bay, roller to roller", "a": ["roll_mid", "c"], "b": ["roll_front", "c"], "ax": "d", "view": "side", "off": -4, "in": ["shelf_cone", "mid", "high"]},
     "cube_gap": {"n": "Cube bay, roller to roller", "a": ["roll_cube", "c"], "b": ["roll_mid", "c"], "ax": "d", "view": "side", "off": 5, "in": ["start", "shelf_cube"]}}
 pair = lambda a, b: "|".join(sorted((a, b)))
-ok = [pair(*x) for x in (("cube_arm", "cube_shaft"), ("fcube", "cube_low"), ("fcube", "cube_up"), ("fcube", "roll_mid"), ("fcube", "roll_cube"), ("cube", "cube_low"), ("cube", "cube_up"), ("@mast", "@stage"), ("@carriage", "@stage"), ("@carriage", "@head"), ("cone", "roll_front"), ("cone", "roll_mid"), ("cone", "tip_stop"), ("cube", "roll_mid"), ("cube", "roll_cube"))]
+ok = [pair(*x) for x in (("cube_arm", "cube_shaft"), ("fcube", "scoop"), ("fcube", "cube_back"), ("fcube", "cube_up"), ("fcube", "roll_mid"), ("fcube", "roll_cube"), ("cube", "scoop"), ("cube", "cube_back"), ("cube", "cube_up"), ("@mast", "@stage"), ("@carriage", "@stage"), ("@carriage", "@head"), ("cone", "roll_front"), ("cone", "roll_mid"), ("cone", "tip_stop"), ("cube", "roll_mid"), ("cube", "roll_cube"))]
 sketch = {"name": "Charged Up R3", "robot": {"l": L, "w": W, "bt": BUMPER, "bz": [1.0, 5.75], "bumper": True, "rz": 1.75, "swerve": "mk5n", "per": 120, "start": 54, "height": 78, "reach": 48, "weight": 125, "src": "2023 manual: R103 to R105, G106, G107"},
           "groups": groups, "parts": P, "positions": positions, "dims": dims, "notes": {}, "ok": ok}
 json.dump(sketch, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "charged-up-r3.json"), "w"), indent=1)
