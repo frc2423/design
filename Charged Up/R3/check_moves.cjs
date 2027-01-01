@@ -1,15 +1,15 @@
-// Steps through the moves between carry and each position. node check_moves.cjs charged-up-r3-floor.json <robot-sketch skill folder>
-const M=require(require('path').resolve(process.argv[3], 'page/model.js')),fs=require('fs');const s=M.tidy(JSON.parse(fs.readFileSync(process.argv[2])));
-const P=s.positions,J=['arm','slide','head'];
-// floor contact counts too: nothing that moves may go under z 0
-function run(a,b,held,order){let out=new Set(),top=0,past=0;const N=60;for(let i=0;i<=N*order.length;i++){const v={};const ph=Math.min(order.length-1,Math.floor(i/N)),f=Math.min(1,(i-ph*N)/N);
- J.forEach(j=>{const k=order.findIndex(o=>o.includes(j));v[j]=k<ph?b[j]:k>ph?a[j]:a[j]+(b[j]-a[j])*f});
- const W=M.place(s,v,p=>p.k!=='field'&&p.k!=='guide'&&(!p.in||s.parts[held]===p)),R=W.filter(w=>!s.parts[w.id]?.in),t=M.reach(s,R);top=Math.max(top,t.top);past=Math.max(past,t.past);
- for(const c of M.clashes(s,W))out.add(c.a+'|'+c.b);for(const w of W)if(w.box[0][2]<-0.01&&!w.id.startsWith('#'))out.add('FLOOR '+w.id)}
- return{top:+top.toFixed(1),past:+past.toFixed(1),hit:[...out]}}
-const all=['arm','slide','head'],orders={together:[all],armFirst:[['arm'],['head'],['slide']],armHeadSlide:[['arm','head'],['slide']],headLast:[['arm','slide'],['head']],slideFirst:[['slide'],['arm','head']],slideHeadArm:[['slide'],['head'],['arm']],headFirst:[['head'],['arm','slide']]};
-for(const k of Object.keys(P)){if(['start','carry'].includes(k))continue;const held=/cone|low|mid$|high$/.test(k)&&!/cube/.test(k)?'cone':'cube';
- const pick=/shelf|floor/.test(k);const A=pick?P[k].v:P.carry.v,B=pick?P.carry.v:P[k].v;
- for(const [lbl,a,b,h] of pick?[['go to '+k,B,A,null],['leave '+k,A,B,held]]:[['go to '+k,A,B,held],['leave '+k,B,A,null]]){
-  const r=Object.entries(orders).map(([n,o])=>[n,run(a,b,h,o)]);const good=r.filter(([,x])=>!x.hit.length&&x.top<=78&&x.past<=48);
-  console.log(lbl,'| ok:',good.map(([n,x])=>n+' '+x.top+'/'+x.past).join(', ')||'NONE '+r.slice(0,3).map(([n,x])=>n+':'+x.hit.join(',')+' '+x.top+'/'+x.past).join(' ; '))}}
+// node check_moves.cjs <robot-sketch folder>: steps lift, claw and cube intake together, then the moves the robot makes.
+const path=require('path'),fs=require('fs'),M=require(path.resolve(process.argv[2],'page/model.js'));
+const s=M.tidy(JSON.parse(fs.readFileSync(path.join(__dirname,'charged-up-r3.json'))));
+const T=s.groups.stage.j.max,STOW=-s.groups.cuber.j.min;let seen={},top=0,past=0;
+const look=(st,w,c,held)=>{const v={stage:st,head:w,cuber:-c};
+ const R=M.reach(s,M.place(s,v,p=>p.k!=='field'&&!p.in));top=Math.max(top,R.top);past=Math.max(past,R.past);
+ const r=[];for(const h of held)for(const x of M.clashes(s,M.place(s,v,p=>p.k!=='field'&&(!p.in||h.some(k=>s.parts[k]===p)))))r.push([x.a+'|'+x.b,+x.d.toFixed(2)]);return r};
+const add=(name,st,w,c,held)=>{for(const[k,d]of look(st,w,c,held)){const e=(seen[name+': '+k]??={n:0,worst:0,lift:[99,0],wrist:[99,-99],cube:[999,0]});e.n++;e.worst=Math.max(e.worst,d);for(const[q,x]of[['lift',2*st],['wrist',w],['cube',c]])e[q]=[Math.min(e[q][0],x),Math.max(e[q][1],x)]}};
+const claw=[['cone'],['cube']],fl=[['fcube']];
+for(let st=0;st<=T;st+=.25)for(let w=-25;w<=90;w+=5)add('claw work, cube intake stowed',st,w,STOW,claw);
+for(let c=0;c<=STOW;c+=1)add('cube intake swing, claw folded',0,90,c,[['cone'],[]]);
+for(let c=0;c<=STOW;c+=1)add('cube intake with cube, claw folded',0,90,c,fl);
+for(let st=0;st<=T;st+=.25)for(const c of[0,80,110])add('lift rising with a cube at '+c,st,90,c,fl);
+console.log('highest',top.toFixed(2),'of 78, furthest',past.toFixed(2),'of 48');
+for(const k in seen)console.log(k,JSON.stringify(seen[k]));if(!Object.keys(seen).length)console.log('Nothing overlaps.');
