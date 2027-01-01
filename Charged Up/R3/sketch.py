@@ -20,7 +20,7 @@ BELT, PITCH = 60, 5 / 25.4                # roller belts, 5 mm HTD, 20T to 20T
 BELT_LONG = 185                           # front roller to cube roller, on the left side
 JACK = 1.0                                # two 40T 20 DP gears in mesh, 2 in apart
 BUMPER = 3.5                              # 3 1/4 in bumper and 1/4 in gap
-L, W = 26.0, 28.0
+L, W = 26.0, 27.2
 
 c, s = math.cos(R(SLOPE)), math.sin(R(SLOPE))
 _hx, _hz = (math.cos(R(LEAN)), math.sin(R(LEAN)))

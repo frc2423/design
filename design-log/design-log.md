@@ -12,3 +12,6 @@
 | 2027-01-01 | Charged Up R3 | The lift needed eight WCP-0897 while four owned WCP-0199 went unused | Fit the blocks the team has before adding more. A WCP-0199 plugs into a tube's end and needs a 1/4 in gap between tubes, a WCP-0897 needs 1/2 in |
 | 2027-01-01 | Charged Up R3 | The top chain axles sat in printed blocks alone | Back any printed block that takes chain or rope load with a metal plate on the outside, so that it can't twist |
 | 2027-01-01 | Charged Up R3 | Found while fixing that: gusset holes missed the shortened posts and the tube's hole grid | After a tube changes length, recheck every plate that bolts to it against its hole grid |
+| 2027-01-01 | Charged Up R3 | The lift's posts stood 0.4 in off the middle of the drivetrain's side rails | Set the frame's width and the lift's width together, so that posts stand square on the rails |
+| 2027-01-01 | Charged Up R3 | Small aluminum angles joined plates to tubes | Use nut strip or tube plugs at plate and tube joints, not small angles |
+| 2027-01-01 | Charged Up R3 | Three screws in one line held each post to its gusset | Put a tube plug in the end of a post and use at least two rows of screws side by side, so that the joint can't pivot |

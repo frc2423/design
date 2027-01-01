@@ -17,7 +17,7 @@ Two other layouts are only in the git history: a pivoting telescoping arm, and a
 
 | Item | Value |
 |---|---|
-| Frame | 28 wide x 26 long, bumper offset 0.25 front, ground clearance 1 |
+| Frame | 27.2 wide x 26 long, bumper offset 0.25 front, ground clearance 1 |
 | Lift | 41 degrees, two sliding stages of 19.69, rails 31 long |
 | Wrist pivot, lift down | (9.6, 28.44), travel -60 to 90 |
 | Cube intake pivot | (9.99, 9.46), 0 on the floor, 90 at the handoff, 112 folded for the start |
@@ -86,6 +86,11 @@ Travis asked for these on 2027-01-01, after the first 3D version.
 - Each top chain axle is held by a 1/4 7075 plate on the outside of the rail, with a bearing in the plate and one in the printed block (Travis's comment, 2027-01-01). Estimate 2.65 (target 2) for a 260 lbf chain pull on one side with the plate taking all of it. That pull is the lift motor at about 80 A stator. At stall it could pull several times harder, so limit the current.
 - The second stage is pulled by a closed loop of 4 mm Dyneema on each side, over a 2025-style rope pulley at each end of the middle stage. One strand is clamped to the fixed rail and the other to the carriage, so it pulls both ways. Four pulleys, and the 2025 model has two. The first stage keeps its #25 chain.
 - The claw and the ground intake each bolt to two REV-21-2581 two-piece MAXSpline collars, six #10-32 a side. Their plates are open at the back by 1.5, so they slide forward off the shaft. The shaft, collars, sprocket and bearings stay on the robot. Four collars, and the 2026 model has two.
+- Joints, from Travis's comments on 2027-01-01:
+  - The frame is 27.2 wide, so the side rails sit right under the lift's posts and rails, all centered at 13.1 from the middle.
+  - A 1/4 aluminum base plate ties each post to the side of its frame rail. It fills the 1/4 bumper gap, so it needs flat head screws, and the widest point of the frame is 27.7.
+  - Each post has a WCP-0374 tube plug in both ends. Each gusset holds its post with seven screws, three into the plug, and its rail with six.
+  - Nut strip (WCP-0336) or tube plugs replaced every small aluminum angle. The robot needs 14 tube plugs, and the 2025 and 2026 models show 11.
 - Stress estimates with the open plates: intake arm 1.84 from the side and 1.63 from the front (target 1.5), claw plate 2.29 (target 2, for 25 lbf down and 5 lbf sideways on one plate).
 
 ## Cube shots
