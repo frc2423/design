@@ -1,0 +1,86 @@
+partdown 3
+// The team's configurable drivetrain. Front is -Y, as in Onshape. Floor is Z 0 and the frame center is X 0, Y 0.
+assembly "2423 Configurable Drivetrain" {
+  param width = 27 inch in 26..29.5 inch "Width"
+  param length = 26 inch in 26..29.5 inch "Length"
+  param bumper_front = 0.25 inch in 0.05..1.5 inch "Bumper Offset Front"
+  param bumper_sides = 0.25 inch in 0.05..1.5 inch "Bumper Offset Sides"
+  param bumper_ground = 1.625 inch in 0..6 inch "Bumper Ground Clearance"
+  param drop_chassis: count = 0 in 0..1 "Drop Chassis: 0 is off, 1 is on"
+  param front_direction: count = 0 in 0..3 "Front Direction: 0 is -Y, 1 is +X, 2 is +Y, 3 is -X"
+  let hx = width / 2
+  let hy = length / 2
+  let drop = drop_chassis * 1 inch
+  let rail_mid = 2.75 inch - drop
+  let ahead = [[0, -1, 0], [1, 0, 0], [0, 1, 0], [-1, 0, 0]][front_direction]
+
+  // Where robots attach. ascope_origin has +X forward. front_plus_y suits designs that keep +Y as the front
+  frame ascope_origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: ahead)
+  frame front_plus_y = place(origin: [0, 0, 0], z: [0, 0, 1], x: [-1, 0, 0])
+  frame frame_top = place(origin: [0, 0, 3.75 inch - drop], z: [0, 0, 1], x: [1, 0, 0])
+  frame pan_top = place(origin: [0, 0, 1.75 inch - drop], z: [0, 0, 1], x: [1, 0, 0])
+
+  // A rails run across the robot, B rails run front to back
+  use rail_front = part("rail.part", length: width - 8.5 inch)
+  frame rail_front_at = place(origin: [0, 0.5 inch - hy, rail_mid], z: [0, 0, 1], x: [1, 0, 0])
+  joint rail_front_seat = fixed(rail_front_at, rail_front.seat, same_way: true)
+  use rail_back = part("rail.part", length: width - 8.5 inch)
+  frame rail_back_at = place(origin: [0, hy - 0.5 inch, rail_mid], z: [0, 0, 1], x: [-1, 0, 0])
+  joint rail_back_seat = fixed(rail_back_at, rail_back.seat, same_way: true)
+  use rail_right = part("rail.part", length: length - 8.5 inch)
+  frame rail_right_at = place(origin: [hx - 0.5 inch, 0, rail_mid], z: [0, 0, 1], x: [0, 1, 0])
+  joint rail_right_seat = fixed(rail_right_at, rail_right.seat, same_way: true)
+  use rail_left = part("rail.part", length: length - 8.5 inch)
+  frame rail_left_at = place(origin: [0.5 inch - hx, 0, rail_mid], z: [0, 0, 1], x: [0, -1, 0])
+  joint rail_left_seat = fixed(rail_left_at, rail_left.seat, same_way: true)
+
+  // Two modules of each hand, turned so every drive motor lies along a side rail
+  use module_1 = assembly("mk5n_a.asm", dropped: drop_chassis)
+  frame corner_1 = place(origin: [hx, -hy, 0], z: [0, 0, 1], x: [0, -1, 0])
+  joint module_1_seat = fixed(corner_1, module_1.home, same_way: true)
+  use module_2 = assembly("mk5n_b.asm", dropped: drop_chassis)
+  frame corner_2 = place(origin: [hx, hy, 0], z: [0, 0, 1], x: [0, 1, 0])
+  joint module_2_seat = fixed(corner_2, module_2.home, same_way: true)
+  use module_3 = assembly("mk5n_a.asm", dropped: drop_chassis)
+  frame corner_3 = place(origin: [-hx, hy, 0], z: [0, 0, 1], x: [0, 1, 0])
+  joint module_3_seat = fixed(corner_3, module_3.home, same_way: true)
+  use module_4 = assembly("mk5n_b.asm", dropped: drop_chassis)
+  frame corner_4 = place(origin: [-hx, -hy, 0], z: [0, 0, 1], x: [0, -1, 0])
+  joint module_4_seat = fixed(corner_4, module_4.home, same_way: true)
+
+  // A spacer on each outside face of the four corners fills the gap to the bumper
+  use spacer_front_left = part("bumper_gap_spacer.part", gap: bumper_front)
+  frame spacer_front_left_at = place(origin: [-hx, -hy, 2.75 inch], z: [0, 0, 1], x: [-1, 0, 0])
+  joint spacer_front_left_seat = fixed(spacer_front_left_at, spacer_front_left.seat, same_way: true)
+  use spacer_front_right = part("bumper_gap_spacer.part", gap: bumper_front, mirror: yz)
+  frame spacer_front_right_at = place(origin: [hx, -hy, 2.75 inch], z: [0, 0, 1], x: [1, 0, 0])
+  joint spacer_front_right_seat = fixed(spacer_front_right_at, spacer_front_right.seat, same_way: true)
+  use spacer_back_right = part("bumper_gap_spacer.part", gap: bumper_front)
+  frame spacer_back_right_at = place(origin: [hx, hy, 2.75 inch], z: [0, 0, 1], x: [1, 0, 0])
+  joint spacer_back_right_seat = fixed(spacer_back_right_at, spacer_back_right.seat, same_way: true)
+  use spacer_back_left = part("bumper_gap_spacer.part", gap: bumper_front, mirror: yz)
+  frame spacer_back_left_at = place(origin: [-hx, hy, 2.75 inch], z: [0, 0, 1], x: [-1, 0, 0])
+  joint spacer_back_left_seat = fixed(spacer_back_left_at, spacer_back_left.seat, same_way: true)
+  use spacer_right_front = part("bumper_gap_spacer.part", gap: bumper_sides)
+  frame spacer_right_front_at = place(origin: [hx, -hy, 2.75 inch], z: [0, 0, 1], x: [0, -1, 0])
+  joint spacer_right_front_seat = fixed(spacer_right_front_at, spacer_right_front.seat, same_way: true)
+  use spacer_right_back = part("bumper_gap_spacer.part", gap: bumper_sides, mirror: yz)
+  frame spacer_right_back_at = place(origin: [hx, hy, 2.75 inch], z: [0, 0, 1], x: [0, 1, 0])
+  joint spacer_right_back_seat = fixed(spacer_right_back_at, spacer_right_back.seat, same_way: true)
+  use spacer_left_back = part("bumper_gap_spacer.part", gap: bumper_sides)
+  frame spacer_left_back_at = place(origin: [-hx, hy, 2.75 inch], z: [0, 0, 1], x: [0, 1, 0])
+  joint spacer_left_back_seat = fixed(spacer_left_back_at, spacer_left_back.seat, same_way: true)
+  use spacer_left_front = part("bumper_gap_spacer.part", gap: bumper_sides, mirror: yz)
+  frame spacer_left_front_at = place(origin: [-hx, -hy, 2.75 inch], z: [0, 0, 1], x: [0, -1, 0])
+  joint spacer_left_front_seat = fixed(spacer_left_front_at, spacer_left_front.seat, same_way: true)
+
+  use pan = part("belly_pan.part", width: width, length: length)
+  joint pan_seat = fixed(pan_top, pan.seat, same_way: true)
+
+  use front_bumper = part("bumper.part", width: width, length: length, front_gap: bumper_front, side_gap: bumper_sides)
+  frame front_bumper_at = place(origin: [0, 0, bumper_ground], z: [0, 0, 1], x: [1, 0, 0])
+  joint front_bumper_seat = fixed(front_bumper_at, front_bumper.seat, same_way: true)
+  use back_bumper = part("bumper.part", width: width, length: length, front_gap: bumper_front, side_gap: bumper_sides)
+  frame back_bumper_at = place(origin: [0, 0, bumper_ground], z: [0, 0, 1], x: [-1, 0, 0])
+  joint back_bumper_seat = fixed(back_bumper_at, back_bumper.seat, same_way: true)
+}

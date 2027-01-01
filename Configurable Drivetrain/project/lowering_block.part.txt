@@ -1,0 +1,11 @@
+partdown 3
+part "Lowering Block" {
+  // rough: the export names no material, so printing is a guess
+  material "PETG"
+  made by print
+  or made by machine, material "6061-T6"
+  color "#5fa73d"
+  // Fills the 1 in between a dropped rail and the module plate
+  body = import("lowering_block.step")
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

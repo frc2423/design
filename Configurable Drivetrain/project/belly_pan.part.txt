@@ -1,0 +1,16 @@
+partdown 3
+part "Belly Pan" {
+  material "6061-T6"
+  color "#eaeaea"
+  made by laser
+  or made by cnc_router, material "Polycarbonate" (density: 1200 kg/m3)
+  param width = 27 inch in 26..29.5 inch "Frame width"
+  param length = 26 inch in 26..29.5 inch "Frame length"
+  // The team's full-size pan, 29.5 in square. Its holes, slots and module cutouts stay where they are at every size
+  full = import("belly_pan_full.step")
+  // Trimmed to the outside of the frame
+  sketch frame_size on xy(2 inch) { outline = rect(width, length) }
+  trim = cut(frame_size, outside: true)
+  // The top of the pan, which sits under the rails
+  frame seat = place(origin: [0, 0, 1.75 inch], z: [0, 0, 1], x: [1, 0, 0])
+}

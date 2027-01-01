@@ -1,0 +1,19 @@
+partdown 3
+part "Bumper Gap Spacer" {
+  // rough: the export names no material, so printing is a guess from its chamfered bottom edges
+  material "PETG"
+  color "#eaeaea"
+  made by print
+  or made by machine, material "Polycarbonate" (density: 1200 kg/m3)
+  param gap = 0.3 inch in 0.05..1.5 inch "Bumper gap to fill"
+  // The team's spacer, redrawn so its thickness follows the bumper gap. X runs along the rail with the frame corner at 0, and Y points at the bumper
+  sketch plan on xy(-1 inch) {
+    strip = rect(4.166 inch, gap, center: [-2.167 inch, gap / 2])
+    corner_round = rect(6 inch, 6 inch, center: [-3 inch, gap - 3 inch], corner: 0.5 inch)
+    outline = strip & corner_round
+  }
+  body = extrude(plan, 2 inch)
+  // Head recess for #10 screws. Under a 0.25 in gap the head no longer sits flush
+  screws = hole(body.back, at: [[1 inch, -0.5 inch], [1 inch, 0.5 inch], [4 inch, -0.5 inch], [4 inch, 0.5 inch]], d: 0.206 inch, counterbore_d: 0.375 inch, counterbore_depth: max(min(0.19 inch, gap - 0.06 inch), 0.01 inch))
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

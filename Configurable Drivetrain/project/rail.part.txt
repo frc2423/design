@@ -1,0 +1,33 @@
+partdown 3
+part "Frame rail 2x1" {
+  material "6061-T6"
+  color "#a5a5a5"
+  bought
+  or made by saw then drill
+  // Cut length is set by the frame size, less 4.25 in at each corner for the module
+  param length = 18.5 inch in 10..30 inch "Length"
+  let wall = 0.125 inch
+  let holes = floor((length - 0.4 inch) / 0.5 inch) + 1
+  let reach = (holes - 1) * 0.25 inch
+  // 2x1 tube lying along X, 2 in tall, with its outside face toward -Y
+  sketch section on yz {
+    outline = rect(1 inch, 2 inch) - rect(1 inch - 2 * wall, 2 inch - 2 * wall)
+  }
+  tube = extrude(section, length, both: true)
+  // The inside end corners are cut back to clear the module, as on the exported rails
+  sketch end_relief on xy(1 inch) {
+    right = polygon([[length / 2 - 0.375 inch, 0.5 inch], [length / 2, 0.125 inch], [length / 2 + 0.1 inch, 0.125 inch], [length / 2 + 0.1 inch, 0.6 inch], [length / 2 - 0.375 inch, 0.6 inch]])
+    outline = right + mirror(right, across: y)
+  }
+  end_cuts = cut(end_relief)
+  // Half-inch hole grid through the 2 in faces
+  sketch side_grid on xz { dots = repeat(circle(d: 0.201 inch), at: grid(center: [0, 0], count: [holes, 3], step: [0.5 inch, 0.5 inch])) }
+  side_holes = cut(side_grid)
+  // One row through the 1 in faces. The two module screws near each end keep their distance from it at any length
+  sketch top_grid on xy {
+    dots = repeat(circle(d: 0.201 inch), at: row(from: [-reach, 0], to: [reach, 0], count: holes))
+    module_screws = repeat(circle(d: 0.201 inch), at: [[length / 2 - 0.25 inch, 0], [length / 2 - 1.75 inch, 0], [0.25 inch - length / 2, 0], [1.75 inch - length / 2, 0]])
+  }
+  top_holes = cut(top_grid)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
