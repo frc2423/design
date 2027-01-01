@@ -108,7 +108,7 @@ A direct request from the team comes first, then this guide, then the skills. Sa
 | Topic | The skills say | Do this |
 |---|---|---|
 | Axes and units | The 3D tools use millimeters with X to the right and +Y as the front. The 2D sketch uses inches with +X forward. | Keep the tools' axes inside a 3D Builds design made with them, and note it with the design. Convert at the Onshape handoff: robot X = design Y, and robot Y = −design X. Onshape and robot code stay +X forward, +Y left. |
-| Drivetrain | Generate an MK5n frame with `chassis.py`, 27 × 27 in by default. | Use it for the 3D Builds layout only, with the chosen frame size and modules. In Onshape, start from 2423 Configurable Drivetrain. Compare the two before relying on shared positions. |
+| Drivetrain | Generate an MK5n frame with `chassis.py`, 27 × 27 in by default. | In 3D Builds, use the adjustable copy in [Configurable Drivetrain](Configurable%20Drivetrain/README.md) instead, and attach robots to its `front_plus_y` frame to keep +Y as the front. In Onshape, start from 2423 Configurable Drivetrain. Compare the two before relying on shared positions. |
 | Part selection | Choose parts for the design, not for what is in stock. | Follow the team's priority order, starting with parts we already own. |
 | Custom part material | Aluminum for structural plates, cut on a router. | Default to 3D printing where it meets the requirements, then laser-cut aluminum, then polycarbonate. Keep the skills' warning against printing main pivots or parts whose failure drops an arm. |
 | Lightening | 1/4 in ribs and a 1/2 in minimum wall, matched to Robot Lighten. | Use the Team 2471 Part Lighten defaults in this guide. Increase them where the load needs it. |
