@@ -3,6 +3,7 @@
 A 2022 robot that climbs floor, mid, high, traversal with AndyMark climber kits and no powered tilt. This is the 2D sketch stage, not yet approved for 3D. Nothing here is ready to cut.
 
 - `climb.html`: the whole climb, to scale. Open it in a browser. Made by `climb.py` from `climb.template.html`.
+- Live pages, private to Travis: [climb](https://claude.ai/artifact/RDNLgTT59ehizA6gBgo4J5) and [sketch with notes](https://claude.ai/artifact/TvjjQsqCFDHSbw1xUdBpv9#rapid-react).
 - `layout.py`: every shared dimension, and the script that writes `rapid-react.json` for the `robot-sketch` skill.
 - `climb.py`: swing calculation and clearance check through the climb. Needs `shapely`.
 
