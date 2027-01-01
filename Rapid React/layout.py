@@ -10,8 +10,12 @@ PIPE, RUN, RISE = 1.66, 24.0, 15.375
 MID = 60.25 - PIPE / 2
 # Robot
 L, W = 28.0, 27.0
-CG = (0.0, 11.0)            # GUESS, with bumpers and battery
-WEIGHT = 145.0              # GUESS, with bumpers and battery
+# Weight, pounds and where: X, Z. GUESSES, telescopes down and intake stowed
+MASS = {"frame, modules and bumpers": (62, 0, 3.6), "electronics and wire": (13, -2, 3.2), "battery": (13, 11.4, 5.3),
+        "telescopes and winches": (19, 3.2, 15), "tipping arms and towers": (9, -2.5, 16), "intake": (14, -11.2, 14.5),
+        "ball channel and feed": (7, -2, 11), "shooter": (15, 7.5, 21)}
+WEIGHT = sum(m[0] for m in MASS.values())       # with bumpers and battery
+CG = tuple(round(sum(m[0] * m[i] for m in MASS.values()) / WEIGHT, 2) for i in (1, 2))
 # Tipping arm
 PIVOT = (-4.5, 9.5)
 REST = (-12.0, 34.0)        # bar after the robot has tipped back onto the stop
@@ -39,6 +43,33 @@ HOOK_LOW, HOOK_HIGH = 33.5, 60.6                # bar center in the telescope ho
 TRAVEL = HOOK_HIGH - HOOK_LOW
 OFF = 1.36                                      # bar center to tube center, 1 in tube
 TUBE_X = BAR_X + OFF
+
+
+# Cargo path. Ball 9.5 in, floor pickup at the back, shot out the front above the battery
+BALL, SQUEEZE = 9.5, 1.0
+FLOOR = 8.25                                    # channel floor, over the intake pivot tube
+IN_PIVOT, STOW = (-11.6, 7.38), 78.0            # 2026 robot: 2.4 inside the frame, 7.38 up
+ROLL, ROLL2, CRASH = (-25.5, 9.9), (-19.3, 15.5), (-26.7, 12.9)   # down. 2 in tube, 3 in compliant wheels, 2x1
+WHEEL = 2.0                                     # 4 in stealth wheel radius, feed and flywheel
+TURN = WHEEL + BALL - SQUEEZE                   # wheel center to ramp or hood
+FEED = (-1.0, FLOOR + TURN)
+FLY = (FEED[0] + 2 * (WHEEL + (BALL - SQUEEZE) / 2), FEED[1] + 4.7)
+EXIT = 72.0                                     # exit angle above level. Hood slots: 66 to 80
+
+
+def stow(p, a=STOW):
+    c, s = cos(radians(a)), sin(radians(a)); x, z = p[0] - IN_PIVOT[0], p[1] - IN_PIVOT[1]
+    return IN_PIVOT[0] + c * x + s * z, IN_PIVOT[1] - s * x + c * z
+
+
+def band(c, r0, r1, a0, a1, n=10):              # curved sheet, angles from +X toward +Z
+    f = lambda r, a: (c[0] + r * cos(radians(a)), c[1] + r * sin(radians(a)))
+    A = [a0 + (a1 - a0) * i / n for i in range(n + 1)]
+    return [f(r0, a) for a in A] + [f(r1, a) for a in reversed(A)]
+
+
+RAMP = [(-8.0, FLOOR - .2), (-8.0, FLOOR)][:0] + band(FEED, TURN, TURN + .2, -90, 0)
+HOOD = band(FLY, TURN, TURN + .2, 180, 90 + EXIT) + [(FLY[0] - TURN - .2, FLY[1] - 2.4), (FLY[0] - TURN, FLY[1] - 2.4)]
 
 
 def arc(r, a0, a1, n=8):                        # angles measured back from straight up
@@ -72,7 +103,7 @@ def build():
     put("groups/mid", {"n": "Telescope, middle stage", "o": 2, "j": {"t": "slide", "pl": "side", "u": TUBE_X, "v": 20, "a": 90, "min": 0, "max": TRAVEL / 2, "with": "tele", "x": 0.5}})
     put("groups/arm", {"n": "Tipping arm", "o": 3, "j": {"t": "pivot", "pl": "side", "u": PIVOT[0], "v": PIVOT[1], "min": -6, "max": round(SWING, 2)}})
     P = lambda k, /, **o: put("parts/" + k, o)
-    ty, ay = 9.0, 6.6                           # telescope and tipping arm, out from the middle
+    ty, ay = 9.0, 11.25                           # telescope and tipping arm, out from the middle
     P("t_out", n="2 in tube, 25 long", k="frame", s="box", g="", pl="side", u=TUBE_X, v=16, a=2, b=25, w0=ty - 1, w1=ty + 1, mir=True)
     P("t_mid", n="1.5 in tube, 25 long", k="frame", s="box", g="mid", pl="side", u=TUBE_X, v=17.2, a=1.5, b=25, w0=ty - .75, w1=ty + .75, mir=True)
     P("t_in", n="1 in tube, 29 long", k="frame", s="box", g="tele", pl="side", u=TUBE_X, v=21, a=1, b=29, w0=ty - .5, w1=ty + .5, mir=True)
@@ -80,14 +111,42 @@ def build():
     P("a_post", n="Tipping arm, 1x1 tube", k="frame", s="bar", g="arm", pl="side", **dict(zip(("u", "v"), r2(arm_pt(OFF, 0)))), **dict(zip(("u2", "v2"), r2(arm_pt(OFF, ARM + 3)))), t=1, w0=ay - .5, w1=ay + .5, mir=True)
     P("a_hook", n="Tipping arm hook", k="plate", s="poly", g="arm", pl="side", pts=[r2(arm_pt(x, ARM + z)) for x, z in HOOK], w0=ay - .62, w1=ay + .62, mir=True)
     P("a_hub", n="Pivot hub", k="plate", s="circle", g="arm", pl="side", u=PIVOT[0], v=PIVOT[1], d=3.4, w0=ay - .75, w1=ay + .75, mir=True)
-    P("a_axle", n="Pivot axle", k="shaft", s="circle", g="", pl="side", u=PIVOT[0], v=PIVOT[1], d=.5, w0=-ty - 1, w1=ty + 1)
+    P("a_axle", n="Pivot axle", k="shaft", s="circle", g="", pl="side", u=PIVOT[0], v=PIVOT[1], d=.5, w0=10.1, w1=12.5, mir=True)
     stop = arm_pt(OFF - 1.0, 9, ARM_BACK)
-    P("stop", n="Back stop, adjustable", k="printed", s="circle", g="", pl="side", u=round(stop[0], 2), v=round(stop[1], 2), d=1, w0=-ty - 1, w1=ty + 1)
-    P("brace", n="Stop upright, 2x1", k="frame", s="box", g="", pl="side", u=round(stop[0] - .3, 2), v=11.2, a=2, b=15, w0=ty, w1=ty + 1, mir=True)
-    P("piv", n="Pivot plate", k="plate", s="poly", g="", pl="side", pts=[[-7.5, 3.8], [-1.5, 3.8], [-3.5, 10.5], [-5.5, 10.5]], w0=ty, w1=ty + .25, mir=True, fine=True)
-    P("winch", n="Winch, 15:1", k="motor", s="circle", g="", pl="side", u=TUBE_X, v=6, d=2.4, w0=ty - 8.5, w1=ty - 1.1, mir=True)
-    P("battery", n="Battery", k="elec", s="box", g="", pl="side", u=9.3, v=6, a=6.6, b=7.1, w0=-3.6, w1=3.6)
-    P("cargo", n="Free for cargo handling", k="space", s="box", g="", pl="side", u=9.6, v=27.5, a=8.4, b=35, w0=-12, w1=12)
+    P("stop", n="Back stop, adjustable", k="printed", s="circle", g="", pl="side", u=round(stop[0], 2), v=round(stop[1], 2), d=1, w0=10.4, w1=12.5, mir=True)
+    P("tower", n="Arm tower plate", k="plate", s="poly", g="", pl="side", pts=[[-6.1, 3.8], [-1.5, 3.8], [-3, 10.5], [-5.2, 13], [stop[0] + .7, stop[1] + .8], [stop[0] - .9, stop[1] + .8], [stop[0] - .9, stop[1] - 1.5]], w0=12.25, w1=12.5, mir=True)
+    P("tower2", n="Arm inner plate", k="plate", s="poly", g="", pl="side", pts=[[-6.1, 3.8], [-1.5, 3.8], [-3.3, 10.7], [-5.7, 10.7]], w0=10.1, w1=10.35, mir=True)
+    P("winch", n="Winch, 15:1", k="motor", s="circle", g="", pl="side", u=TUBE_X, v=4.6, d=2.5, w0=ty - 8.5, w1=ty - 1.1, mir=True)
+    P("battery", n="Battery", k="elec", s="box", g="", pl="side", u=11.4, v=5.3, a=3, b=6.6, w0=-3.55, w1=3.55)
+    # Intake, drawn stowed in the file's zero position
+    put("groups/intake", {"n": "Intake", "o": 4, "j": {"t": "pivot", "pl": "side", "u": IN_PIVOT[0], "v": IN_PIVOT[1], "min": 0, "max": STOW}})
+    c = lambda p: dict(zip(("u", "v"), r2(stow(p))))
+    P("i_roll", n="Intake roller, 2 in tube", k="roller", s="circle", g="intake", pl="side", **c(ROLL), d=2, w0=-12.2, w1=12.2, trace=True)
+    P("i_roll2", n="Upper roller, 3 in wheels", k="roller", s="circle", g="intake", pl="side", **c(ROLL2), d=3, w0=-7, w1=7)
+    P("i_bar", n="Crash bar, 2x1", k="frame", s="bar", g="intake", pl="side", **c((CRASH[0] + .25, CRASH[1] + 1)), **dict(zip(("u2", "v2"), r2(stow((CRASH[0] - .25, CRASH[1] - 1))))), t=1, w0=-12.9, w1=12.9)
+    P("i_side", n="Intake side plate", k="poly", s="plate", g="intake", pl="side", of=["i_roll", "i_bar0", "i_pivot"], m=.45, w0=12.95, w1=13.2, mir=True)
+    P("i_bar0", n="Crash bar screws", k="guide", s="circle", g="intake", pl="side", **c(CRASH), d=1.6, w0=12.95, w1=13.2, mir=True)
+    P("i_arm2", n="Upper roller plate", k="poly", s="plate", g="intake", pl="side", of=["i_roll", "i_bar1", "i_roll2b"], m=.3, w0=7.1, w1=7.35, mir=True)
+    P("i_bar1", n="Crash bar screws, inner", k="guide", s="circle", g="intake", pl="side", **c(CRASH), d=1.6, w0=7.1, w1=7.35, mir=True)
+    P("i_roll2b", n="Upper roller bearing", k="guide", s="circle", g="intake", pl="side", **c(ROLL2), d=1.13, w0=7.1, w1=7.35, mir=True)
+    P("i_pivot", n="Intake pivot, MAXSpline", k="shaft", s="circle", g="intake", pl="side", u=IN_PIVOT[0], v=IN_PIVOT[1], d=1.38, w0=-13.2, w1=13.2)
+    P("i_motor", n="Intake pivot motor and MAXPlanetary", k="motor", s="circle", g="", pl="side", u=-9.0, v=3.3, d=2.5, w0=.2, w1=6.3)
+    P("i_rmotor", n="Intake roller motor", k="motor", s="circle", g="intake", pl="side", **c(ROLL2), d=2.2, w0=7.4, w1=10)
+    # Ball channel, feed wheel and shooter
+    for i, x in enumerate((-9.5, -4.9)):
+        P(f"floor{i}", n="Floor roller, 2 in flex wheels", k="roller", s="circle", g="", pl="side", u=x, v=FLOOR - .75, d=2, w0=-9, w1=9)
+    P("feed", n="Feed wheels, 4 in", k="roller", s="circle", g="", pl="side", u=FEED[0], v=FEED[1], d=4, w0=-4, w1=4)
+    P("fly", n="Flywheel, 4 in", k="roller", s="circle", g="", pl="side", u=FLY[0], v=round(FLY[1], 2), d=4, w0=-4, w1=4)
+    P("ramp", n="Ball ramp", k="printed", s="poly", g="", pl="side", pts=[r2(p) for p in RAMP], w0=-5.25, w1=5.25)
+    P("front", n="Front wall", k="poly", s="box", g="", pl="side", u=FEED[0] + TURN + .1, v=FEED[1] + 1.1, a=.2, b=2.2, w0=-5.25, w1=5.25)
+    P("hood", n="Hood", k="poly", s="poly", g="", pl="side", pts=[r2(p) for p in HOOD], w0=-5.25, w1=5.25)
+    P("splate", n="Shooter side plate", k="plate", s="poly", g="", pl="side", pts=[[-2.4, FEED[1] + .8], [-2.4, FEED[1] - 2], [-1.5, FLOOR - .4], [2, 3.8], [10, 3.8], [13.3, 9.5], [13.3, FLY[1] + 1], [11.5, FLY[1] + 1.6], [2.5, FLY[1] + 4.6], [.3, FLY[1] + 4.6], [.3, FEED[1] + 1.2]], w0=5.25, w1=5.5, mir=True)
+    P("smotor", n="Flywheel motor", k="motor", s="circle", g="", pl="side", u=10.6, v=FEED[1] - 1, d=2.36, w0=5.6, w1=9.1)
+    P("fmotor", n="Feed and floor motor", k="motor", s="circle", g="", pl="side", u=6.2, v=11.5, d=2.36, w0=-9.1, w1=-5.6)
+    ball = lambda i, n, p, where: P(i, n=n, k="piece", s="circle", g="", pl="side", u=round(p[0], 2), v=round(p[1], 2), d=BALL, ball=True, w0=-BALL / 2, w1=BALL / 2, **{"in": where})
+    STAGED = (FEED[0] + 6.25, FEED[1] + 1.2); HELD = (-6.1, FLOOR + 4.7)
+    ball("c_floor", "Cargo", (-22.5, 4.75), ["down"]); ball("c_held", "Second cargo", HELD, ["shoot"]); ball("c_stage", "First cargo", STAGED, ["start", "down", "shoot"])
+    P("way_in", n="Way of the cargo", k="guide", s="flow", pl="side", g="", w0=-1, w1=1, pts=[[-34, 4.75], [-22.5, 4.75], [-20.6, 9.5], [-17, 11.2], [-11.6, 12.9], [-1, 12.9], [5.25, 13.2], [5.25, 20]], d=BALL, rd=3.5, speed=40, count=2, every=.9, **{"in": ["down"]})
     bar = lambda i, n, p, where: P(i, n=n, k="field", s="circle", g="", pl="side", u=round(p[0], 2), v=round(p[1], 2), d=PIPE, w0=-42, w1=42, **{"in": where})
     bar("b_reach", "Mid bar", (BAR_X, MID), ["reach"])
     bar("b_catch", "Bar", CATCH, ["up", "again"])
@@ -100,6 +159,8 @@ def build():
     bar("b_old2", "Bar it left", (CATCH[0] - RUN * cos(a) + RISE * sin(a), CATCH[1] - RUN * sin(a) - RISE * cos(a)), ["again"])
     t = lambda h: round(h - HOOK_LOW, 2)
     pos = [("start", "Start", 0, 0, "Everything is inside the frame. It fits under the low bar."),
+           ("down", "Pick up cargo", 0, 0, "The roller pulls the ball off the floor and over the bumper. The floor rollers carry it between the orange arms to the feed wheel."),
+           ("shoot", "Shoot", 0, 0, "The feed wheel lifts the first ball into the flywheel. It leaves over the battery side, and the second ball follows."),
            ("reach", "Reach the mid bar", TRAVEL, 0, "Springs push the telescopes up. Drive forward past the bar, then back until the tubes touch it."),
            ("up", "Pull up", 0, 0, "The winches pull the robot up. The bar pushes the tipping arms forward, and they drop back over it."),
            ("tip", "Tip back", 8, SWING, "The winches pay out. The robot's own weight rolls the arms onto the stop and points the telescopes at the next bar."),
@@ -107,16 +168,16 @@ def build():
            ("swing", "Swing across", t(REACH[1]), 0, "The winches pull. The old bar drops out of the tipping arms, and the robot swings under the new one."),
            ("again", "Pull up again", 0, 0, "Same as on the mid bar. Repeat once more for the traversal bar, and finish hanging on the tipping arms.")]
     for i, (k, n, v, w, say) in enumerate(pos):
-        put("positions/" + k, {"n": n, "o": i + 1, "v": {"tele": round(v, 2), "arm": round(w, 2)}, "say": say, **({"start": True} if k == "start" else {"set": "Climb"})})
+        put("positions/" + k, {"n": n, "o": i + 1, "v": {"tele": round(v, 2), "arm": round(w, 2), "intake": STOW if k == "down" else 0}, "say": say, **({"start": True} if k == "start" else {"set": "Cargo" if k in ("down", "shoot") else "Climb"})})
     put("dims/travel", {"n": "Telescope hook above carpet", "a": ["#floor"], "b": ["t_hook", "t"], "ax": "v", "view": "side", "off": 8})
     put("dims/pivot_up", {"n": "Pivot off the carpet", "a": ["#floor"], "b": ["@arm"], "ax": "v", "view": "side", "off": 16, "in": ["start"]})
     for i in ("breaker", "radio", "pdh", "core"):
         st.append({"op": "delete", "at": "parts/" + i})
-    P("pdh", n="PDH", k="elec", s="box", g="", pl="top", u=-7.5, v=0, a=9, b=4.7, w0=1.9, w1=3.6)
-    P("core", n="Systemcore", k="elec", s="box", g="", pl="top", u=0, v=0, a=4, b=6, w0=1.9, w1=3.3)
+    P("pdh", n="PDH", k="elec", s="box", g="", pl="top", u=-3.2, v=0, a=9, b=4.7, w0=1.9, w1=3.6)
+    P("core", n="Systemcore", k="elec", s="box", g="", pl="top", u=7.2, v=0, a=4, b=6, w0=1.9, w1=3.3)
     P("breaker", n="Main breaker", k="elec", s="box", g="", pl="top", u=-.5, v=-4.6, a=3, b=2, w0=1.9, w1=3.9, fine=True)
     P("radio", n="Radio", k="elec", s="box", g="", pl="top", u=-.5, v=4.6, a=4, b=2, w0=1.9, w1=3.1, fine=True)
-    put("ok", ["t_mid|t_out", "t_in|t_out", "t_in|t_mid", "t_hook|t_in", "a_hook|a_post", "a_axle|a_hub", "a_hub|a_post", "a_axle|a_post", "a_axle|piv", "brace|stop", "brace|piv"])
+    put("ok", ["t_mid|t_out", "t_in|t_out", "t_in|t_mid", "t_hook|t_in", "a_hook|a_post", "a_axle|a_hub", "a_hub|a_post", "a_axle|a_post", "a_axle|tower", "a_axle|tower2", "stop|tower", "i_pivot|i_side", "i_roll|i_side", "i_bar|i_side", "i_arm2|i_roll", "i_arm2|i_bar", "i_arm2|i_roll2", "i_arm2|i_rmotor", "front|ramp"])
     return st
 
 

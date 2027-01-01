@@ -4,7 +4,8 @@ import json
 from math import copysign, cos, degrees, hypot, pi, radians, sin, sqrt
 from pathlib import Path
 from shapely import affinity
-from shapely.geometry import Point, Polygon, box
+from shapely.geometry import LineString, MultiPoint, Point, Polygon, box
+from shapely.ops import unary_union
 import layout as Y
 
 G, K2 = 386.1, 100.0        # in/s^2, and radius of gyration squared (10 in, GUESS)
@@ -13,15 +14,32 @@ WALL = 2 * Y.RUN + 39
 FPS = 20
 
 
+PARTS = json.loads((Path(__file__).parent / "rapid-react.json").read_text())["parts"]
+
+
+def outline(n):
+    """Side outline of a sketch part, as drawn in the start position."""
+    p = PARTS[n]
+    if p["s"] == "circle":
+        return Point(p["u"], p["v"]).buffer(p["d"] / 2)
+    if p["s"] == "box":
+        return box(p["u"] - p["a"] / 2, p["v"] - p["b"] / 2, p["u"] + p["a"] / 2, p["v"] + p["b"] / 2)
+    if p["s"] == "bar":
+        return LineString([(p["u"], p["v"]), (p["u2"], p["v2"])]).buffer(p["t"] / 2, cap_style=2)
+    if p["s"] == "plate":
+        return MultiPoint([(0, 0)]).buffer(0).union(unary_union([outline(q).buffer(p["m"]) for q in p["of"]]).convex_hull)
+    return Polygon(p["pts"])
+
+
+FIXED = {"bumpers": box(-17.75, 1, 17.75, 6), "frame and modules": box(-14, 1.75, 14, 6.2), "arm towers": unary_union([outline(n) for n in ("tower", "tower2", "stop")]),
+         "telescope": outline("t_out"), "battery": outline("battery"),
+         "intake, stowed": unary_union([outline(n) for n in ("i_roll", "i_roll2", "i_bar", "i_side", "i_arm2", "i_rmotor")]),
+         "shooter and feed": unary_union([outline(n) for n in ("feed", "fly", "ramp", "front", "hood", "splate", "smotor", "fmotor", "floor0", "floor1")])}
+
+
 def shapes(s, arm):
     """Side outlines in the robot frame that a bar must not run into."""
-    d = json.loads((Path(__file__).parent / "rapid-react.json").read_text())["parts"]
-    stop = d["stop"]; up = d["brace"]
-    out = {"bumpers": box(-17.75, 1, 17.75, 6), "frame and modules": box(-14, 1.75, 14, 8.5),
-           "stop": Point(stop["u"], stop["v"]).buffer(.5), "upright": box(up["u"] - 1, 3.7, up["u"] + 1, up["v"] + 7.5),
-           "telescope": box(Y.TUBE_X - 1, 3.5, Y.TUBE_X + 1, 28.5), "cargo space": box(5.4, 10, 13.8, 45),
-           "battery": box(6, 2.4, 12.6, 9.6)}
-    hook = Polygon([(Y.BAR_X + x, s + z) for x, z in Y.HOOK]); out["telescope hook"] = hook
+    out = dict(FIXED); out["telescope hook"] = Polygon([(Y.BAR_X + x, s + z) for x, z in Y.HOOK])
     a = affinity.rotate(Polygon([(Y.PIVOT[0] + x, Y.PIVOT[1] + Y.ARM + z) for x, z in Y.HOOK]), arm - Y.ARM_FWD, origin=Y.PIVOT)
     post = affinity.rotate(box(Y.PIVOT[0] + .86, Y.PIVOT[1], Y.PIVOT[0] + 1.86, Y.PIVOT[1] + Y.ARM), arm - Y.ARM_FWD, origin=Y.PIVOT)
     out["arm hook"], out["arm"] = a, post
@@ -52,7 +70,7 @@ def log(t, grip, bar, th, s, arm, say, skip=()):
                     near[k] = (round(c, 2), ["mid", "high", "traversal"][i], say, round(t, 1), round(degrees(th)))
 
 
-def climb(mu, speed, near_top=True, top=.87, calm=14, out=False):
+def climb(mu, speed, near_top=True, top=.87, calm=14, hold=50, quiet=22, out=False):
     """mu: friction of the hook lining. near_top: pull only near the ends of each swing."""
     global frames, near
     frames, near = [], {}; t = 0; dt = .002; worst = 0
@@ -88,6 +106,7 @@ def climb(mu, speed, near_top=True, top=.87, calm=14, out=False):
             B = Y.CG[1] - s; I = K2 + a * a + B * B; om = (h - a * -v) / I
             L = sqrt(a * a + B * B); phi = th - eq((Y.BAR_X, s)); amp = hypot(phi, om / sqrt(G * L / I)); worst = max(worst, abs(phi))
             pull = s > lo and t - t0 > .15 and (not near_top or abs(phi) > top * amp or degrees(amp) < 8)
+            pull = pull and not (near_top and s < hold and degrees(amp) > quiet)   # wait above the stowed intake until the swing is small enough
             v = -speed if pull else 0; s += v * dt
             h += (-G * (a * cos(th) - B * sin(th)) - mu * Y.PIPE / 2 * G * copysign(1, om)) * dt if abs(om) > 1e-4 else -G * (a * cos(th) - B * sin(th)) * dt
             th += om * dt; arm = max(0, arm - 90 * dt) if t - t0 > .25 else arm
@@ -102,16 +121,17 @@ if __name__ == "__main__":
     print("hook friction, pull when, pull speed: seconds from the start of the drive, largest swing, closest a bar comes")
     for mu in (.3, .6, .8):
         for nt in (False, True):
-            for sp in (15, 20):
+            for sp in (15,):
                 r = climb(mu, sp, nt); print(f"  {mu}  {'ends of swing' if nt else 'all the time':14} {sp:3}   {r[0]:5.1f} s  {r[1]:4.0f} deg  {r[2]:5.2f} in")
     r = climb(.6, 15); print("shown:", [round(x, 2) for x in r])
     for k, v in sorted(near.items(), key=lambda kv: kv[1][0]): print("  ", k, v)
     for dx in (-1.5, -.5, .5, 1.5):
-        q = Y.next_bar(Y.REST, (Y.CG[0] + dx, Y.CG[1])); print(f"  CG {dx:+} in: tilt {degrees(Y.tilt(Y.REST, (dx, Y.CG[1]))):.1f}, next bar moves {q[0]-Y.REACH[0]:+.2f} in against the telescope line; arm margin {degrees(Y.tilt(Y.REST,(dx,Y.CG[1])))-Y.ARM_BACK:.1f} back, {Y.ARM_FWD+degrees(Y.tilt(Y.CATCH,(dx,Y.CG[1]))):.1f} front")
+        q = Y.next_bar(Y.REST, (Y.CG[0] + dx, Y.CG[1])); print(f"  CG {dx:+} in: tilt {degrees(Y.tilt(Y.REST, (Y.CG[0] + dx, Y.CG[1]))):.1f}, next bar moves {q[0]-Y.REACH[0]:+.2f} in against the telescope line; arm margin {degrees(Y.tilt(Y.REST,(Y.CG[0]+dx,Y.CG[1])))-Y.ARM_BACK:.1f} back, {Y.ARM_FWD+degrees(Y.tilt(Y.CATCH,(Y.CG[0]+dx,Y.CG[1]))):.1f} front")
     reach = .99 + Y.PIPE / 2; ang = degrees(reach / hypot(Y.RUN, Y.RISE)); side = Y.WEIGHT * hypot(Y.REST[0] - Y.CG[0], Y.REST[1] - Y.CG[1]) * sin(radians(ang)) / hypot(Y.RUN, Y.RISE)
     sl = (1.0 + .99) / (4.1 - .83); up = side * (sl + .3) / (1 - .3 * sl)
     print(f"hook passes the bar: {reach:.2f} in aside, {ang:.1f} deg, {side:.1f} lb sideways, {up:.1f} lb up in total")
-    here = Path(__file__).parent; d = json.loads((here / "rapid-react.json").read_text())["parts"]; up = d["brace"]; r1 = lambda p: [round(x, 2) for x in p]
+    here = Path(__file__).parent; r1 = lambda p: [round(x, 2) for x in p]
     data = {"fps": FPS, "bars": BARS, "wall": WALL, "frames": frames, "parts": {"low": Y.HOOK_LOW, "x": Y.TUBE_X, "bar": Y.BAR_X, "pivot": Y.PIVOT, "len": round(Y.ARM, 3), "fwd": round(Y.ARM_FWD, 2),
-            "hook": [r1(p) for p in Y.HOOK], "stop": [d["stop"]["u"], d["stop"]["v"]], "upright": r1([up["u"] - 1, 3.7, up["u"] + 1, up["v"] + 7.5]), "battery": [6, 2.4, 12.6, 9.6], "cargo": [5.4, 10, 13.8, 45]}}
+            "hook": [r1(p) for p in Y.HOOK], "shapes": {n: [r1(p) for p in outline(n).simplify(.03).exterior.coords] for n in ("tower", "stop", "battery", "splate", "ramp", "front", "hood", "feed", "fly", "floor0", "floor1", "i_side", "i_arm2", "i_bar", "i_roll", "i_roll2")},
+            "pin": Y.IN_PIVOT, "stow": Y.STOW, "ball": r1((Y.FEED[0] + 6.25, Y.FEED[1] + 1.2))}}
     (here / "climb.html").write_text((here / "climb.template.html").read_text().replace("/*DATA*/", json.dumps(data, separators=(",", ":"))))
