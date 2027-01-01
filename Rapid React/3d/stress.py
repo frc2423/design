@@ -11,8 +11,8 @@ t = math.atan2(1, .25); cb = Y.CRASH
 bar = [S((cb[0] + k * math.cos(t), cb[1] + k * math.sin(t))) for k in (-.5, .5)]
 c = S(cb); L = math.dist(c, IN); u = ((IN[0] - c[0]) / L, (IN[1] - c[1]) / L)
 HIT = 275   # lbf on one side: three quarters of the 365 lb landing, since the robot may land crooked
-write("intake_landing", title="Intake lands on bar", target=1.5, body="intake_arm.intake_side", clamps=[{"name": f"Collar screw {k + 1}", "faces": [P(13.2575, turn(y, z))]} for k, (y, z) in enumerate((y, z) for z in (-1, 1) for y in (-.5, 0, .5))],
-      forces=[{"name": "Old bar", "faces": [P(13.2575, q) for q in bar], "force": F(HIT * u[0] - 31 * u[1], HIT * u[1] + 31 * u[0])}])
+write("intake_landing", title="Intake lands on bar", target=1.5, body="intake_arm.intake_side", clamps=[{"name": f"Collar screw {k + 1}", "faces": [P(13.195, turn(y, z))]} for k, (y, z) in enumerate((y, z) for z in (-1, 1) for y in (-.5, 0, .5))],
+      forces=[{"name": "Old bar", "faces": [P(13.195, q) for q in bar], "force": F(HIT * u[0] - 31 * u[1], HIT * u[1] + 31 * u[0])}])
 rail = [{"name": f"Rail screw {k + 1}", "faces": [P(12.375, (x, z))]} for k, (x, z) in enumerate((x, z) for z in (2.25, 3.25) for x in (-6, -4, -2))]
 write("tower_landing", title="Tower, intake lands", target=1.5, body="frame_parts.arm_tower", clamps=rail, forces=[{"name": "Intake pivot", "faces": [P(12.375, (IN[0], IN[1] - .927))], "force": F(HIT * u[0], HIT * u[1])}])
 stop = Y.arm_pt(Y.OFF - 1.0, 9, Y.ARM_BACK); a = math.radians(Y.ARM_BACK)

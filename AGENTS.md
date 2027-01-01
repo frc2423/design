@@ -210,7 +210,7 @@ Use these starting dimensions for aluminum plates. All values are in inches.
 
 | Feature | Default | How to measure |
 |---|---:|---|
-| Rib width | 0.140 in | Full width across the rib |
+| Rib width | 0.140 in each side | From the centerline between holes to the rib edge. The whole rib is 0.280 in wide. |
 | Aluminum around bearings | 0.200 in | Radially outward from the bearing seat edge. Add 0.400 in to the seat diameter for the protected circle. |
 | Circle around fastener holes | Ø0.300 in | Total diameter of the protected area centered on each hole |
 | Outer contour offset | 0.125 in | Inward from the finished outside edge to the pocket |

@@ -105,7 +105,9 @@ Checked on 2027-01-01:
 
 - All ten match positions, and each joint alone at 14 places through its travel: no overlaps, apart from the makers' own files. This is the quick check. The exact one passed on the frame, intake and cargo path alone, and ran out of time on the whole robot.
 - A 9.5 in cargo in steps from the carpet to the shot. It touches only rollers, wheels, ramp, hood and guides. With two held, the intake has to sit 12 degrees down.
-- Stress, in 7075: intake side plate under 275 lb from the old bar on one side (1.8 against buckling), arm tower under the same hit (2.1 against buckling, 2.8 in strength), arm tower with the robot hanging (4.2), hook (13). The first intake plate, 1/4 in with narrow ribs, buckled, so it is 3/8 in now.
+- Stress, in 7075: arm tower under 275 lb from the old bar on one side (2.1 against buckling, 2.8 in strength), arm tower with the robot hanging (4.2), hook (13).
+- **Intake landing fails.** Travis asked for solid 1/4 in polycarbonate intake plates on 2027-01-01. Under the same 275 lb one plate alone buckles at about 5% of the load (factor 0.05, target 1.5). The crash bar ties the two plates together, which the test leaves out, but that can't close the gap. A 3/8 in 7075 arm from the pivot collar to the crash bar beside each plate passed a first test on its own (2.9). It isn't in the model: Travis decides.
+- Ribs are 0.28 in wide, 0.14 in each side of the center line between holes, on the shooter and hopper plates. The arm towers keep wider ribs for the landing.
 
 Still open:
 
