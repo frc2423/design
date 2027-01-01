@@ -217,10 +217,10 @@ part "Box tube with #10 hole grid, 1/16 in wall" {
   axle_holes = cut(axle_plan)
   frame middle = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }""")
-for nm, title, col, mass, at in (("wcp_0897", "WCP inline clamping bearing block (WCP-0897)", "#b9bec4", "90 g", "[0, 0, 0]"), ("rope_pulley", "Rope pulley, 4 mm Dyneema (ThriftyBot ELEV-PULLEY-002)", "#26282c", "45 g", "[3.75 inch, -2.7875 inch, 34.5 inch]"), ("shaft_collar", "MAXSpline shaft collar, two piece (REV-21-2581)", "#1d1f22", "81 g", "[0, 0, 0]")):
+for nm, title, col, mass, at in (("wcp_0897", "WCP inline clamping bearing block (WCP-0897)", "#b9bec4", "90 g", "[0, 0, 0]"), ("wcp_0199", "WCP inline bearing block (WCP-0199)", "#b9bec4", "171 g", "[0, 0, 0]"), ("rope_pulley", "Rope pulley, 4 mm Dyneema (ThriftyBot ELEV-PULLEY-002)", "#26282c", "45 g", "[3.75 inch, -2.7875 inch, 34.5 inch]"), ("shaft_collar", "MAXSpline shaft collar, two piece (REV-21-2581)", "#1d1f22", "81 g", "[0, 0, 0]")):
     write(nm + ".part", f"""partdown 3
 part "{title}" {{
-  // {"The maker's file, less the tiny balls in its needle-size bearings. Z 0 sits on the tube it clamps to, and its bearings roll on a tube 1/2 in away" if nm == "wcp_0897" else "From the team's owned parts library"}
+  // {"The maker's file, less the tiny balls in its needle-size bearings. Z 0 sits on the tube it clamps to, and its bearings roll on a tube 1/2 in away" if nm == "wcp_0897" else "The maker's file. Its plug slides into the end of a 2 x 1 tube with a 1/16 in wall, and its bearings roll on a tube 1/4 in away" if nm == "wcp_0199" else "From the team's owned parts library"}
   bought
   color "{col}"
   mass {mass}
@@ -248,15 +248,17 @@ def run(A, k, file, a, b, x, da, db):
 OUTX, XROT = "[1, 0, 0]", "[0, 1, 0]"                                               # an axis that points to +X
 
 # ---- Mast: fixed to the frame
-def block(A, k, x, out, a, up):
-    """A WCP-0897 on a rail's side face at x. out is the side its bearings face (+1 is +X), up says which way its bearing end points along the rail."""
+def block(A, k, x, out, a, up, kind="wcp_0897"):
+    """A WCP-0897 on a rail's side face at x. out is the side its bearings face (+1 is +X), up says which way its bearing end points along the rail. A WCP-0199 plugs into the rail's end at a instead, and x is the rail's middle."""
     zx = (out, 0, 0); y = (0, up * c, up * s)
     x_ = (y[1] * 0 - y[2] * 0, y[2] * zx[0], -y[1] * zx[0])
-    A.put(k, "wcp_0897.part", (x, *lift(a, 0)), z=f"[{out}, 0, 0]", x=f"[0, {x_[1]:.6f}, {x_[2]:.6f}]")
+    A.put(k, f"{kind}.part", (x, *lift(a, 0)), z=f"[{out}, 0, 0]", x=f"[0, {x_[1]:.6f}, {x_[2]:.6f}]")
 # Where the bearing blocks sit, along their own rails. why: the top ones are as high and the low ones as low as they go, so that the rails overlap most at full lift
-BLOCK_TOP, BLOCK_LOW = 30.0, 2.0
+BLOCK_TOP, BLOCK_LOW = 29.5, 2.0                                                    # WCP-0897, between the mast and the middle stage
+STAGE_END, CAR_END = 30.0, 1.5                                                     # where the tubes end that the team's four WCP-0199 plug into, between the middle stage and the carriage
+CX = 10.35                                                                         # carriage rail middle. why: a WCP-0199 needs a 1/4 in gap between tubes, and a WCP-0897 needs 1/2 in
 # Second stage rope: a closed loop over a pulley at each end of the middle stage, like the 2025 robot. Pulley places along the rail, height above its middle, and rope circle
-ROPE_A, ROPE_B, ROPE_P, ROPE_D = 7.2, 29.9, 2.5, .94
+ROPE_A, ROPE_B, ROPE_P, ROPE_D = 6.2, 28.9, 2.5, .94
 mast = Asm("mast", "MAST", "Fixed rails, posts, ties, lift drive and the ground intake's pivot plates")
 rail_mid = lambda x: (x, *lift(15.5, 0))
 AX = (DRIVE_A, IDLE_A, DRIVE_P) = (7.5, 29.0, -2.5)                                   # drive chain: along the rail, and below its middle
@@ -304,11 +306,11 @@ mast.own("top_axle_block", mirror=True)
 def clamp(name, title, pts, a0, a1):
     b = f"  param length = {i(a1 - a0)} in 0.5..3 inch \"Length along the rail\"\n  // Cross section in X and height above the rail's middle, pushed along the rail\n  sketch section on xz {{ l = polygon([{', '.join(pt(q) for q in pts)}]) }}\n  body = extrude(section, length, both: true)\n"
     write(name + ".part", f"partdown 3\npart \"{title}\" {{\n  " + "\n  ".join(PRINT) + f"\n{b}  // why: the seat is on the rail's middle line, so the part follows the slope\n  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])\n}}")
-clamp("upper_rope_clamp", "Rope clamp, fixed rail", [(10.6, 2.115), (12.6, 2.115), (12.6, 1.0), (13.6, 1.0), (13.6, 2.5), (10.6, 2.5)], 27.75, 28.75)
-clamp("lower_rope_clamp", "Rope clamp, carriage", [(9.6, 1.0), (10.2, 1.0), (10.2, 3.055), (11.1, 3.055), (11.1, 3.4), (9.6, 3.4)], 8.0, 9.0)
-clamp("stage_chain_clamp", "Chain clamp, middle stage to lift chain 1", [(11.45, -1.0), (12.1, -1.0), (12.1, -1.72), (12.15, -1.72), (12.15, -2.1), (11.45, -2.1)], 8.1, 9.1)
+clamp("upper_rope_clamp", "Rope clamp, fixed rail", [(10.6, 2.115), (12.6, 2.115), (12.6, 1.0), (13.6, 1.0), (13.6, 2.5), (10.6, 2.5)], 26.75, 27.75)
+clamp("lower_rope_clamp", "Rope clamp, carriage", [(9.85, 1.0), (10.8, 1.0), (10.8, 1.85), (10.2, 1.85), (10.2, 3.055), (11.1, 3.055), (11.1, 3.4), (9.6, 3.4), (9.6, 1.85), (9.85, 1.85)], 7.0, 8.0)
+clamp("stage_chain_clamp", "Chain clamp, middle stage to lift chain 1", [(11.5, -1.0), (12.1, -1.0), (12.1, -1.72), (12.15, -1.72), (12.15, -2.1), (11.5, -2.1)], 8.1, 9.1)
 for side, sg in (("right", 1), ("left", -1)):
-    mast.put(f"upper_clamp_{side}", "upper_rope_clamp.part", (0, *lift(28.25, 0)), z=N, **({} if sg > 0 else {"x": "[-1, 0, 0]", "mirror": "yz"}))
+    mast.put(f"upper_clamp_{side}", "upper_rope_clamp.part", (0, *lift(27.25, 0)), z=N, **({} if sg > 0 else {"x": "[-1, 0, 0]", "mirror": "yz"}))
 # Ground intake pivot plates and drive
 PC = 5.75
 cc2, L2 = chain_center(16, 48, 3.43)
@@ -337,7 +339,7 @@ def blocks(name, title, pieces, axle):
     b += f"  // 1/4 in shoulder bolt for the pulley\n  sketch axle_plan on yz {{ dot = circle(d: 0.265 inch, center: {pt(lift(*axle))}) }}\n  axle = cut(axle_plan)\n"
     part(name, title, PRINT, b)
 # why: each foot stays out of the strips of rail top that the neighbouring bearing blocks roll along
-for nm, a0, sgn, x0, x1 in (("low", ROPE_A, -1, 11.45, 12.1), ("high", ROPE_B, 1, 11.24, 11.75)):
+for nm, a0, sgn, x0, x1 in (("low", ROPE_A, -1, 11.5, 12.1), ("high", ROPE_B, 1, 11.24, 11.72)):
     e0, e1, b0 = a0 - .6, a0 + .6, a0 + sgn * .64
     b1 = b0 + sgn * .2
     lo, hi = min(e0, b1), max(e1, b1)
@@ -345,15 +347,15 @@ for nm, a0, sgn, x0, x1 in (("low", ROPE_A, -1, 11.45, 12.1), ("high", ROPE_B, 1
     blocks(f"rope_mount_{nm}", f"Rope pulley mount, {nm} end", [([(lo, 1.9), (hi, 1.9), (hi, 3.1), (lo, 3.1)], 11.18, x1), ([(lo + .03, 1), (hi - .03, 1), (hi - .03, 2.2), (lo + .03, 2.2)], x0, x1 - .03), ([(lo, 1.9), (hi, 1.9), (hi, 3.1), (lo, 3.1)], 10.27, 10.52), ([(lob + .02, 1.93), (hib - .02, 1.93), (hib - .02, 3.07), (lob + .02, 3.07)], 10.4, 11.3)], (a0, ROPE_P))
 stage = Asm("stage", "LIFT, middle stage", "Slides on the mast. The carriage slides on it at the same rate")
 for side, sg in (("right", 1), ("left", -1)):
-    stage.put(f"rail_{side}", "tube.part", rail_mid(sg * 11.6), z=N, x=AL, frame="middle", length=i(31))
+    stage.put(f"rail_{side}", "tube.part", (sg * 11.6, *lift(STAGE_END / 2, 0)), z=N, x=AL, frame="middle", length=i(STAGE_END))
     block(stage, f"block_low_{side}", sg * 12.1, sg, BLOCK_LOW, -1)
-    block(stage, f"block_high_{side}", sg * 11.1, -sg, BLOCK_TOP, 1)
+    block(stage, f"block_high_{side}", sg * 11.6, -sg, STAGE_END, 1, "wcp_0199")
     for e, a in (("low", ROPE_A), ("high", ROPE_B)): stage.put(f"pulley_{e}_{side}", "rope_pulley.part", (sg * 10.85, *lift(a, ROPE_P)), z=N)
     run(stage, f"rope_{side}", "rope", lift(ROPE_A, ROPE_P), lift(ROPE_B, ROPE_P), sg * 10.85, ROPE_D, ROPE_D)
     stage.put(f"clamp_{side}", "stage_chain_clamp.part", (0, *lift(8.6, 0)), z=N, **({} if sg > 0 else {"x": "[-1, 0, 0]", "mirror": "yz"}))
-TA = 5.56
+TA = 4.56
 stage.put("tie", "tube.part", (0, *lift(TA, 2.3)), z=N, frame="middle", tall="1 inch", length=i(24.2))
-prism("stage_tie_block", "Spacer under the middle stage tie", PRINT, [lift(TA - .5, 1), lift(TA + .5, 1), lift(TA + .5, 1.8), lift(TA - .5, 1.8)], 11.45, 12.1)
+prism("stage_tie_block", "Spacer under the middle stage tie", PRINT, [lift(TA - .5, 1), lift(TA + .5, 1), lift(TA + .5, 1.8), lift(TA - .5, 1.8)], 11.5, 12.1)
 stage.own("stage_tie_block", "rope_mount_low", "rope_mount_high", mirror=True)
 stage.line(f"frame on_mast = place(origin: {pt((0, *START))}, z: {AL}, x: {RIGHT})\n  frame slide_up = place(origin: {pt((0, *START))}, z: {AL}, x: {RIGHT})")
 stage.save()
@@ -361,14 +363,14 @@ stage.save()
 # ---- Carriage, with the wrist drive
 car = Asm("carriage", "LIFT, carriage and wrist drive", "Carries the claw")
 for side, sg in (("right", 1), ("left", -1)):
-    car.put(f"rail_{side}", "tube.part", rail_mid(sg * 10.1), z=N, x=AL, frame="middle", length=i(31))
-    block(car, f"block_{side}", sg * 10.6, sg, BLOCK_LOW, -1)
-    car.put(f"clamp_{side}", "lower_rope_clamp.part", (0, *lift(8.5, 0)), z=N, **({} if sg > 0 else {"x": "[-1, 0, 0]", "mirror": "yz"}))
-    car.put(f"wrist_bearing_{side}", "rev_29_3295.asm", (sg * 9.437, *PIVOT), z="[-1, 0, 0]" if sg > 0 else OUTX, x=XROT, frame="middle")
+    car.put(f"rail_{side}", "tube.part", (sg * CX, *lift((31 + CAR_END) / 2, 0)), z=N, x=AL, frame="middle", length=i(31 - CAR_END))
+    block(car, f"block_{side}", sg * CX, sg, CAR_END, -1, "wcp_0199")
+    car.put(f"clamp_{side}", "lower_rope_clamp.part", (0, *lift(7.5, 0)), z=N, **({} if sg > 0 else {"x": "[-1, 0, 0]", "mirror": "yz"}))
+    car.put(f"wrist_bearing_{side}", "rev_29_3295.asm", (sg * 9.687, *PIVOT), z="[-1, 0, 0]" if sg > 0 else OUTX, x=XROT, frame="middle")
 TIE = 9.2
-car.put("tie", "tube.part", (0, *lift(TIE, 0)), z=AL, frame="middle", length=i(19.2))
+car.put("tie", "tube.part", (0, *lift(TIE, 0)), z=AL, frame="middle", length=i(19.7))
 for side, sg in (("right", 1), ("left", -1)):
-    car.put(f"tie_angle_{side}", "angle.part", (sg * 9.6, *lift(TIE + 1, 0)), z=AL, x=f"[0, {s:.6f}, {-c:.6f}]" if sg > 0 else N)
+    car.put(f"tie_angle_{side}", "angle.part", (sg * 9.85, *lift(TIE + 1, 0)), z=AL, x=f"[0, {s:.6f}, {-c:.6f}]" if sg > 0 else N)
 cc3, L3 = chain_center(16, 48, 16.2)
 NOTE["wrist chain"] = L3
 m3 = toward(PIVOT, lift(13.1, 1.96), cc3)
@@ -384,7 +386,7 @@ plate("wrist_gearbox_plate", "Wrist gearbox plate, 1/4 in aluminum", ALU, [lift(
 car.own("wrist_gearbox_plate")
 car.put("gearbox_plate_angle", "angle.part", (GX, *lift(9.2, .5)), z=N, x=AL, length=i(1.9))
 pz = PIVOT[1]
-plate("wrist_bracket", "Wrist bracket, 1/4 in aluminum", ALU4, [(PIVOT[0] + 1.2, pz + .6), (PIVOT[0] - .4, pz + 1.3), lift(al(PIVOT)[0] - 9.0, .95), lift(al(PIVOT)[0] - 9.0, -.95), lift(al(PIVOT)[0] + .6, -.95)], 9.35, 9.6,
+plate("wrist_bracket", "Wrist bracket, 1/4 in aluminum", ALU4, [(PIVOT[0] + 1.2, pz + .6), (PIVOT[0] - .4, pz + 1.3), lift(al(PIVOT)[0] - 9.0, .95), lift(al(PIVOT)[0] - 9.0, -.95), lift(al(PIVOT)[0] + .6, -.95)], 9.6, 9.85,
       rounds=[(PIVOT, 1.45)], holes=[(PIVOT, 1.854, "MAXSpline bearing")] + [(lift(al(PIVOT)[0] - 8.4 + 2 * k, 0), .201, "rail screws") for k in range(4)], why="Bolts to the inside of the carriage rail and carries the wrist bearing")
 car.own("wrist_bracket", mirror=True)
 car.line(f"frame on_stage = place(origin: {pt((0, *START))}, z: {AL}, x: {RIGHT})\n  frame wrist_axis = place(origin: {pt((0, *PIVOT))}, z: {RIGHT}, x: [0, 1, 0])")
@@ -395,7 +397,7 @@ claw = Asm("claw", "CLAW", "Three identical rollers and one motor. Forward pulls
 rolls = {"front": uv("roll_front"), "middle": uv("roll_mid"), "cube": uv("roll_cube")}
 ga, gb = uv("gear_a"), uv("gear_b")
 mo = uv("intake_motor")
-claw.put("wrist_shaft", "maxspline.part", (0, *PIVOT), length=i(19.2))
+claw.put("wrist_shaft", "maxspline.part", (0, *PIVOT), length=i(19.7))
 claw.put("wrist_sprocket", "rev_21_1964.asm", (8.72, *PIVOT), z=OUTX, x=UP, frame="middle")
 ck = [h(*q) for q in ((half + .85, -.45), (half + .85, .6), (2.75, 3.6), (2.6, 6.0), (.9, 6.1), (-1.5, 6.1), (-3.0, 5.9), (-10.8, 5.9), (-10.8, 6.75), (-12.2, 6.75), (-12.4, 5.9), (-16.6, 3.2), (-17.2, 1.5), (-16.6, .1), (CUBE_ROLLER - .6, -.85), (CUBE_ROLLER + .6, -.85), (CUBE_ROLLER + 2.2, .9), (-4.6, .9), (-half - .7, -.85), (half + .4, -.85))]
 big = [(ga, 1.126, "jack shaft bearings"), (gb, 1.126, "jack shaft bearings")] + [(q, 1.126, "roller bearings") for q in rolls.values()]

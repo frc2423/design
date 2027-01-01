@@ -79,7 +79,10 @@ Travis asked for a lighter, simpler version on 2027-01-01: one polycarbonate rol
 
 Travis asked for these on 2027-01-01, after the first 3D version.
 
-- Eight WCP-0897 inline bearing blocks, as on the 2025 elevator: one at the top of each mast rail, two on each middle-stage rail, one at the bottom of each carriage rail. The 0.5 gap between tubes is the 2025 robot's. The 2025 model has four of these, plus four WCP-0199.
+- Eight bearing blocks, the same four WCP-0897 and four WCP-0199 as the 2025 robot's model. Travis has the four WCP-0199 and asked to use them (2027-01-01).
+  - Mast to middle stage: WCP-0897, clamped at 29.5 along each mast rail and 2.0 along each stage rail. Gap between tubes 0.5.
+  - Middle stage to carriage: WCP-0199, plugged into the top end of each stage rail and the bottom end of each carriage rail. Gap 0.25, so the carriage rails moved out to 10.35 from the middle. The stage tubes are 30 long and the carriage tubes 29.5.
+  - At full lift the blocks are 7.8 apart on the first pair and 9.5 on the second.
 - The second stage is pulled by a closed loop of 4 mm Dyneema on each side, over a 2025-style rope pulley at each end of the middle stage. One strand is clamped to the fixed rail and the other to the carriage, so it pulls both ways. Four pulleys, and the 2025 model has two. The first stage keeps its #25 chain.
 - The claw and the ground intake each bolt to two REV-21-2581 two-piece MAXSpline collars, six #10-32 a side. Their plates are open at the back by 1.5, so they slide forward off the shaft. The shaft, collars, sprocket and bearings stay on the robot. Four collars, and the 2026 model has two.
 - Stress estimates with the open plates: intake arm 1.84 from the side and 1.63 from the front (target 1.5), claw plate 2.29 (target 2, for 25 lbf down and 5 lbf sideways on one plate).
