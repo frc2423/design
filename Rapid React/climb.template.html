@@ -23,7 +23,7 @@ input[type=range]{flex:1 1 220px;min-height:44px;accent-color:var(--arm)}
 <p id="say" aria-live="polite"></p><p id="num"></p>
 <div class="row"><button id="play">Pause</button><input id="at" type="range" min="0" step="1" aria-label="Time in the climb"></div>
 <div class="row" id="steps"></div>
-<p id="num2" style="color:var(--soft)">Side view to scale, from the 2022 manual's bar sizes. Robot weight (152 lb with battery and bumpers), its balance point, winch speed (25 in/s) and the padding on the intake are estimates. The swing is a rigid-body calculation.</p></main>
+<p id="num2" style="color:var(--soft)">Side view to scale, from the 2022 manual's bar sizes. Robot weight (152 lb with battery and bumpers), its balance point, winch speed (40 in/s) and the padding on the intake are estimates. The swing is a rigid-body calculation.</p></main>
 <script>{
 const D=/*DATA*/,$=i=>document.getElementById(i),F=D.frames,P=D.parts;
 const say=["Drive under the mid bar with everything down, raise the telescopes, then back up until the tubes touch the bar.","The winches pull the robot up. The bar pushes the orange arms aside, and they drop back over it.","The winches pay out. The robot's weight rolls the arms back onto the stop, which tips the robot about 27°.","The telescopes now point at the next bar. Their springs push the hooks up past it, and the robot settles back under it.","The winches pull, the old bar drops out of the arms, and the robot swings under the new one. The purple intake, held 35° out, hits the old bar on the way back. Its motor gives way like a brake, which stops the swing in one hit, and the winches finish the pull.","On the traversal bar, hanging from the arms. The winches carry no load."];

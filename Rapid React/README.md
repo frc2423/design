@@ -103,7 +103,7 @@ The hood is fixed in use and bolts at 66 to 80 degrees above level, drawn at 72.
 
 Checked on 2027-01-01:
 
-- All ten match positions, and each joint alone at 14 places through its travel: no overlaps, apart from the makers' own files.
+- All ten match positions, and each joint alone at 14 places through its travel: no overlaps, apart from the makers' own files. This is the quick check. The exact one passed on the frame, intake and cargo path alone, and ran out of time on the whole robot.
 - A 9.5 in cargo in steps from the carpet to the shot. It touches only rollers, wheels, ramp, hood and guides. With two held, the intake has to sit 12 degrees down.
 - Stress, in 7075: intake side plate under 275 lb from the old bar on one side (1.8 against buckling), arm tower under the same hit (2.1 against buckling, 2.8 in strength), arm tower with the robot hanging (4.2), hook (13). The first intake plate, 1/4 in with narrow ribs, buckled, so it is 3/8 in now.
 
