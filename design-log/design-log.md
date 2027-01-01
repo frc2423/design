@@ -16,3 +16,4 @@
 | 2027-01-01 | Charged Up R3 | Small aluminum angles joined plates to tubes | Use nut strip or tube plugs at plate and tube joints, not small angles |
 | 2027-01-01 | Charged Up R3 | Three screws in one line held each post to its gusset | Put a tube plug in the end of a post and use at least two rows of screws side by side, so that the joint can't pivot |
 | 2027-01-01 | Charged Up R3 | Found while adding screws and wires: a wider chain clamp and a longer rope mount hit the bearing blocks at high lift, and a wire sat 0.1 in from a moving block | After adding screws, recheck every lift height, and keep fixed wires well clear of a moving block |
+| 2027-01-01 | Charged Up R3 | The rope pulleys sat in short printed mounts, on two screws 1/2 to 1 in apart, and the rope was held by printed clamps | Carry rope load in metal. Hold each pulley on both sides, and spread the mount's screws along the rail so that the rope can't tip it |

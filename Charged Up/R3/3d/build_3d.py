@@ -265,6 +265,11 @@ STAGE_END, CAR_END = 30.0, 1.5                                                  
 CX = 10.35                                                                         # carriage rail middle. why: a WCP-0199 needs a 1/4 in gap between tubes, and a WCP-0897 needs 1/2 in
 # Second stage rope: a closed loop over a pulley at each end of the middle stage, like the 2025 robot. Pulley places along the rail, height above its middle, and rope circle
 ROPE_A, ROPE_B, ROPE_P, ROPE_D = 6.2, 28.9, 2.5, .94
+ROPE_X = 10.875                                                                    # why: 3/4 in between the cheeks, from 10.5 to 11.25, with the pulley in the middle
+STRAND = (ROPE_P - ROPE_D / 2, ROPE_P + ROPE_D / 2)                                 # the lower strand is tied to the mast, the upper one to the carriage
+XH = 11.5                                                                          # screws into the top of the middle stage's rail at the high end
+HIGH_SCREWS, LOW_SCREWS = (24.0, 25.5, 27.0, 27.5), (3.5, 4.5, 7.0)                   # along the rail
+ARM_SCREWS, SIDE_SCREWS = (25.25, 26.25, 27.25, 27.75), (4.75, 6.25, 7.75)
 TIE = TIE_A = 9.25                                                                 # carriage tie along the rail
 XS = 11.7875                                                                       # screws into the top of the middle stage's rail. why: off the grid, because the carriage's bearing blocks roll along the inner half of the rail's top
 TA = 4.0                                                                           # middle stage tie along the rail
@@ -334,11 +339,26 @@ def clamp(name, title, pts, a0, a1, x, seat, ats):
     dots = ", ".join(pt((x, (a - (a0 + a1) / 2))) for a in ats); up = 1 if seat > 0 else -1
     b += f"  // Screws into the nut strip inside the rail, with room for the heads\n  sketch screw_plan on xy({i(up * 4)}) {{ dots = repeat(circle(d: 0.201 inch), at: [{dots}]) }}\n  screws = cut(screw_plan, both: true)\n" + (f"  sketch head_plan on xy({i(4)}) {{ dots = repeat(circle(d: 0.35 inch), at: [{dots}]) }}\n  heads = cut(head_plan, depth: {i(4 - seat)})\n" if up > 0 else f"  sketch head_plan on xy({i(seat)}) {{ dots = repeat(circle(d: 0.35 inch), at: [{dots}]) }}\n  heads = cut(head_plan, depth: 3 inch)\n")
     write(name + ".part", f"partdown 3\npart \"{title}\" {{\n  " + "\n  ".join(PRINT) + f"\n{b}  // why: the seat is on the rail's middle line, so the part follows the slope\n  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])\n}}")
-clamp("upper_rope_clamp", "Rope clamp, fixed rail", [(10.6, 2.115), (12.6, 2.115), (12.6, 1.0), (13.6, 1.0), (13.6, 2.5), (10.6, 2.5)], 26.95, 28.05, 13.1, 1.5, (27.25, 27.75))
-clamp("lower_rope_clamp", "Rope clamp, carriage", [(9.85, 1.0), (10.8, 1.0), (10.8, 1.85), (10.2, 1.85), (10.2, 3.055), (11.1, 3.055), (11.1, 3.4), (9.6, 3.4), (9.6, 1.85), (9.85, 1.85)], 7.05, 8.05, CX, 1.5, (7.25, 7.75))
+def flat(name, title, how, outlines, a0, holes, extra="", why=""):
+    """Plates lying on a rail. outlines: (points in X and along the rail, bottom, top). holes: (x, a), through everything. a0 is where the part's own zero sits along the rail."""
+    b = f"  // {why}\n" if why else ""
+    for k, (pts, p0, p1) in enumerate(outlines): b += f"  sketch plan_{k} on xy({i(p0)}) {{ outline = polygon([{', '.join(pt((x, a - a0)) for x, a in pts)}]) }}\n  plate_{k} = extrude(plan_{k}, {i(p1 - p0)})\n"
+    if holes: b += f"  sketch screw_plan on xy {{ dots = repeat(circle(d: 0.201 inch), at: [{', '.join(pt((x, a - a0)) for x, a in holes)}]) }}\n  screws = cut(screw_plan, both: true)\n"
+    part(name, title, how, b + extra)
+bore_along = lambda key, x, p, d: f"  sketch {key}_plan on xz {{ dot = circle(d: {i(d)}, center: {pt((x, p))}) }}\n  {key} = cut({key}_plan, both: true)\n"
+BAR = ['material "6061-T6"', 'color "#c9cdd2"', "made by machine"]
+# why: the rope runs through the middle of the plate's thickness, so its pull doesn't twist the plate
+flat("rope_arm", "Rope arm, fixed rail, 1/2 in aluminum", BAR, [([(13.6, 25.0), (13.6, 28.05), (10.6, 28.05), (10.6, 26.95), (12.1, 26.95), (12.6, 26.3), (12.6, 25.0)], 1.75, 2.25)], 26.5, [(13.1, a) for a in ARM_SCREWS], bore_along("rope_hole", ROPE_X, STRAND[0], .19), "Ties the rope's lower strand to the fixed rail. The rope passes through with a knot on each side")
+flat("rope_arm_spacer", "Spacer under the rope arm, 3/4 x 1 in aluminum bar", BAR, [([(13.6, 25.0), (13.6, 28.05), (12.6, 28.05), (12.6, 25.0)], 1.0, 1.75)], 26.5, [(13.1, a) for a in ARM_SCREWS])
+LUG_P = STRAND[1]
+flat("rope_lug", "Rope lug, carriage, 3/4 in aluminum bar", BAR, [([(9.85, 6.9), (11.1, 6.9), (11.1, 7.3), (10.4, 7.3), (10.4, 8.0), (11.1, 8.0), (11.1, 8.4), (9.85, 8.4)], LUG_P - .375, LUG_P + .375)], 7.5, [],
+     bore_along("rope_hole", ROPE_X, LUG_P, .19) + f"  // Tapped 3/8-24 for the tension screw\n  sketch tension_plan on xz({i(.65)}) {{ dot = circle(d: 0.375 inch, center: {pt((ROPE_X, LUG_P))}) }}\n  tension_low = cut(tension_plan, depth: 0.5 inch)\n"
+     + f"  // Tapped #10-32 for the side plate's screws\n  sketch side_screw_plan on yz(10.6 inch) {{ dots = repeat(circle(d: 0.159 inch), at: [[-0.35 inch, {i(LUG_P)}], [0.65 inch, {i(LUG_P)}]]) }}\n  side_screws = cut(side_screw_plan, depth: 0.8 inch)\n", "Both ends of the rope are knotted in its window")
+plate("rope_side_plate", "Rope side plate, carriage, 3/8 in aluminum", ALU, [lift(*q) for q in ((4.2, -.85), (8.15, -.85), (8.15, .8), (8.4, 1.1), (8.4, 3.345), (6.9, 3.345), (6.9, 2.5), (5.4, 1.1), (4.2, .9))], 9.475, 9.85, corner=.15,
+      holes=[(lift(a, q_), .201, "rail screws") for a in SIDE_SCREWS for q_ in (-.5, .5)] + [(lift(a, LUG_P), .201, "lug screws") for a in (7.15, 8.15)], why="Takes the rope's pull straight into the side of the carriage rail, along the plate")
 clamp("stage_chain_clamp", "Chain clamp, middle stage to lift chain 1", [(11.5, -1.0), (12.1, -1.0), (12.1, -1.72), (12.15, -1.72), (12.15, -2.1), (11.5, -2.1)], 7.7, 8.9, XS, -1.5, (8.0, 8.5))
 for side, sg in (("right", 1), ("left", -1)):
-    mast.put(f"upper_clamp_{side}", "upper_rope_clamp.part", (0, *lift(27.5, 0)), z=N, **({} if sg > 0 else {"x": "[-1, 0, 0]", "mirror": "yz"}))
+    for k_ in ("rope_arm", "rope_arm_spacer"): mast.put(f"{k_}_{side}", f"{k_}.part", (0, *lift(26.5, 0)), z=N, **({} if sg > 0 else {"x": "[-1, 0, 0]", "mirror": "yz"}))
 # Ground intake pivot plates and drive
 PC = 5.75
 cc2, L2 = chain_center(16, 48, 3.43)
@@ -361,32 +381,32 @@ hw_mast(mast)
 mast.save()
 
 # ---- Middle stage
-def blocks(name, title, pieces, axle, x, ats):
-    """A printed bracket made of outlines in (along the rail, above its middle), each pushed from x0 to x1."""
-    b = ""
-    for k, (pts, x0, x1) in enumerate(pieces): b += f"  sketch side_{k} on yz({i(x0)}) {{ outline = polygon([{', '.join(pt(lift(*q)) for q in pts)}]) }}\n  body_{k} = extrude(side_{k}, {i(x1 - x0)})\n"
-    b += f"  // 1/4 in shoulder bolt for the pulley\n  sketch axle_plan on yz {{ dot = circle(d: 0.265 inch, center: {pt(lift(*axle))}) }}\n  axle = cut(axle_plan)\n"
-    b += "".join(f"  frame screw_{k}_at = place(origin: {pt((x, *lift(a, 1.5)))}, z: {N}, x: {RIGHT})\n  screw_{k} = hole(screw_{k}_at, at: [0, 0], d: 0.201 inch)\n  frame head_{k}_at = place(origin: {pt((x, *lift(a, 4)))}, z: {N}, x: {RIGHT})\n  sketch head_{k}_plan on head_{k}_at {{ dot = circle(d: 0.35 inch) }}\n  head_{k} = cut(head_{k}_plan, depth: 2.5 inch)\n" for k, a in enumerate(ats))
-    part(name, title, PRINT, b)
-# why: each foot stays out of the strips of rail top that the neighbouring bearing blocks roll along
-for nm, a0, sgn, x0, x1, xh, ats in (("low", ROPE_A, -1, 11.5, 12.1, XS, (5.5, 6.5)), ("high", ROPE_B, 1, 11.24, 11.77, 11.6, (29.25, 29.75))):
-    e0, e1, b0 = a0 - .6, a0 + .6, a0 + sgn * .64
-    b1 = b0 + sgn * .2
-    lo, hi = min(e0, b1, ats[0] - .3), max(e1, b1, min(ats[1] + .22, STAGE_END))
-    lob, hib = min(b0, b1), max(b0, b1)
-    blocks(f"rope_mount_{nm}", f"Rope pulley mount, {nm} end", [([(lo, 1.9), (hi, 1.9), (hi, 3.1), (lo, 3.1)], 11.18, x1), ([(lo + .03, 1), (hi - .03, 1), (hi - .03, 2.2), (lo + .03, 2.2)], x0, x1 - .03), ([(lo, 1.9), (hi, 1.9), (hi, 3.1), (lo, 3.1)], 10.27, 10.52), ([(lob + .02, 1.93), (hib - .02, 1.93), (hib - .02, 3.07), (lob + .02, 3.07)], 10.4, 11.3)], (a0, ROPE_P), xh, ats)
+# Rope pulley mounts. Each pulley sits between two plates, so its axle is held at both ends.
+# why: the rope pulls 1.5 in above the rail, which tips the mount. A long foot turns that into a small pull on screws that are 3.5 in from where it pivots
+def pulley_mount(nm, a0, sgn, x0, outline, extra_plates):
+    far = a0 + sgn * .89                                                            # middle of the spacer behind the pulley
+    pins = [(lift(far, q_), .201, "spacer screws") for q_ in (2.15, 2.85)]
+    tapped = [(q, .159, w) for q, _, w in pins]
+    seat = f"  // The shoulder seats 1/4 in deep, and the thread holds in the rest\n  sketch shoulder_plan on yz({i(x0 + .25)}) {{ dot = circle(d: 0.25 inch, center: {pt(lift(a0, ROPE_P))}) }}\n  shoulder = cut(shoulder_plan, depth: 0.25 inch)\n"
+    ALU2 = ['material "7075-T6"', 'color "#c9cdd2"', "made by machine"]
+    plate(f"rope_mount_{nm}", f"Rope pulley mount, {nm} end, 1/2 in aluminum", ALU2, [lift(*q) for q in outline], x0, x0 + .5, corner=.08, holes=tapped + [(lift(a0, ROPE_P), .159, "axle thread")], extra=seat + "".join(f"  frame rail_screw_{k}_at = place(origin: {pt((XS if nm == 'low' else XH, *lift(a, 4)))}, z: {N}, x: {RIGHT})\n  rail_screw_{k} = hole(rail_screw_{k}_at, at: [0, 0], d: 0.201 inch)\n" for k, a in enumerate(LOW_SCREWS if nm == "low" else HIGH_SCREWS)) + ("" if nm == "low" else "".join(f"  // Room for the heads of the bearing block's own screws\n  frame head_room_{k}_at = place(origin: {pt((11.6, *lift(a, 1.14)))}, z: {N}, x: {RIGHT})\n  sketch head_room_{k}_plan on head_room_{k}_at {{ dot = circle(d: 0.42 inch) }}\n  head_room_{k} = cut(head_room_{k}_plan, depth: 0.3 inch)\n" for k, a in enumerate((29.75,))) + f"  // A slot from above for one of the bearing block's screws, which holds the mount too\n  frame head_slot_at = place(origin: {pt((11.6, *lift(29.25, 4)))}, z: {N}, x: {RIGHT})\n  sketch head_slot_plan on head_slot_at {{ dot = circle(d: 0.35 inch) }}\n  head_slot = cut(head_slot_plan, depth: 2.5 inch)\n  frame block_screw_at = place(origin: {pt((11.6, *lift(29.25, 4)))}, z: {N}, x: {RIGHT})\n  block_screw = hole(block_screw_at, at: [0, 0], d: 0.201 inch)\n"), why="The outer side of the mount, standing on the rail on its edge")
+    lo, hi = sorted((a0 - sgn * .4, a0 + sgn * 1.14))
+    box = [lift(*q) for q in ((lo, 1.9), (hi, 1.9), (hi, 3.1), (lo, 3.1))]
+    for k, (w, x1, x2) in extra_plates.items(): plate(f"rope_{k}_{nm}", f"Rope pulley {w}, {nm} end, 1/4 in aluminum", ALU4, box, x1, x2, corner=.15, holes=pins + [(lift(a0, ROPE_P), .252, "axle")])
+    lo, hi = sorted((far - .25, far + .25))
+    prism(f"rope_spacer_{nm}", f"Spacer behind the rope pulley, {nm} end, 3/4 in aluminum bar", BAR, [lift(*q) for q in ((lo, 1.93), (hi, 1.93), (hi, 3.07), (lo, 3.07))], 10.5, 11.25, [(q, d) for q, d, _ in pins], .03)
+pulley_mount("low", ROPE_A, -1, 11.5, [(3.02, 1), (7.3, 1), (7.3, 1.5), (6.78, 1.5), (6.78, 3.1), (5.06, 3.1), (5.06, 1.8), (3.02, 1.8)], {"cheek": ("inner cheek", 10.25, 10.5), "doubler": ("outer cheek", 11.25, 11.5)})
+pulley_mount("high", ROPE_B, 1, 11.25, [(23.5, 1), (29.98, 1), (29.98, 3.1), (28.15, 3.1), (28.15, 1.5), (23.5, 1.5)], {"cheek": ("inner cheek", 10.25, 10.5)})
 stage = Asm("stage", "LIFT, middle stage", "Slides on the mast. The carriage slides on it at the same rate")
 for side, sg in (("right", 1), ("left", -1)):
     stage.put(f"rail_{side}", f"stage_rail_{side}.part", (sg * 11.6, *lift(STAGE_END / 2, 0)), z=N, x=AL, frame="middle", length=i(STAGE_END))
     block(stage, f"block_low_{side}", sg * 12.1, sg, BLOCK_LOW, -1)
     block(stage, f"block_high_{side}", sg * 11.6, -sg, STAGE_END, 1, "wcp_0199")
-    for e, a in (("low", ROPE_A), ("high", ROPE_B)): stage.put(f"pulley_{e}_{side}", "rope_pulley.part", (sg * 10.85, *lift(a, ROPE_P)), z=N)
-    run(stage, f"rope_{side}", "rope", lift(ROPE_A, ROPE_P), lift(ROPE_B, ROPE_P), sg * 10.85, ROPE_D, ROPE_D)
+    for e, a in (("low", ROPE_A), ("high", ROPE_B)): stage.put(f"pulley_{e}_{side}", "rope_pulley.part", (sg * ROPE_X, *lift(a, ROPE_P)), z=N)
+    run(stage, f"rope_{side}", "rope", lift(ROPE_A, ROPE_P), lift(ROPE_B, ROPE_P), sg * ROPE_X, ROPE_D, ROPE_D)
     stage.put(f"clamp_{side}", "stage_chain_clamp.part", (0, *lift(8.3, 0)), z=N, **({} if sg > 0 else {"x": "[-1, 0, 0]", "mirror": "yz"}))
 stage.put("tie", "stage_tie.part", (0, *lift(TA, 2.3)), z=AL, frame="middle", length=i(24.2))
-prism("stage_tie_block", "Spacer under the middle stage tie", PRINT, [lift(TA - 1, 1), lift(TA + 1, 1), lift(TA + 1, 1.8), lift(TA - 1, 1.8)], 11.5, 12.1,
-      extra="".join(f"  frame screw_{k}_at = place(origin: {pt((XS, *lift(TA + d_, 1.8)))}, z: {N}, x: {RIGHT})\n  screw_{k} = hole(screw_{k}_at, at: [0, 0], d: 0.201 inch)\n" for k, d_ in enumerate((-.5, .5))))
-stage.own("stage_tie_block", "rope_mount_low", "rope_mount_high", mirror=True)
+stage.own("rope_mount_low", "rope_mount_high", "rope_cheek_low", "rope_cheek_high", "rope_doubler_low", "rope_spacer_low", "rope_spacer_high", mirror=True)
 stage.line(f"frame on_mast = place(origin: {pt((0, *START))}, z: {AL}, x: {RIGHT})\n  frame slide_up = place(origin: {pt((0, *START))}, z: {AL}, x: {RIGHT})")
 hw_stage(stage)
 stage.save()
@@ -396,8 +416,9 @@ car = Asm("carriage", "LIFT, carriage and wrist drive", "Carries the claw")
 for side, sg in (("right", 1), ("left", -1)):
     car.put(f"rail_{side}", "tube.part" if sg > 0 else "carriage_rail_left.part", (sg * CX, *lift((31 + CAR_END) / 2, 0)), z=N, x=AL, frame="middle", length=i(31 - CAR_END))
     block(car, f"block_{side}", sg * CX, sg, CAR_END, -1, "wcp_0199")
-    car.put(f"clamp_{side}", "lower_rope_clamp.part", (0, *lift(7.55, 0)), z=N, **({} if sg > 0 else {"x": "[-1, 0, 0]", "mirror": "yz"}))
+    car.put(f"rope_lug_{side}", "rope_lug.part", (0, *lift(7.5, 0)), z=N, **({} if sg > 0 else {"x": "[-1, 0, 0]", "mirror": "yz"}))
     car.put(f"wrist_bearing_{side}", "rev_29_3295.asm", (sg * 9.687, *PIVOT), z="[-1, 0, 0]" if sg > 0 else OUTX, x=XROT, frame="middle")
+car.own("rope_side_plate", mirror=True)
 car.put("tie", "tube.part", (0, *lift(TIE, 0)), z=AL, frame="middle", length=i(19.7), end_gap=i(.9))
 for side, sg in (("right", 1), ("left", -1)):
     plug(car, f"tie_plug_{side}", (sg * 9.375, *lift(TIE, 0)), AL, f"[0, {sg * s:.6f}, {-sg * c:.6f}]")

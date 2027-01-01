@@ -85,6 +85,9 @@ Travis asked for these on 2027-01-01, after the first 3D version.
   - At full lift the blocks are 7.8 apart on the first pair and 9.8 on the second.
 - Each top chain axle is held by a 1/4 7075 plate on the outside of the rail, with a bearing in the plate and one in the printed block (Travis's comment, 2027-01-01). Estimate 2.65 (target 2) for a 260 lbf chain pull on one side with the plate taking all of it. That pull is the lift motor at about 80 A stator. At stall it could pull several times harder, so limit the current.
 - The second stage is pulled by a closed loop of 4 mm Dyneema on each side, over a 2025-style rope pulley at each end of the middle stage. One strand is clamped to the fixed rail and the other to the carriage, so it pulls both ways. Four pulleys, and the 2025 model has two. The first stage keeps its #25 chain.
+- Rope mounts, redesigned after Travis's comment on 2027-01-01. Each pulley runs on a 1/4 shoulder bolt between two aluminum plates, with a 3/4 bar behind it. The outer plate is 1/2 in 7075 on edge. Its foot runs 6.5 along the rail at the top and 4.3 at the bottom, where it also goes under the middle stage's tie.
+- Rope ends: a 1/2 aluminum arm on the fixed rail, with the rope through its middle and a knot on each side. On the carriage, a 3/8 plate on the side of the rail holds a 3/4 lug where both ends are knotted. The lower end runs through a drilled 3/8-24 screw that tightens the rope by about 0.2.
+- Rope loads: 1500 N (340 lbf) on a pulley, 750 N in each strand. That is the lift motor at about 80 A stator with one side taking all of it, plus hand tension. Estimates, all against a target of 2: bottom mount 2.8, top mount 3.7, arm 16, side plate 3.3, lug 8.5. They leave out the screws, the inner plates, shock loads and a stalled motor.
 - The claw and the ground intake each bolt to two REV-21-2581 two-piece MAXSpline collars, six #10-32 a side. Their plates are open at the back by 1.5, so they slide forward off the shaft. The shaft, collars, sprocket and bearings stay on the robot. Four collars, and the 2026 model has two.
 - Joints, from Travis's comments on 2027-01-01:
   - The frame is 27.2 wide, so the side rails sit right under the lift's posts and rails, all centered at 13.1 from the middle.
@@ -98,8 +101,8 @@ Travis asked for these on 2027-01-01, after the first 3D version.
 Travis asked for these on 2027-01-01. `3d/hardware.py` holds them, and `build_3d.py` runs it.
 
 - Cameras: three Thriftiest Cams (TTB-0370) on printed mounts with nut strip behind them. One on the front of each front post, 11.5 up, turned 20 degrees out and 12 up. One on the back of the rear tie, 10.3 up, looking back and 8 up. The view was checked as an 85 x 56 degree cone with the lift down: the resting ground intake clips a corner of both front views, and the battery and the middle stage tie clip the edge of the rear one. Other positions are not checked. The 2023 tags are 18.2 up at the grids and 27.4 at the substations.
-- Screws: #10-32 into nut strip or tube plugs wherever a tube is involved, nylocks on the shaft collars, heat-set inserts in prints, REV shaft end screws on the shafts. Every tube that a through screw squeezes has a block inside. 68 pieces of nut strip, 193 in all. 16 tube plugs for 2 x 1 (the robot models show 11) and 11 for 1 x 1.
-- Off the 1/2 grid, so match drilled: the middle stage's rails and tie, at the tie, the lower rope mounts and the chain clamps. The carriage's bearing blocks roll where the grid's holes are.
+- Screws: #10-32 into nut strip or tube plugs wherever a tube is involved, nylocks on the shaft collars, heat-set inserts in prints, REV shaft end screws on the shafts. Every tube that a through screw squeezes has a block inside. 70 pieces of nut strip, 221 in all. 16 tube plugs for 2 x 1 (the robot models show 11) and 11 for 1 x 1.
+- Off the 1/2 grid, so match drilled: the middle stage's rails and tie, at the tie, both rope mounts and the chain clamps. The carriage's bearing blocks roll where the grid's holes are.
 - The belly pan gets holes for the power hub, breaker, battery tray, gyro and Systemcore.
 - Lift wires: 12 AWG on 40 A breakers and CAN to the lift, wrist and claw motors. CAN runs Systemcore, lift, wrist, claw. From the pan up the left front post, under the rail, through the gap beside the stage at 25.7 along it, and into a 1 in wide energy chain on a tray above the left rail. Then down an arm to the carriage tie. The claw's wires run inside the left carriage rail and through the hollow wrist shaft, so they twist there instead of stretching.
 - Tightest 12 AWG bend is at least 0.308 (limit 0.307).
@@ -129,7 +132,8 @@ Bumper touching the grid, drag coefficient 1.0 (guess), no slip or bounce.
 - No hard stops yet on the lift, wrist or intake, and nothing but motor brake mode holds the lift up.
 - Plates are not lightened. That waits for the design review.
 - 18 compliant wheels needed, and the robot models show 14.
-- Rope tension, rope clamps and rope strength are not worked out.
+- The rope's rated strength, and what a knot takes off it, are not checked. Test a knotted piece, or use spliced eyes. The tension to set is a guess.
+- The shoulder bolts, the drilled tension screw and the knots are drawn to size. The tension screw has to be made.
 - Stops, battery strap, zip ties, grommets and shaft spacers.
 - Wires still to draw: drivetrain, ground intake, battery leads, radio, and the cameras' USB cables.
 - The radio and the signal light have no screws drawn yet.

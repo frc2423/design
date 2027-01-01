@@ -15,6 +15,41 @@ For each part, use the first option that meets the load, fit, weight, durability
 
 Record the source or manufacturing method for each BOM item. If none of these options meets the requirements, identify the constraint and discuss it with the team before assuming access to another process.
 
+## Team feedback to apply on every robot
+
+These come from the team's design reviews. Each row in `design-log/design-log.md` says which build it came from. Apply them before showing a new design, and add new ones here when they hold for more than one robot.
+
+### Elevators and lifts
+
+- Use WCP bearing blocks on every elevator, placed as on the 2025 robot. Fit the blocks the team already has first. Four older WCP-0199 blocks are on hand. They plug into the end of a 1/16 in wall tube and need a 1/4 in gap between tubes. WCP-0897 needs 1/2 in.
+- On the 2023 robot the team chose rope for the second stage, in a closed loop over a pulley at each end of the middle stage, like the 2025 elevator. Start from that on similar lifts.
+- Don't rely on a printed part alone to carry chain or rope load. Hold pulleys and axles on both sides, in metal plate. Give a mount that is pulled above its rail a long foot, with screws far apart, so that it can't tip.
+- Line the base of the lift up with the drivetrain's frame rails. Change the size of either one to get there.
+
+### Joints
+
+- Join plates to tube with nut strip first, then tube plugs. Avoid small aluminum angles.
+- Put a tube plug in the end of a post, and use at least two rows of screws side by side, so that the joint can't pivot.
+- Model the holes, screws, nut strip and plugs for every attached part, and recheck the hole grid after a tube changes length.
+
+### Intakes and claws
+
+- Use regular 3 in compliant wheels. The team has shown that they work.
+- Keep ground intakes light and simple: one polycarbonate roller, with a bash bar in front to take impacts, like the 2026 robot.
+- Make intake plates that go outside the robot from solid 1/4 in polycarbonate. Don't lighten them.
+- Bolt arms and intakes to the standard REV MAXSpline shaft collars (REV-21-2581). Leave the plates open at the back, so that they come off with the shaft in place.
+
+### Plates and parts
+
+- Lightening ribs are 0.140 in to each side of the centerline between holes, so 0.280 in wide. See [Part Lighten defaults](#team-2471-part-lighten-defaults). Lighten after the design review, and check strength again afterward.
+- The team's choices of electronics, tube, shaft, gears and chain are in [Owned Parts](Owned%20Parts/README.md). The 2025 and 2026 robots have been stripped for parts, so ask before planning to use more from them.
+
+### Working with the team
+
+- When a design is liked, keep its layout and add a separate mechanism for the missing job. Don't replace what works.
+- Show the 2D sketch and wait for approval before building in 3D.
+- Check moving mechanisms at every height and angle again after adding screws, brackets or wires.
+
 ## Start with the mechanism
 
 - Research comparable builds on [Chief Delphi](https://www.chiefdelphi.com/) and review relevant [FRCDesign](https://frcdesign.org/) lessons. Use current FIRST drawings for field and game-piece geometry and manufacturer drawings for purchased parts.
@@ -110,7 +145,7 @@ A direct request from the team comes first, then this guide, then the skills. Sa
 | Axes and units | The 3D tools use millimeters with X to the right and +Y as the front. The 2D sketch uses inches with +X forward. | Keep the tools' axes inside a 3D Builds design made with them, and note it with the design. Convert at the Onshape handoff: robot X = design Y, and robot Y = −design X. Onshape and robot code stay +X forward, +Y left. |
 | Drivetrain | Generate an MK5n frame with `chassis.py`, 27 × 27 in by default. | In 3D Builds, use the adjustable copy in [Configurable Drivetrain](Configurable%20Drivetrain/README.md) instead, and attach robots to its `front_plus_y` frame to keep +Y as the front. In Onshape, start from 2423 Configurable Drivetrain. Compare the two before relying on shared positions. |
 | Part selection | Choose parts for the design, not for what is in stock. | Follow the team's priority order, starting with parts we already own. |
-| Custom part material | Aluminum for structural plates, cut on a router. | Default to 3D printing where it meets the requirements, then laser-cut aluminum, then polycarbonate. Keep the skills' warning against printing main pivots or parts whose failure drops an arm. |
+| Custom part material | Aluminum for structural plates, cut on a router. | Default to 3D printing where it meets the requirements, then laser-cut aluminum, then polycarbonate. Keep the skills' warning against printing main pivots or parts whose failure drops an arm. Use metal for parts that carry chain or rope load. |
 | Lightening | 1/4 in ribs and a 1/2 in minimum wall, matched to Robot Lighten. | Use the Team 2471 Part Lighten defaults in this guide. Increase them where the load needs it. |
 | Stand-ins | Use manufacturer CAD from the start. | Simple envelopes are fine in Krayola and block CAD. Name each one `STAND-IN - part name`. Replace it before cutting any part that mounts to it. |
 | Bumper gap | 1/4 in on every side. | Use the offsets chosen in the drivetrain configuration, and check the fit. |
@@ -210,7 +245,7 @@ Use these starting dimensions for aluminum plates. All values are in inches.
 
 | Feature | Default | How to measure |
 |---|---:|---|
-| Rib width | 0.140 in | Full width across the rib |
+| Rib width | 0.140 in each side | From the centerline between holes to the rib edge. The whole rib is 0.280 in wide. |
 | Aluminum around bearings | 0.200 in | Radially outward from the bearing seat edge. Add 0.400 in to the seat diameter for the protected circle. |
 | Circle around fastener holes | Ø0.300 in | Total diameter of the protected area centered on each hole |
 | Outer contour offset | 0.125 in | Inward from the finished outside edge to the pocket |
