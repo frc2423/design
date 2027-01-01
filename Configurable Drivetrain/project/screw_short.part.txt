@@ -1,0 +1,9 @@
+partdown 3
+part "Socket head cap screw #10-32 x 2.5" {
+  material "1018 steel"
+  bought
+  color "#9aa5af"
+  // Module screw for the standard frame
+  body = import("screw_10_32.step")
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

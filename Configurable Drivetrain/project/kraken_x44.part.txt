@@ -1,0 +1,9 @@
+partdown 3
+part "Kraken X44 motor" {
+  color "#404040"
+  bought
+  mass 340 g
+  // The export holds this motor as loose surfaces, so they are joined into one body here
+  motor = import("kraken_x44_solid.step")
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

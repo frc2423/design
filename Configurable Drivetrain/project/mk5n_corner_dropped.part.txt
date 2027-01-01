@@ -1,0 +1,11 @@
+partdown 3
+part "MK5n Swerve Corner, dropped" {
+  // rough: the export names no material, so printing is a guess
+  material "PETG"
+  made by print
+  or made by machine, material "6061-T6"
+  color "#5fa73d"
+  // Corner for the dropped frame, 1 in taller at the bottom
+  body = import("mk5n_corner_dropped.step")
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
