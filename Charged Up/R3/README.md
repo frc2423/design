@@ -90,8 +90,19 @@ Travis asked for these on 2027-01-01, after the first 3D version.
   - The frame is 27.2 wide, so the side rails sit right under the lift's posts and rails, all centered at 13.1 from the middle.
   - A 1/4 aluminum base plate ties each post to the side of its frame rail. It fills the 1/4 bumper gap, so it needs flat head screws, and the widest point of the frame is 27.7.
   - Each post has a WCP-0374 tube plug in both ends. Each gusset holds its post with seven screws, three into the plug, and its rail with six.
-  - Nut strip (WCP-0336) or tube plugs replaced every small aluminum angle. The robot needs 14 tube plugs, and the 2025 and 2026 models show 11.
+  - Nut strip (WCP-0336) or tube plugs replaced every small aluminum angle. See the plug count below.
 - Stress estimates with the open plates: intake arm 1.84 from the side and 1.63 from the front (target 1.5), claw plate 2.29 (target 2, for 25 lbf down and 5 lbf sideways on one plate).
+
+## Cameras, screws and wires in 3D
+
+Travis asked for these on 2027-01-01. `3d/hardware.py` holds them, and `build_3d.py` runs it.
+
+- Cameras: three Thriftiest Cams (TTB-0370) on printed mounts with nut strip behind them. One on the front of each front post, 11.5 up, turned 20 degrees out and 12 up. One on the back of the rear tie, 10.3 up, looking back and 8 up. The view was checked as an 85 x 56 degree cone with the lift down: the resting ground intake clips a corner of both front views, and the battery and the middle stage tie clip the edge of the rear one. Other positions are not checked. The 2023 tags are 18.2 up at the grids and 27.4 at the substations.
+- Screws: #10-32 into nut strip or tube plugs wherever a tube is involved, nylocks on the shaft collars, heat-set inserts in prints, REV shaft end screws on the shafts. Every tube that a through screw squeezes has a block inside. 68 pieces of nut strip, 193 in all. 16 tube plugs for 2 x 1 (the robot models show 11) and 11 for 1 x 1.
+- Off the 1/2 grid, so match drilled: the middle stage's rails and tie, at the tie, the lower rope mounts and the chain clamps. The carriage's bearing blocks roll where the grid's holes are.
+- The belly pan gets holes for the power hub, breaker, battery tray, gyro and Systemcore.
+- Lift wires: 12 AWG on 40 A breakers and CAN to the lift, wrist and claw motors. CAN runs Systemcore, lift, wrist, claw. From the pan up the left front post, under the rail, through the gap beside the stage at 25.7 along it, and into a 1 in wide energy chain on a tray above the left rail. Then down an arm to the carriage tie. The claw's wires run inside the left carriage rail and through the hollow wrist shaft, so they twist there instead of stretching.
+- Tightest 12 AWG bend is at least 0.308 (limit 0.307).
 
 ## Cube shots
 
@@ -114,9 +125,12 @@ Bumper touching the grid, drag coefficient 1.0 (guess), no slip or bounce.
 - Tips at about 0.4 g of braking with a cone high, with estimated weights.
 - One roller against a fixed scoop needs a prototype first. The cube has to slide or roll along the scoop.
 - The handoff needs a prototype: roller timing, and how far a soft cube sags.
-- Stand-ins: the three MAXPlanetary gearboxes. Belts, chains and pulleys have no teeth. Screws and wires are not modeled.
+- Stand-ins: the three MAXPlanetary gearboxes. Belts, chains and pulleys have no teeth. Also nylocks, flat heads, inserts, odd screw lengths, motor plugs and the energy chain.
 - No hard stops yet on the lift, wrist or intake, and nothing but motor brake mode holds the lift up.
 - Plates are not lightened. That waits for the design review.
 - 18 compliant wheels needed, and the robot models show 14.
 - Rope tension, rope clamps and rope strength are not worked out.
-- Stops, gearbox mounts, battery removal and wiring.
+- Stops, battery strap, zip ties, grommets and shaft spacers.
+- Wires still to draw: drivetrain, ground intake, battery leads, radio, and the cameras' USB cables.
+- The radio and the signal light have no screws drawn yet.
+- The printed camera mounts and cable tray plates have no stress estimate.

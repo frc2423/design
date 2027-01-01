@@ -15,3 +15,4 @@
 | 2027-01-01 | Charged Up R3 | The lift's posts stood 0.4 in off the middle of the drivetrain's side rails | Set the frame's width and the lift's width together, so that posts stand square on the rails |
 | 2027-01-01 | Charged Up R3 | Small aluminum angles joined plates to tubes | Use nut strip or tube plugs at plate and tube joints, not small angles |
 | 2027-01-01 | Charged Up R3 | Three screws in one line held each post to its gusset | Put a tube plug in the end of a post and use at least two rows of screws side by side, so that the joint can't pivot |
+| 2027-01-01 | Charged Up R3 | Found while adding screws and wires: a wider chain clamp and a longer rope mount hit the bearing blocks at high lift, and a wire sat 0.1 in from a moving block | After adding screws, recheck every lift height, and keep fixed wires well clear of a moving block |
