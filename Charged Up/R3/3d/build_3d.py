@@ -33,8 +33,10 @@ def write(name, text):
     with open(os.path.join(OUT, name + ".txt"), "w") as f: f.write(text.rstrip() + "\n")
 def part(name, title, how, body, seat=True):
     write(name + ".part", "partdown 3\npart \"%s\" {\n  %s\n%s\n%s}" % (title, "\n  ".join(how), body, "  // Drawn in place, so it seats on the assembly's origin\n  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])\n" if seat else ""))
-def plate(name, title, how, pts, x0, x1, rounds=(), holes=(), spline=(), corner=.35, why=""):
-    """A flat plate in the side plane from x0 to x1. rounds: (point, radius). holes: (point, diameter, what)."""
+SLOT = 1.5                                                                         # clears the 1.375 MAXSpline shaft
+collar_holes = lambda q: [((q[0] + y, q[1] + z), .201, "collar screws") for z in (-1, 1) for y in (-.5, 0, .5)]   # REV-21-2581 pattern
+def plate(name, title, how, pts, x0, x1, rounds=(), holes=(), spline=(), slot=None, corner=.35, why=""):
+    """A flat plate in the side plane from x0 to x1. rounds: (point, radius). holes: (point, diameter, what). slot: a shaft center to open toward the back."""
     b = f"  param thick = {i(abs(x1 - x0))} in 0.06..0.5 inch \"Thickness\"\n" + (f"  // {why}\n" if why else "  // The outline from the 2D sketch\n")
     b += f"  sketch outline_plan on yz({i(min(x0, x1))}) {{\n    body = polygon([{', '.join(pt(q) for q in pts)}], corner: {i(corner)})\n"
     for k, (q, r) in enumerate(rounds): b += f"    eye_{k} = circle(r: {i(r)}, center: {pt(q)})\n"
@@ -44,6 +46,7 @@ def plate(name, title, how, pts, x0, x1, rounds=(), holes=(), spline=(), corner=
     for k, ((what, d), qs) in enumerate(kinds.items()):
         key = what.lower().replace(" ", "_").replace("-", "_")
         b += f"  // {what[0].upper() + what[1:].replace('_', ' ')}\n  sketch {key}_plan on yz {{ dots = repeat(circle(d: {i(d)}), at: [{', '.join(pt(q) for q in qs)}]) }}\n  {key} = cut({key}_plan)\n"
+    if slot: b += f"  // Open at the back, so the plate slides forward off the shaft once its collar screws are out\n  sketch back_slot_plan on yz {{ gap = polygon([{pt((slot[0] - 3, slot[1] - SLOT / 2))}, {pt((slot[0], slot[1] - SLOT / 2))}, {pt((slot[0], slot[1] + SLOT / 2))}, {pt((slot[0] - 3, slot[1] + SLOT / 2))}]) }}\n  back_slot = cut(back_slot_plan)\n"
     for k, q in enumerate(spline):
         b += f"  // MAXSpline bore, cut with the shaft's own file and 0.1 mm of room\n  spline_bore_{k} = cut(import: \"maxspline.step\", origin: place(origin: [{i(q[0])}, 14.375 inch, {i(-q[1])}], z: [0, 0, 1], x: [0, 1, 0]), gap: 0.1 mm)\n"
         b += f"  // The shaft is a tube, so this also takes out the core that its file leaves behind\n  sketch spline_core_{k}_plan on yz {{ core = polygon([{', '.join(pt((q[0] + y, q[1] + z)) for y, z in SPLINE_CORE)}]) }}\n  spline_core_{k} = cut(spline_core_{k}_plan)\n"
@@ -145,6 +148,7 @@ part "{title}" {{
   frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }}""")
 loop("belt", "Timing belt, 5 mm HTD, 9 mm wide", 'material "Neoprene" (density: 1250 kg/m3)', "#17181a", "bought", "9 mm", "0.12 inch")
+loop("rope", "4 mm Dyneema rope (TTB-0056)", 'material "Dyneema" (density: 700 kg/m3)', "#d8d2b8", "bought", "4 mm", "4 mm")
 loop("chain", "#25 roller chain", 'material "Chain steel, with its gaps" (density: 3900 kg/m3)', "#7b7f85", "bought", "0.3 inch", "0.2 inch")
 write("pulley.part", """partdown 3
 part "Printed pulley, 5 mm HTD" {
@@ -213,17 +217,16 @@ part "Box tube with #10 hole grid, 1/16 in wall" {
   axle_holes = cut(axle_plan)
   frame middle = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }""")
-write("slide_block.part", """partdown 3
-part "STAND-IN - elevator bearing block" {
-  // rough: fills the 1/2 in gap between two lift rails. The real block has bearings that roll on the tube
+for nm, title, col, mass, at in (("wcp_0897", "WCP inline clamping bearing block (WCP-0897)", "#b9bec4", "90 g", "[0, 0, 0]"), ("rope_pulley", "Rope pulley, 4 mm Dyneema (ThriftyBot ELEV-PULLEY-002)", "#26282c", "45 g", "[3.75 inch, -2.7875 inch, 34.5 inch]"), ("shaft_collar", "MAXSpline shaft collar, two piece (REV-21-2581)", "#1d1f22", "81 g", "[0, 0, 0]")):
+    write(nm + ".part", f"""partdown 3
+part "{title}" {{
+  // {"The maker's file, less the tiny balls in its needle-size bearings. Z 0 sits on the tube it clamps to, and its bearings roll on a tube 1/2 in away" if nm == "wcp_0897" else "From the team's owned parts library"}
   bought
-  material "Bearing block, aluminum and steel" (density: 2000 kg/m3)
-  color "#8d9298"
-  param gap = 0.5 inch in 0.25..1 inch "Gap between the rails"
-  sketch face on yz { outline = rect(2.5 inch, 1.9 inch, corner: 0.2 inch) }
-  body = extrude(face, gap - 0.02 inch, both: true)
+  color "{col}"
+  mass {mass}
+  body = import("{nm}.step", origin: place(origin: {at}, z: [0, 0, 1], x: [1, 0, 0]))
   frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
-}""")
+}}""")
 def links(t1, t2, cc):
     p = .25; return 2 * cc / p + (t1 + t2) / 2 + ((t2 - t1) / (2 * math.pi)) ** 2 * p / cc
 def chain_center(t1, t2, near):
@@ -245,9 +248,18 @@ def run(A, k, file, a, b, x, da, db):
 OUTX, XROT = "[1, 0, 0]", "[0, 1, 0]"                                               # an axis that points to +X
 
 # ---- Mast: fixed to the frame
+def block(A, k, x, out, a, up):
+    """A WCP-0897 on a rail's side face at x. out is the side its bearings face (+1 is +X), up says which way its bearing end points along the rail."""
+    zx = (out, 0, 0); y = (0, up * c, up * s)
+    x_ = (y[1] * 0 - y[2] * 0, y[2] * zx[0], -y[1] * zx[0])
+    A.put(k, "wcp_0897.part", (x, *lift(a, 0)), z=f"[{out}, 0, 0]", x=f"[0, {x_[1]:.6f}, {x_[2]:.6f}]")
+# Where the bearing blocks sit, along their own rails. why: the top ones are as high and the low ones as low as they go, so that the rails overlap most at full lift
+BLOCK_TOP, BLOCK_LOW = 30.0, 2.0
+# Second stage rope: a closed loop over a pulley at each end of the middle stage, like the 2025 robot. Pulley places along the rail, height above its middle, and rope circle
+ROPE_A, ROPE_B, ROPE_P, ROPE_D = 7.2, 29.9, 2.5, .94
 mast = Asm("mast", "MAST", "Fixed rails, posts, ties, lift drive and the ground intake's pivot plates")
 rail_mid = lambda x: (x, *lift(15.5, 0))
-AX = (DRIVE_A, IDLE_A, DRIVE_P) = (7.5, 29.0, -2.3)                                   # drive chain: along the rail, and below its middle
+AX = (DRIVE_A, IDLE_A, DRIVE_P) = (7.5, 29.0, -2.5)                                   # drive chain: along the rail, and below its middle
 shaft = lift(DRIVE_A, DRIVE_P); idle = lift(IDLE_A, DRIVE_P)
 cc, L1 = chain_center(16, 16, 2.95)
 motor = (shaft[0] - cc * .41, shaft[1] - cc * math.sqrt(1 - .41 ** 2))
@@ -255,11 +267,11 @@ NOTE = {"lift motor chain": L1}
 for side, sg in (("right", 1), ("left", -1)):
     mast.put(f"rail_{side}", "tube.part", rail_mid(sg * 13.1), z=N, x=AL, frame="middle", length=i(31))
     for nm, y in (("front", 3.5), ("rear", -3.5)):
-        v, b = P["post_" + nm]["v"], P["post_" + nm]["b"]
+        v, b = P["post_" + nm]["v"] - .625, P["post_" + nm]["b"] - 1.25   # why: the stage's bearing blocks roll along the rail's underside, so the posts stop short and the gussets join them
         mast.put(f"post_{nm}_{side}", "tube.part", (sg * 13.1, y, v), z="[0, 1, 0]", x=UP, frame="middle", length=i(b))
     mast.put(f"foot_front_{side}", "angle.part", (sg * 13.1, 2.5, 3.75), z=UP, x="[-1, 0, 0]")
     mast.put(f"foot_rear_{side}", "angle.part", (sg * 13.1, -2.5, 3.75), z=UP)
-    mast.put(f"slide_{side}", "slide_block.part", (sg * 12.35, *lift(27, 0)), z=N)
+    block(mast, f"block_{side}", sg * 12.6, -sg, BLOCK_TOP, 1)
     mast.put(f"drive_sprocket_{side}", "wcp_0558.asm", (sg * 12.3, *shaft), z=OUTX, x=XROT, frame="middle")
     mast.put(f"top_sprocket_{side}", "wcp_0558.asm", (sg * 12.3, *idle), z=OUTX, x=XROT, frame="middle")
     run(mast, f"lift_chain_{side}", "chain", shaft, idle, sg * 12.3, sd(16), sd(16))
@@ -282,21 +294,21 @@ mast.own("lift_gearbox_plate")
 rz = lambda y, p=0: START[1] + (y - START[0]) * s / c + p / c                       # height of the rail line at y
 plate("rear_gusset", "Rear mast gusset and lift shaft plate, 1/4 in aluminum", ALU, [(-4.5, rz(-4.5) - 4.6), (-2.5, rz(-2.5) - 4.8), (-2.5, rz(-2.5) - 1.2), (-.6, rz(-.6) - 1.0), lift(16, .95), lift(8.5, .95), lift(6.5, -1.0), (shaft[0] - .9, shaft[1] + .2), (shaft[0] - .6, shaft[1] - .8)], 13.6, 13.85,
       rounds=[(shaft, .95)], holes=[(shaft, 1.126, "shaft bearing")] + [((-3.5, -3.5 * 0 + z), .201, "post and rail screws") for z in (11.9, 12.9, 13.9)] + [(lift(a, 0), .201, "post and rail screws") for a in (9.5, 11.5, 13.5)], why="Joins the rear post to the sloped rail and carries the lift shaft's bearing")
-plate("front_gusset", "Front mast gusset, 1/8 in aluminum", ALU, [(2.5, rz(2.5) - 4.6), (4.5, rz(4.5) - 5.2), (4.5, rz(4.5) - 1.1), lift(24.5, -.95), lift(25, .95), lift(18, .95), lift(17.5, -.9), (2.5, rz(2.5) - 1.6)], 13.6, 13.725,
+plate("front_gusset", "Front mast gusset, 1/4 in aluminum", ALU, [(2.5, rz(2.5) - 4.6), (4.5, rz(4.5) - 5.2), (4.5, rz(4.5) - 1.1), lift(24.5, -.95), lift(25, .95), lift(18, .95), lift(17.5, -.9), (2.5, rz(2.5) - 1.6)], 13.6, 13.85,
       holes=[((3.5, rz(3.5) - 1.9 - k), .201, "post and rail screws") for k in (0, 1, 2)] + [(lift(a, 0), .201, "post and rail screws") for a in (19, 21, 23)], why="Joins the front post to the sloped rail")
 mast.own("rear_gusset", "front_gusset", mirror=True)
 q = [lift(a, p) for a, p in ((27.6, -1), (30.4, -1), (30.4, -2.5), (29.6, -3.05), (28.4, -3.05), (27.6, -2.5))]
-prism("top_axle_block", "Top chain axle block", PRINT, q, 12.6, 13.6, [(idle, .56)], .15, "Width, the same as the rail")
+prism("top_axle_block", "Top chain axle block", PRINT, q, 12.74, 13.6, [(idle, .56)], .15, "Width, the same as the rail")
 mast.own("top_axle_block", mirror=True)
 # Clamps that tie each chain to the part it moves. Drawn across the robot, one inch along the rail
 def clamp(name, title, pts, a0, a1):
     b = f"  param length = {i(a1 - a0)} in 0.5..3 inch \"Length along the rail\"\n  // Cross section in X and height above the rail's middle, pushed along the rail\n  sketch section on xz {{ l = polygon([{', '.join(pt(q) for q in pts)}]) }}\n  body = extrude(section, length, both: true)\n"
     write(name + ".part", f"partdown 3\npart \"{title}\" {{\n  " + "\n  ".join(PRINT) + f"\n{b}  // why: the seat is on the rail's middle line, so the part follows the slope\n  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])\n}}")
-clamp("upper_chain_clamp", "Chain clamp, fixed rail to lift chain 2", [(10.7, 1.44), (12.55, 1.44), (12.55, 1.0), (13.6, 1.0), (13.6, 1.75), (10.7, 1.75)], 28.3, 29.3)
-clamp("lower_chain_clamp", "Chain clamp, carriage to lift chain 2", [(9.6, -1.0), (10.5, -1.0), (10.5, -1.44), (11.0, -1.44), (11.0, -1.75), (9.6, -1.75)], 3.5, 4.5)
-clamp("stage_chain_clamp", "Chain clamp, middle stage to lift chain 1", [(11.1, -1.0), (12.05, -1.0), (12.05, -1.52), (12.1, -1.52), (12.1, -1.9), (11.1, -1.9)], 8.1, 9.1)
+clamp("upper_rope_clamp", "Rope clamp, fixed rail", [(10.6, 2.115), (12.6, 2.115), (12.6, 1.0), (13.6, 1.0), (13.6, 2.5), (10.6, 2.5)], 27.75, 28.75)
+clamp("lower_rope_clamp", "Rope clamp, carriage", [(9.6, 1.0), (10.2, 1.0), (10.2, 3.055), (11.1, 3.055), (11.1, 3.4), (9.6, 3.4)], 8.0, 9.0)
+clamp("stage_chain_clamp", "Chain clamp, middle stage to lift chain 1", [(11.45, -1.0), (12.1, -1.0), (12.1, -1.72), (12.15, -1.72), (12.15, -2.1), (11.45, -2.1)], 8.1, 9.1)
 for side, sg in (("right", 1), ("left", -1)):
-    mast.put(f"upper_clamp_{side}", "upper_chain_clamp.part", (0, *lift(28.8, 0)), z=N, **({} if sg > 0 else {"x": "[-1, 0, 0]", "mirror": "yz"}))
+    mast.put(f"upper_clamp_{side}", "upper_rope_clamp.part", (0, *lift(28.25, 0)), z=N, **({} if sg > 0 else {"x": "[-1, 0, 0]", "mirror": "yz"}))
 # Ground intake pivot plates and drive
 PC = 5.75
 cc2, L2 = chain_center(16, 48, 3.43)
@@ -318,20 +330,31 @@ mast.line(f"// Where the other mechanisms join\n  frame slide_up = place(origin:
 mast.save()
 
 # ---- Middle stage
+def blocks(name, title, pieces, axle):
+    """A printed bracket made of outlines in (along the rail, above its middle), each pushed from x0 to x1."""
+    b = ""
+    for k, (pts, x0, x1) in enumerate(pieces): b += f"  sketch side_{k} on yz({i(x0)}) {{ outline = polygon([{', '.join(pt(lift(*q)) for q in pts)}]) }}\n  body_{k} = extrude(side_{k}, {i(x1 - x0)})\n"
+    b += f"  // 1/4 in shoulder bolt for the pulley\n  sketch axle_plan on yz {{ dot = circle(d: 0.265 inch, center: {pt(lift(*axle))}) }}\n  axle = cut(axle_plan)\n"
+    part(name, title, PRINT, b)
+# why: each foot stays out of the strips of rail top that the neighbouring bearing blocks roll along
+for nm, a0, sgn, x0, x1 in (("low", ROPE_A, -1, 11.45, 12.1), ("high", ROPE_B, 1, 11.24, 11.75)):
+    e0, e1, b0 = a0 - .6, a0 + .6, a0 + sgn * .64
+    b1 = b0 + sgn * .2
+    lo, hi = min(e0, b1), max(e1, b1)
+    lob, hib = min(b0, b1), max(b0, b1)
+    blocks(f"rope_mount_{nm}", f"Rope pulley mount, {nm} end", [([(lo, 1.9), (hi, 1.9), (hi, 3.1), (lo, 3.1)], 11.18, x1), ([(lo + .03, 1), (hi - .03, 1), (hi - .03, 2.2), (lo + .03, 2.2)], x0, x1 - .03), ([(lo, 1.9), (hi, 1.9), (hi, 3.1), (lo, 3.1)], 10.27, 10.52), ([(lob + .02, 1.93), (hib - .02, 1.93), (hib - .02, 3.07), (lob + .02, 3.07)], 10.4, 11.3)], (a0, ROPE_P))
 stage = Asm("stage", "LIFT, middle stage", "Slides on the mast. The carriage slides on it at the same rate")
 for side, sg in (("right", 1), ("left", -1)):
-    stage.put(f"rail_{side}", "tube.part", rail_mid(sg * 11.6), z=N, x=AL, frame="middle", axles="1", axle_a=i(1.35 - 15.5), axle_b=i(29.6 - 15.5))
-    stage.put(f"slide_low_{side}", "slide_block.part", (sg * 12.35, *lift(4, 0)), z=N)
-    stage.put(f"slide_high_{side}", "slide_block.part", (sg * 10.85, *lift(27, 0)), z=N)
-    for e, a in (("low", 1.35), ("high", 29.6)):
-        stage.put(f"sprocket_{e}_{side}", "wcp_2104.asm", (sg * 10.85, *lift(a, 0)), z=OUTX, x=XROT, frame="middle")
-        stage.put(f"axle_{e}_{side}", "wcp_0914.part", (sg * 11.39, *lift(a, 0)), frame="middle", length=i(1.45))
-    run(stage, f"chain_{side}", "chain", lift(1.35, 0), lift(29.6, 0), sg * 10.85, sd(32), sd(32))
+    stage.put(f"rail_{side}", "tube.part", rail_mid(sg * 11.6), z=N, x=AL, frame="middle", length=i(31))
+    block(stage, f"block_low_{side}", sg * 12.1, sg, BLOCK_LOW, -1)
+    block(stage, f"block_high_{side}", sg * 11.1, -sg, BLOCK_TOP, 1)
+    for e, a in (("low", ROPE_A), ("high", ROPE_B)): stage.put(f"pulley_{e}_{side}", "rope_pulley.part", (sg * 10.85, *lift(a, ROPE_P)), z=N)
+    run(stage, f"rope_{side}", "rope", lift(ROPE_A, ROPE_P), lift(ROPE_B, ROPE_P), sg * 10.85, ROPE_D, ROPE_D)
     stage.put(f"clamp_{side}", "stage_chain_clamp.part", (0, *lift(8.6, 0)), z=N, **({} if sg > 0 else {"x": "[-1, 0, 0]", "mirror": "yz"}))
 TA = 5.56
-stage.put("tie", "tube.part", (0, *lift(TA, 2.05)), z=N, frame="middle", tall="1 inch", length=i(24.2))
-prism("stage_tie_block", "Spacer under the middle stage tie", PRINT, [lift(TA - .5, 1), lift(TA + .5, 1), lift(TA + .5, 1.55), lift(TA - .5, 1.55)], 11.1, 12.1)
-stage.own("stage_tie_block", mirror=True)
+stage.put("tie", "tube.part", (0, *lift(TA, 2.3)), z=N, frame="middle", tall="1 inch", length=i(24.2))
+prism("stage_tie_block", "Spacer under the middle stage tie", PRINT, [lift(TA - .5, 1), lift(TA + .5, 1), lift(TA + .5, 1.8), lift(TA - .5, 1.8)], 11.45, 12.1)
+stage.own("stage_tie_block", "rope_mount_low", "rope_mount_high", mirror=True)
 stage.line(f"frame on_mast = place(origin: {pt((0, *START))}, z: {AL}, x: {RIGHT})\n  frame slide_up = place(origin: {pt((0, *START))}, z: {AL}, x: {RIGHT})")
 stage.save()
 
@@ -339,8 +362,8 @@ stage.save()
 car = Asm("carriage", "LIFT, carriage and wrist drive", "Carries the claw")
 for side, sg in (("right", 1), ("left", -1)):
     car.put(f"rail_{side}", "tube.part", rail_mid(sg * 10.1), z=N, x=AL, frame="middle", length=i(31))
-    car.put(f"slide_{side}", "slide_block.part", (sg * 10.85, *lift(4, 0)), z=N)
-    car.put(f"clamp_{side}", "lower_chain_clamp.part", (0, *lift(4, 0)), z=N, **({} if sg > 0 else {"x": "[-1, 0, 0]", "mirror": "yz"}))
+    block(car, f"block_{side}", sg * 10.6, sg, BLOCK_LOW, -1)
+    car.put(f"clamp_{side}", "lower_rope_clamp.part", (0, *lift(8.5, 0)), z=N, **({} if sg > 0 else {"x": "[-1, 0, 0]", "mirror": "yz"}))
     car.put(f"wrist_bearing_{side}", "rev_29_3295.asm", (sg * 9.437, *PIVOT), z="[-1, 0, 0]" if sg > 0 else OUTX, x=XROT, frame="middle")
 TIE = 9.2
 car.put("tie", "tube.part", (0, *lift(TIE, 0)), z=AL, frame="middle", length=i(19.2))
@@ -376,15 +399,14 @@ claw.put("wrist_shaft", "maxspline.part", (0, *PIVOT), length=i(19.2))
 claw.put("wrist_sprocket", "rev_21_1964.asm", (8.72, *PIVOT), z=OUTX, x=UP, frame="middle")
 ck = [h(*q) for q in ((half + .85, -.45), (half + .85, .6), (2.75, 3.6), (2.6, 6.0), (.9, 6.1), (-1.5, 6.1), (-3.0, 5.9), (-10.8, 5.9), (-10.8, 6.75), (-12.2, 6.75), (-12.4, 5.9), (-16.6, 3.2), (-17.2, 1.5), (-16.6, .1), (CUBE_ROLLER - .6, -.85), (CUBE_ROLLER + .6, -.85), (CUBE_ROLLER + 2.2, .9), (-4.6, .9), (-half - .7, -.85), (half + .4, -.85))]
 big = [(ga, 1.126, "jack shaft bearings"), (gb, 1.126, "jack shaft bearings")] + [(q, 1.126, "roller bearings") for q in rolls.values()]
-hub = [((PIVOT[0] + 1.13 * math.cos(t), PIVOT[1] + 1.13 * math.sin(t)), .201, "hub screws") for t in [k * math.pi / 3 for k in range(6)]]
+hub = collar_holes(PIVOT)
 ties = {"front": h(1.72, 5.22), "rear": h(-11.5, 6.24)}
 x44 = [((mo[0] + .6875 * math.cos(t), mo[1] + .6875 * math.sin(t)), .201, "motor screws") for t in [math.radians(30 + 60 * k) for k in range(6)]]
 tie_h = [(q, .201, "tie screws") for q in ties.values()]
-plate("claw_plate_right", "Claw side plate, right, 1/8 in aluminum", ALU4, ck, 6.0, 6.125, rounds=[(PIVOT, 1.45)], holes=big + hub + x44 + [(mo, .8, "motor pilot")] + [(PIVOT, 1.5, "wrist shaft clearance")] + tie_h)
-plate("claw_plate_left", "Claw side plate, left, 1/8 in aluminum", ALU4, ck, -6.125, -6.0, rounds=[(PIVOT, 1.45)], holes=big[2:] + hub + [(PIVOT, 1.5, "wrist shaft clearance")] + tie_h)
+plate("claw_plate_right", "Claw side plate, right, 1/8 in aluminum", ALU4, ck, 6.0, 6.125, rounds=[(PIVOT, 1.5)], slot=PIVOT, holes=big + hub + x44 + [(mo, .8, "motor pilot")] + [(PIVOT, 1.5, "wrist shaft clearance")] + tie_h)
+plate("claw_plate_left", "Claw side plate, left, 1/8 in aluminum", ALU4, ck, -6.125, -6.0, rounds=[(PIVOT, 1.5)], slot=PIVOT, holes=big[2:] + hub + [(PIVOT, 1.5, "wrist shaft clearance")] + tie_h)
 claw.own("claw_plate_right", "claw_plate_left")
-plate("wrist_hub", "Wrist hub, 3/8 in aluminum", ALU4, [(PIVOT[0] - .5, PIVOT[1] - .5), (PIVOT[0] + .5, PIVOT[1] - .5), (PIVOT[0] + .5, PIVOT[1] + .5), (PIVOT[0] - .5, PIVOT[1] + .5)], 5.625, 6.0, rounds=[(PIVOT, 1.4)], holes=hub, spline=[PIVOT], corner=.1, why="A round hub on the wrist shaft. The claw comes off with its six screws")
-claw.own("wrist_hub", mirror=True)
+for side, sg in (("right", 1), ("left", -1)): claw.put(f"collar_{side}", "shaft_collar.part", (sg * 5.75, *PIVOT), x="[0, -1, 0]")
 fz = h(0, 0)[1]
 plate("claw_outer_plate", "Claw outer bearing plate, 1/8 in aluminum", ALU, [h(half + .8, -.4), h(half + .8, .4), h(JACK + .9, jw + .2), h(JACK + .5, jw + .85), h(-JACK - .5, jw + .85), h(-JACK - .9, jw + .2), h(-half - .8, .4), h(-half - .8, -.4), h(-half - .3, -.8), h(-half + .5, -.75), h(0, 1.6), h(half - .5, -.75), h(half + .3, -.8)], 7.6, 7.725, holes=[big[0], big[1], big[2], big[3]], corner=.2, why="Gives the two jack shafts and the front rollers a second bearing outside the belts")
 claw.own("claw_outer_plate")
@@ -440,18 +462,17 @@ gi.put("pivot_shaft", "maxspline.part", (0, *CP), length=i(15.9))
 gi.put("pivot_sprocket", "rev_21_1964.asm", (6.1, *CP), z=OUTX, x=UP, frame="middle")
 arm = P["cube_arm"]["pts"]
 bar = [((bb[0] - .5 * k * math.sin(R8(12)), bb[1] + .5 * k * math.cos(R8(12))), .201, "bash bar screws") for k in (-1, 1)]
-hub2 = [((CP[0] + 1.13 * math.cos(t), CP[1] + 1.13 * math.sin(t)), .201, "hub screws") for t in [k * math.pi / 3 for k in range(6)]]
+hub2 = collar_holes(CP)
 x44b = [((cm[0] + .6875 * math.cos(t), cm[1] + .6875 * math.sin(t)), .201, "motor screws") for t in [math.radians(30 + 60 * k) for k in range(6)]]
 ARMH = [((18.3, 9.7), .201, "arm screws"), ((18.5, 12.0), .201, "arm screws")]
 com = [(CU, 1.126, "roller bearings"), (CP, 1.5, "pivot shaft clearance"), (gt, .201, "tie screws")] + bar + hub2 + ARMH
-plate("intake_plate_right", "Ground intake side plate, right, 1/4 in polycarbonate", POLY, arm, 7.5, 7.75, rounds=[(CP, 1.45), (CU, .95)], holes=com + x44b + [(cm, .8, "motor pilot")], corner=.5)
-plate("intake_plate_left", "Ground intake side plate, left, 1/4 in polycarbonate", POLY, arm, -7.75, -7.5, rounds=[(CP, 1.45), (CU, .95)], holes=com, corner=.5)
+plate("intake_plate_right", "Ground intake side plate, right, 1/4 in polycarbonate", POLY, arm, 7.5, 7.75, rounds=[(CP, 1.5), (CU, .95)], slot=CP, holes=com + x44b + [(cm, .8, "motor pilot")], corner=.5)
+plate("intake_plate_left", "Ground intake side plate, left, 1/4 in polycarbonate", POLY, arm, -7.75, -7.5, rounds=[(CP, 1.5), (CU, .95)], slot=CP, holes=com, corner=.5)
 gi.own("intake_plate_right", "intake_plate_left")
 # why: the polycarbonate alone folds sideways in a light hit, so aluminum carries it from the hub to just past the tie, and only the tip flexes
-plate("intake_arm", "Ground intake arm, 1/4 in aluminum", ALU4, [(9.6, 8.3), (15.7, 9.2), (18.6, 9.1), (19.1, 9.6), (19.1, 12.2), (18.4, 12.5), (16.9, 11.35), (9.7, 10.5)], 7.75, 8.0, rounds=[(CP, 1.45)], holes=[(CP, 1.5, "pivot shaft clearance"), (gt, .201, "tie screws")] + hub2 + ARMH, corner=.3, why="Bolts over the side plate, on the hub's six screws, the tie and two more. Only the polycarbonate past it flexes in a hit")
+plate("intake_arm", "Ground intake arm, 1/4 in aluminum", ALU4, [(9.6, 8.3), (15.7, 9.2), (18.6, 9.1), (19.1, 9.6), (19.1, 12.2), (18.4, 12.5), (16.9, 11.35), (9.7, 10.5)], 7.75, 8.0, rounds=[(CP, 1.5)], slot=CP, holes=[(CP, 1.5, "pivot shaft clearance"), (gt, .201, "tie screws")] + hub2 + ARMH, corner=.3, why="Bolts over the side plate, on the collar's six screws, the tie and two more. Only the polycarbonate past it flexes in a hit")
 gi.own("intake_arm", mirror=True)
-plate("intake_hub", "Ground intake hub, 3/8 in aluminum", ALU4, [(CP[0] - .5, CP[1] - .5), (CP[0] + .5, CP[1] - .5), (CP[0] + .5, CP[1] + .5), (CP[0] - .5, CP[1] + .5)], 7.125, 7.5, rounds=[(CP, 1.4)], holes=hub2, spline=[CP], corner=.1, why="A round hub on the pivot shaft. The intake comes off with its six screws a side")
-gi.own("intake_hub", mirror=True)
+for side, sg in (("right", 1), ("left", -1)): gi.put(f"collar_{side}", "shaft_collar.part", (sg * 7.25, *CP), x="[0, -1, 0]")
 gi.put("roller_tube", "wcp_1278.part", (0, *CU), frame="middle", length=i(14.5))
 gi.put("roller_shaft", "wcp_0914.part", (.25, *CU), frame="middle", length=i(16.2))
 write("roller_plug.part", """partdown 3
@@ -544,7 +565,7 @@ assembly "Charged Up R3" {{
   joint electronics_seat = fixed(world, electronics.world, same_way: true)
   use mast = assembly("mast.asm")
   joint mast_seat = fixed(world, mast.world, same_way: true)
-  // The lift: both stages move the same distance, tied by the second chain
+  // The lift: both stages move the same distance, tied by a closed rope loop on each side
   use stage = assembly("stage.asm")
   joint lift = prismatic(mast.slide_up, stage.on_mast, same_way: true, limit: 0..{n(TRAVEL)} inch, at: 0 inch)
   use carriage = assembly("carriage.asm")

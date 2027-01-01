@@ -73,7 +73,16 @@ Travis asked for a lighter, simpler version on 2027-01-01: one polycarbonate rol
 - The other side of the pinch is a scoop, one bent 1/8 polycarbonate sheet. It is 8.25 from the roller, the same squeeze as the claw.
 - About 6 lb moving against about 9.5 with two rollers, both estimates.
 
-- 3D stress estimates: the polycarbonate plates alone folded sideways at about 10 lbf each, so 1/4 7075 arms now run from the hub to just past the tie. With them, the bar takes about 315 lbf from the front before the plates buckle and about 58 lbf from the side before they yield. Treat the plates as swap parts and keep spares.
+- 3D stress estimates: the polycarbonate plates alone folded sideways at about 10 lbf each, so 1/4 7075 arms now run from the shaft collar to just past the tie. With them, the bar takes about 315 lbf from the front before the plates buckle and about 58 lbf from the side before they yield. Treat the plates as swap parts and keep spares.
+
+## Lift and shaft mounts in 3D
+
+Travis asked for these on 2027-01-01, after the first 3D version.
+
+- Eight WCP-0897 inline bearing blocks, as on the 2025 elevator: one at the top of each mast rail, two on each middle-stage rail, one at the bottom of each carriage rail. The 0.5 gap between tubes is the 2025 robot's. The 2025 model has four of these, plus four WCP-0199.
+- The second stage is pulled by a closed loop of 4 mm Dyneema on each side, over a 2025-style rope pulley at each end of the middle stage. One strand is clamped to the fixed rail and the other to the carriage, so it pulls both ways. Four pulleys, and the 2025 model has two. The first stage keeps its #25 chain.
+- The claw and the ground intake each bolt to two REV-21-2581 two-piece MAXSpline collars, six #10-32 a side. Their plates are open at the back by 1.5, so they slide forward off the shaft. The shaft, collars, sprocket and bearings stay on the robot. Four collars, and the 2026 model has two.
+- Stress estimates with the open plates: intake arm 1.84 from the side and 1.63 from the front (target 1.5), claw plate 2.29 (target 2, for 25 lbf down and 5 lbf sideways on one plate).
 
 ## Cube shots
 
@@ -96,8 +105,9 @@ Bumper touching the grid, drag coefficient 1.0 (guess), no slip or bounce.
 - Tips at about 0.4 g of braking with a cone high, with estimated weights.
 - One roller against a fixed scoop needs a prototype first. The cube has to slide or roll along the scoop.
 - The handoff needs a prototype: roller timing, and how far a soft cube sags.
-- Stand-ins: the three MAXPlanetary gearboxes and the elevator bearing blocks. Belts, chains and pulleys have no teeth. Screws and wires are not modeled.
+- Stand-ins: the three MAXPlanetary gearboxes. Belts, chains and pulleys have no teeth. Screws and wires are not modeled.
 - No hard stops yet on the lift, wrist or intake, and nothing but motor brake mode holds the lift up.
 - Plates are not lightened. That waits for the design review.
 - 18 compliant wheels needed, and the robot models show 14.
-- Lift guide fit to the owned Thrifty Elevator Kit, rigging, stops, gearbox mounts, battery removal and wiring.
+- Rope tension, rope clamps and rope strength are not worked out.
+- Stops, gearbox mounts, battery removal and wiring.

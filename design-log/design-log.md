@@ -6,3 +6,6 @@
 | 2027-01-01 | Charged Up R3 | A telescoping arm replaced the angled lift to reach the floor | Keep the layout that was liked and add a separate mechanism for the missing job |
 | 2027-01-01 | Charged Up R3 | A floor cube intake at the back shot cubes itself | Put a floor intake under the lift and hand the piece to the main claw, so that one mechanism scores |
 | 2027-01-01 | Charged Up R3 | The ground intake had two powered rollers and nothing in front to take hits | Keep ground intakes light: one polycarbonate roller, with a bash bar in front of it like the 2026 robot |
+| 2027-01-01 | Charged Up R3 | The elevator used stand-in blocks | Use the WCP bearing blocks on every elevator, placed as on the 2025 robot |
+| 2027-01-01 | Charged Up R3 | The elevator's second stage was pulled by chain | Rope the second stage like the 2025 elevator: a closed loop over a pulley at each end of the middle stage |
+| 2027-01-01 | Charged Up R3 | The claw and intake sat on custom hubs and closed around the shaft | Bolt arms and intakes to standard REV MAXSpline shaft collars, and leave the plates open at the back so that they come off with the shaft in place |
