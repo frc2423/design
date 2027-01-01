@@ -22,3 +22,19 @@ def tip(stroke, wrist):
     return w, x, z, (edge - x) / z
 for n, a in (("carry", (0, 90)), ("cone mid", (MID, 0)), ("cone high", (HIGH, 0))):
     w, x, z, g = tip(*a); print(f"{n}: {w:.0f} lb with battery and bumpers, balance point {x:.1f} in forward, {z:.1f} up, tips at {g:.2f} g of braking")
+
+import floor as Fl
+def arm_numbers():
+    print("Floor pickup version")
+    sh = Fl.SHOULDER
+    def masses(a, e, wrist):
+        pt = lambda d: (sh[0] + d * Fl.cos(a), sh[1] + d * Fl.sin(a))
+        w = pt(Fl.IN + e); h1 = Fl.at_wrist(wrist, -7, 1); h2 = Fl.at_wrist(wrist, 0, -4)
+        return [(7.5, *pt(13)), (9.5, *pt(Fl.IN + e - 22)), (head, w[0] + h1[0], w[1] + h1[1]), (cone, w[0] + h2[0], w[1] + h2[1])]
+    for k in ("carry", "floor_cone", "mid", "high"):
+        v = Fl.pos[k]["v"]; x0, z0, wr = Fl.real[k]; ms = masses(v["arm"], v["slide"], wr)
+        tq = sum(i[0] * (i[1] - sh[0]) for i in ms) * LB * IN
+        al = parts[:-1] + [(18, -4, 22)] + ms; w = sum(i[0] for i in al); x = sum(i[0] * i[1] for i in al) / w; z = sum(i[0] * i[2] for i in al) / w
+        print(f"{k}: shoulder {tq:.0f} N m, {100*tq/(2*X60[0]*150*.75):.0f}% of stall with two X60 at 150:1; {w:.0f} lb, balance {x:.1f} forward, {z:.1f} up, tips at {(L/2-2.6-x)/z:.2f} g")
+    print(f"shoulder speed {.8*X60[1]/150*6:.0f} deg/s")
+arm_numbers()

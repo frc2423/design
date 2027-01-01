@@ -7,7 +7,29 @@ A 2023 robot on the 2423 Configurable Drivetrain, with an intake designed from s
 - `charged-up-r3.json`: the same sketch for the `robot-sketch` skill. Its 2023 field pieces come from `add_2023_field.py`, run on a copy of the skill folder.
 - `numbers.py`: motor, speed and tipping estimates. Weights are guesses.
 
-## Layout
+## Two versions
+
+Travis asked for a floor pickup version on 2027-01-01. Neither layout is approved for 3D yet. Both carry the same intake.
+
+- **Floor pickup:** `floor.py` and `charged-up-r3-floor.json`. Section below.
+- **Shelf only:** `sketch.py` and `charged-up-r3.json`. The sections after it.
+
+## Floor pickup, pivoting telescoping arm
+
+| Item | Value |
+|---|---|
+| Shoulder | (-6, 36), arm from -58 to 26 degrees |
+| Arm | Shoulder to wrist 30 pulled in, slide 23, rails 31 long, 8 overlap |
+| Motors besides swerve | 2 X60 shoulder at 150:1, 1 X60 slide, 1 X60 wrist, 1 X44 intake |
+| Carry height | 37.8 |
+| Highest and furthest | 77.2 of 78, and 46.8 of 48 with cone high |
+
+- **The slide needs a software limit.** At full slide the arm passes the 48 in limit below about 22 degrees. A level arm may slide out 18.9. `floor.py` prints the limit by angle.
+- After picking up a cube, raise the intake to the floor cone pose, then fold. Moving all joints at once from the cube pose hits the bumper.
+- It takes upright cones only. A tipped cone lies too low for the 2 in rollers.
+- `check_moves.cjs` steps the moves between carry and each position.
+
+## Shelf only layout
 
 +X forward, Z up, inches and degrees, frame center at zero.
 
