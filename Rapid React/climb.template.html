@@ -18,25 +18,25 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--arm);outline-of
 input[type=range]{flex:1 1 220px;min-height:44px;accent-color:var(--arm)}
 #say{font-size:18px;min-height:3em;margin:4px 0}#num{color:var(--soft);margin:0}
 </style></head><body>
-<header><div><h1>Floor to traversal on gravity</h1><p>The telescopes only pull. The orange arms swing freely on one pivot, and the robot's own weight rolls them back so the telescopes point at the next bar. The purple intake stays stowed.</p></div></header>
+<header><div><h1>Floor to traversal on gravity</h1><p>The telescopes only pull. The orange arms swing freely on one pivot, and the robot's own weight rolls them back so the telescopes point at the next bar. The purple intake folds down and lands on the bar it just left, which stops each swing.</p></div></header>
 <main><svg id="v" viewBox="-50 -106 150 112" role="img" aria-label="Side view of the robot climbing the hangar bars"></svg>
 <p id="say" aria-live="polite"></p><p id="num"></p>
 <div class="row"><button id="play">Pause</button><input id="at" type="range" min="0" step="1" aria-label="Time in the climb"></div>
 <div class="row" id="steps"></div>
-<p id="num2" style="color:var(--soft)">Side view to scale, from the 2022 manual's bar sizes. Robot weight (152 lb with battery and bumpers), its balance point, and the grip of the hook lining are estimates. The swing is a rigid-body calculation, and waits in it are for the swing to settle.</p></main>
+<p id="num2" style="color:var(--soft)">Side view to scale, from the 2022 manual's bar sizes. Robot weight (152 lb with battery and bumpers), its balance point, winch speed (25 in/s) and the padding on the intake are estimates. The swing is a rigid-body calculation.</p></main>
 <script>{
 const D=/*DATA*/,$=i=>document.getElementById(i),F=D.frames,P=D.parts;
-const say=["Drive under the mid bar with everything down, raise the telescopes, then back up until the tubes touch the bar.","The winches pull the robot up. The bar pushes the orange arms aside, and they drop back over it.","The winches pay out. The robot's weight rolls the arms back onto the stop, which tips the robot about 27°.","The telescopes now point at the next bar. Their springs push the hooks up past it, and the robot settles back under it.","The winches pull, the old bar drops out of the arms, and the robot swings under the new one. They pull only near the end of each swing, and wait for it to settle before the robot passes the old bar.","On the traversal bar, hanging from the arms. The winches carry no load."];
+const say=["Drive under the mid bar with everything down, raise the telescopes, then back up until the tubes touch the bar.","The winches pull the robot up. The bar pushes the orange arms aside, and they drop back over it.","The winches pay out. The robot's weight rolls the arms back onto the stop, which tips the robot about 27°.","The telescopes now point at the next bar. Their springs push the hooks up past it, and the robot settles back under it.","The winches pull, the old bar drops out of the arms, and the robot swings under the new one. The purple intake folds down, lands on the old bar and stops the swing. Then it folds up and the winches finish the pull.","On the traversal bar, hanging from the arms. The winches carry no load."];
 const col={bumper:'var(--band)',alu:'var(--alu)',tele:'var(--tele)',arm:'var(--arm)'};
 const pts=a=>a.map(p=>p[0].toFixed(2)+','+(-p[1]).toFixed(2)).join(' ');
 const poly=(a,c,o='')=>`<polygon points="${pts(a)}" fill="${c}" ${o}/>`,box=(x0,z0,x1,z1,c,o)=>poly([[x0,z0],[x1,z0],[x1,z1],[x0,z1]],c,o);
 const sh=(n,c,o='')=>n.map(k=>poly(P.shapes[k],c,o)).join('');
 const bars=D.bars.map((b,i)=>`<circle cx="${b[0]}" cy="${-b[1]}" r=".83" fill="var(--steel)"/><text x="${b[0]-3}" y="${-b[1]-2}" text-anchor="end">${['Mid','High','Traversal'][i]}</text>`).join('');
 $('v').innerHTML=`<rect x="-80" y="0" width="230" height="10" fill="var(--floor)"/><rect x="${D.wall}" y="-78" width="3" height="78" fill="var(--floor)"/><text x="${D.wall-2}" y="-6" text-anchor="end">Alliance wall</text><circle cx="-42" cy="-47.92" r=".83" fill="var(--steel)"/><text x="-39" y="-46.5">Low</text><g id="r"></g>${bars}`;
-function robot(f){const[gx,gz,bx,bz,th,s,arm]=f,up=s-P.low;
+function robot(f){const[gx,gz,bx,bz,th,s,arm,,down]=f,up=s-P.low;
  const body=box(-17.75,1,17.75,6,'var(--band)')+box(-14,1.75,14,3.75,col.alu)+[-9.6,9.6].map(x=>`<circle cx="${x}" cy="-2" r="2" fill="var(--steel)"/>`).join('')
  +sh(['battery'],'var(--steel)')+sh(['tower','stop'],col.alu)+sh(['splate'],col.alu,'opacity=".35"')+sh(['ramp','front','hood'],col.alu)+sh(['feed','fly','floor0','floor1'],'var(--roll)')
- +sh(['i_side','i_arm2'],'var(--in)','opacity=".45"')+sh(['i_bar'],col.alu)+sh(['i_roll','i_roll2'],'var(--in)')
+ +`<g transform="rotate(${-down} ${P.pin[0]} ${-P.pin[1]})">`+sh(['i_side','i_arm2'],'var(--in)','opacity=".45"')+sh(['i_bar'],col.alu)+sh(['i_roll','i_roll2'],'var(--in)')+'</g>'
  +box(P.x-1,3.5,P.x+1,28.5,col.tele,'opacity=".45"')+box(P.x-.75,4.7+up/2,P.x+.75,29.7+up/2,col.tele,'opacity=".7"')+box(P.x-.5,6.5+up,P.x+.5,35.5+up,col.tele)
  +poly(P.hook.map(p=>[P.bar+p[0],s+p[1]]),col.tele)
  +`<g transform="rotate(${P.fwd-arm} ${P.pivot[0]} ${-P.pivot[1]})">`+box(P.pivot[0]+.86,P.pivot[1]-.5,P.pivot[0]+1.86,P.pivot[1]+P.len+3,col.arm)+poly(P.hook.map(p=>[P.pivot[0]+p[0],P.pivot[1]+P.len+p[1]]),col.arm)+`</g><circle cx="${P.pivot[0]}" cy="${-P.pivot[1]}" r="1.7" fill="${col.arm}"/><circle cx="${P.pivot[0]}" cy="${-P.pivot[1]}" r=".5" fill="#fff"/>`;

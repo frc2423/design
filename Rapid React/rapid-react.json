@@ -1,5 +1,5 @@
 {
- "name": "Rapid React climber",
+ "name": "Rapid React robot",
  "robot": {
   "l": 28,
   "w": 27,
@@ -408,7 +408,7 @@
    "mir": true
   },
   "winch": {
-   "n": "Winch, 15:1",
+   "n": "Winch, 9:1",
    "k": "motor",
    "s": "circle",
    "pl": "side",
@@ -470,6 +470,8 @@
    "of": [
     "i_roll",
     "i_bar0",
+    "i_land",
+    "i_land2",
     "i_pivot"
    ],
    "m": 0.45,
@@ -486,6 +488,60 @@
    "u": -9.34,
    "v": 23.298,
    "d": 1.6,
+   "mir": true
+  },
+  "i_land": {
+   "n": "Landing corner, hits the old bar",
+   "k": "guide",
+   "s": "circle",
+   "pl": "side",
+   "g": "intake",
+   "w0": 12.95,
+   "w1": 13.2,
+   "u": -5.258,
+   "v": 16.6,
+   "d": 2.7,
+   "mir": true
+  },
+  "i_land2": {
+   "n": "Landing edge, inner end",
+   "k": "guide",
+   "s": "circle",
+   "pl": "side",
+   "g": "intake",
+   "w0": 12.95,
+   "w1": 13.2,
+   "u": -4.591,
+   "v": 14.902,
+   "d": 2.7,
+   "mir": true
+  },
+  "i_pad": {
+   "n": "Down stop, rests on the bumper",
+   "k": "printed",
+   "s": "poly",
+   "pl": "side",
+   "g": "intake",
+   "w0": 12.6,
+   "w1": 13.5,
+   "pts": [
+    [
+     -13.774,
+     11.212
+    ],
+    [
+     -13.421,
+     9.549
+    ],
+    [
+     -12.54,
+     9.736
+    ],
+    [
+     -12.747,
+     11.43
+    ]
+   ],
    "mir": true
   },
   "i_arm2": {
@@ -914,24 +970,40 @@
    "v": 11.5,
    "d": 2.36
   },
-  "c_floor": {
-   "n": "Cargo",
+  "c1_touch": {
+   "n": "First cargo",
    "k": "piece",
    "s": "circle",
    "pl": "side",
    "g": "",
    "w0": -4.75,
    "w1": 4.75,
-   "u": -22.5,
+   "u": -28.1,
    "v": 4.75,
    "d": 9.5,
    "ball": true,
    "in": [
-    "down"
+    "touch"
    ]
   },
-  "c_held": {
-   "n": "Second cargo",
+  "c1_over": {
+   "n": "First cargo",
+   "k": "piece",
+   "s": "circle",
+   "pl": "side",
+   "g": "",
+   "w0": -4.75,
+   "w1": 4.75,
+   "u": -20.6,
+   "v": 9.9,
+   "d": 9.5,
+   "ball": true,
+   "in": [
+    "over"
+   ]
+  },
+  "c1_floor": {
+   "n": "First cargo",
    "k": "piece",
    "s": "circle",
    "pl": "side",
@@ -939,14 +1011,14 @@
    "w0": -4.75,
    "w1": 4.75,
    "u": -6.1,
-   "v": 12.95,
+   "v": 13.15,
    "d": 9.5,
    "ball": true,
    "in": [
-    "shoot"
+    "floor"
    ]
   },
-  "c_stage": {
+  "c1_down": {
    "n": "First cargo",
    "k": "piece",
    "s": "circle",
@@ -959,9 +1031,307 @@
    "d": 9.5,
    "ball": true,
    "in": [
-    "start",
-    "down",
+    "down"
+   ]
+  },
+  "c2_down": {
+   "n": "Second cargo",
+   "k": "piece",
+   "s": "circle",
+   "pl": "side",
+   "g": "",
+   "w0": -4.75,
+   "w1": 4.75,
+   "u": -28.1,
+   "v": 4.75,
+   "d": 9.5,
+   "ball": true,
+   "in": [
+    "down"
+   ]
+  },
+  "c1_ready": {
+   "n": "First cargo",
+   "k": "piece",
+   "s": "circle",
+   "pl": "side",
+   "g": "",
+   "w0": -4.75,
+   "w1": 4.75,
+   "u": 5.25,
+   "v": 19.95,
+   "d": 9.5,
+   "ball": true,
+   "in": [
+    "ready"
+   ]
+  },
+  "c2_ready": {
+   "n": "Second cargo",
+   "k": "piece",
+   "s": "circle",
+   "pl": "side",
+   "g": "",
+   "w0": -4.75,
+   "w1": 4.75,
+   "u": -6.1,
+   "v": 13.15,
+   "d": 9.5,
+   "ball": true,
+   "in": [
+    "ready"
+   ]
+  },
+  "c1_start": {
+   "n": "First cargo",
+   "k": "piece",
+   "s": "circle",
+   "pl": "side",
+   "g": "",
+   "w0": -4.75,
+   "w1": 4.75,
+   "u": 5.25,
+   "v": 19.95,
+   "d": 9.5,
+   "ball": true,
+   "in": [
+    "start"
+   ]
+  },
+  "c1_spin": {
+   "n": "First cargo",
+   "k": "piece",
+   "s": "circle",
+   "pl": "side",
+   "g": "",
+   "w0": -4.75,
+   "w1": 4.75,
+   "u": 5.25,
+   "v": 19.95,
+   "d": 9.5,
+   "ball": true,
+   "in": [
+    "spin"
+   ]
+  },
+  "c2_spin": {
+   "n": "Second cargo",
+   "k": "piece",
+   "s": "circle",
+   "pl": "side",
+   "g": "",
+   "w0": -4.75,
+   "w1": 4.75,
+   "u": -6.1,
+   "v": 13.15,
+   "d": 9.5,
+   "ball": true,
+   "in": [
+    "spin"
+   ]
+  },
+  "c1_shoot": {
+   "n": "First cargo",
+   "k": "piece",
+   "s": "circle",
+   "pl": "side",
+   "g": "",
+   "w0": -4.75,
+   "w1": 4.75,
+   "u": 8.65,
+   "v": 34.89,
+   "d": 9.5,
+   "ball": true,
+   "in": [
     "shoot"
+   ]
+  },
+  "c2_shoot": {
+   "n": "Second cargo",
+   "k": "piece",
+   "s": "circle",
+   "pl": "side",
+   "g": "",
+   "w0": -4.75,
+   "w1": 4.75,
+   "u": -6.1,
+   "v": 13.15,
+   "d": 9.5,
+   "ball": true,
+   "in": [
+    "shoot"
+   ]
+  },
+  "c2_second": {
+   "n": "Second cargo",
+   "k": "piece",
+   "s": "circle",
+   "pl": "side",
+   "g": "",
+   "w0": -4.75,
+   "w1": 4.75,
+   "u": 5.25,
+   "v": 19.95,
+   "d": 9.5,
+   "ball": true,
+   "in": [
+    "second"
+   ]
+  },
+  "way_out": {
+   "n": "Way of the cargo",
+   "k": "guide",
+   "s": "flow",
+   "pl": "side",
+   "g": "",
+   "w0": -1,
+   "w1": 1,
+   "pts": [
+    [
+     -6.1,
+     13.15
+    ],
+    [
+     1.5,
+     13.2
+    ],
+    [
+     5.25,
+     15.5
+    ],
+    [
+     5.25,
+     23.45
+    ],
+    [
+     5.556,
+     25.381
+    ]
+   ],
+   "d": 9.5,
+   "rd": 1,
+   "speed": 40,
+   "count": 2,
+   "every": 0.9,
+   "in": [
+    "shoot"
+   ]
+  },
+  "way_shot": {
+   "n": "Shot from 82 in, 26.5 ft/s",
+   "k": "guide",
+   "s": "flow",
+   "pl": "side",
+   "g": "",
+   "w0": -1,
+   "w1": 1,
+   "pts": [
+    [
+     5.896,
+     28.603
+    ],
+    [
+     12.67,
+     48.433
+    ],
+    [
+     19.269,
+     65.883
+    ],
+    [
+     25.716,
+     81.06
+    ],
+    [
+     32.033,
+     94.056
+    ],
+    [
+     38.238,
+     104.946
+    ],
+    [
+     44.348,
+     113.791
+    ],
+    [
+     50.378,
+     120.641
+    ],
+    [
+     56.342,
+     125.533
+    ],
+    [
+     62.25,
+     128.495
+    ],
+    [
+     68.108,
+     129.549
+    ],
+    [
+     73.922,
+     128.71
+    ],
+    [
+     79.689,
+     125.994
+    ],
+    [
+     85.404,
+     121.419
+    ],
+    [
+     91.059,
+     115.01
+    ],
+    [
+     96.647,
+     106.799
+    ],
+    [
+     98.387,
+     103.852
+    ]
+   ],
+   "d": 9.5,
+   "rd": 1,
+   "speed": 120,
+   "count": 1,
+   "every": 1,
+   "in": [
+    "hub"
+   ]
+  },
+  "hub": {
+   "n": "Upper hub, 104 up, 48 wide",
+   "k": "guide",
+   "s": "poly",
+   "pl": "side",
+   "g": "",
+   "w0": -24,
+   "w1": 24,
+   "pts": [
+    [
+     75.75,
+     104
+    ],
+    [
+     123.75,
+     104
+    ],
+    [
+     110,
+     84
+    ],
+    [
+     89.5,
+     84
+    ]
+   ],
+   "in": [
+    "hub"
    ]
   },
   "way_in": {
@@ -1012,6 +1382,8 @@
    "count": 2,
    "every": 0.9,
    "in": [
+    "over",
+    "floor",
     "down"
    ]
   },
@@ -1076,6 +1448,36 @@
    "in": [
     "tip",
     "hook"
+   ]
+  },
+  "b_lean": {
+   "n": "New bar",
+   "k": "field",
+   "s": "circle",
+   "pl": "side",
+   "g": "",
+   "w0": -42,
+   "w1": 42,
+   "u": 2.18,
+   "v": 36.5,
+   "d": 1.66,
+   "in": [
+    "lean"
+   ]
+  },
+  "b_lean2": {
+   "n": "Old bar, stops the swing",
+   "k": "field",
+   "s": "circle",
+   "pl": "side",
+   "g": "",
+   "w0": -42,
+   "w1": 42,
+   "u": -19.77,
+   "v": 18.31,
+   "d": 1.66,
+   "in": [
+    "lean"
    ]
   },
   "b_hang": {
@@ -1194,31 +1596,108 @@
    "start": true,
    "say": "Everything is inside the frame. It fits under the low bar."
   },
-  "down": {
-   "n": "Pick up cargo",
+  "touch": {
+   "n": "1. Touch the cargo",
    "o": 2,
    "v": {
     "tele": 0,
     "arm": 0,
     "intake": 78
    },
-   "say": "The roller pulls the ball off the floor and over the bumper. The floor rollers carry it between the orange arms to the feed wheel.",
-   "set": "Cargo"
+   "say": "The intake is down, resting on the bumper. The 2 in roller meets the cargo first.",
+   "set": "Intake"
   },
-  "shoot": {
-   "n": "Shoot",
+  "over": {
+   "n": "2. Over the bumper",
    "o": 3,
+   "v": {
+    "tele": 0,
+    "arm": 0,
+    "intake": 78
+   },
+   "say": "The lower roller lifts the cargo over the bumper, and the 3 in upper roller pushes it inside.",
+   "set": "Intake"
+  },
+  "floor": {
+   "n": "3. On the floor rollers",
+   "o": 4,
+   "v": {
+    "tele": 0,
+    "arm": 0,
+    "intake": 78
+   },
+   "say": "The cargo passes between the orange arms. The floor rollers carry it to the feed wheel.",
+   "set": "Intake"
+  },
+  "down": {
+   "n": "4. Pick up the second cargo",
+   "o": 5,
+   "v": {
+    "tele": 0,
+    "arm": 0,
+    "intake": 78
+   },
+   "say": "The feed wheel lifts the first cargo up under the flywheel and stops. The second one follows it in.",
+   "set": "Intake"
+  },
+  "ready": {
+   "n": "5. Two held, intake up",
+   "o": 6,
    "v": {
     "tele": 0,
     "arm": 0,
     "intake": 0
    },
-   "say": "The feed wheel lifts the first ball into the flywheel. It leaves over the battery side, and the second ball follows.",
-   "set": "Cargo"
+   "say": "One cargo waits under the flywheel and one on the floor rollers.",
+   "set": "Intake"
+  },
+  "spin": {
+   "n": "1. Spin up",
+   "o": 7,
+   "v": {
+    "tele": 0,
+    "arm": 0,
+    "intake": 0
+   },
+   "say": "The flywheel gets to speed before the feed wheel turns, so the cargo is not touching it yet.",
+   "set": "Shooter"
+  },
+  "shoot": {
+   "n": "2. First shot",
+   "o": 8,
+   "v": {
+    "tele": 0,
+    "arm": 0,
+    "intake": 0
+   },
+   "say": "The feed wheel pushes the first cargo into the flywheel. It rolls along the hood and leaves over the battery side, 72 degrees above level.",
+   "set": "Shooter"
+  },
+  "second": {
+   "n": "3. Second cargo follows",
+   "o": 9,
+   "v": {
+    "tele": 0,
+    "arm": 0,
+    "intake": 0
+   },
+   "say": "The floor rollers and feed wheel bring the second cargo up under the flywheel, and it follows the same way.",
+   "set": "Shooter"
+  },
+  "hub": {
+   "n": "4. Into the upper hub",
+   "o": 10,
+   "v": {
+    "tele": 0,
+    "arm": 0,
+    "intake": 0
+   },
+   "say": "From 82 in, bumper to hub center, it takes about 26.5 ft/s. With the hood at 72 degrees the closest shot is 54 in.",
+   "set": "Shooter"
   },
   "reach": {
    "n": "Reach the mid bar",
-   "o": 4,
+   "o": 11,
    "v": {
     "tele": 27.1,
     "arm": 0,
@@ -1229,7 +1708,7 @@
   },
   "up": {
    "n": "Pull up",
-   "o": 5,
+   "o": 12,
    "v": {
     "tele": 0,
     "arm": 0,
@@ -1240,7 +1719,7 @@
   },
   "tip": {
    "n": "Tip back",
-   "o": 6,
+   "o": 13,
    "v": {
     "tele": 8,
     "arm": 32.13,
@@ -1251,7 +1730,7 @@
   },
   "hook": {
    "n": "Hook the next bar",
-   "o": 7,
+   "o": 14,
    "v": {
     "tele": 27.1,
     "arm": 32.13,
@@ -1262,7 +1741,7 @@
   },
   "swing": {
    "n": "Swing across",
-   "o": 8,
+   "o": 15,
    "v": {
     "tele": 25.05,
     "arm": 0,
@@ -1271,9 +1750,20 @@
    "say": "The winches pull. The old bar drops out of the tipping arms, and the robot swings under the new one.",
    "set": "Climb"
   },
+  "lean": {
+   "n": "Land on the old bar",
+   "o": 16,
+   "v": {
+    "tele": 3,
+    "arm": 0,
+    "intake": 78
+   },
+   "say": "The intake folds down in the first swing. When the robot swings back, the intake's side plates land on the bar it just left, and that stops the swing. Then the intake folds up and the winches finish the pull.",
+   "set": "Climb"
+  },
   "again": {
    "n": "Pull up again",
-   "o": 9,
+   "o": 17,
    "v": {
     "tele": 0,
     "arm": 0,

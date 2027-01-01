@@ -50,10 +50,12 @@ BALL, SQUEEZE = 9.5, 1.0
 FLOOR = 8.25                                    # channel floor, over the intake pivot tube
 IN_PIVOT, STOW = (-11.6, 7.38), 78.0            # 2026 robot: 2.4 inside the frame, 7.38 up
 ROLL, ROLL2, CRASH = (-25.5, 9.9), (-19.3, 15.5), (-26.7, 12.9)   # down. 2 in tube, 3 in compliant wheels, 2x1
+LAND2 = (-17.5, 15.8)                            # the side plates stop the swing on the old bar between ROLL2 and here
 WHEEL = 2.0                                     # 4 in stealth wheel radius, feed and flywheel
 TURN = WHEEL + BALL - SQUEEZE                   # wheel center to ramp or hood
 FEED = (-1.0, FLOOR + TURN)
 FLY = (FEED[0] + 2 * (WHEEL + (BALL - SQUEEZE) / 2), FEED[1] + 4.7)
+LEAN, LEAN_S = 7.0, 36.5                        # nose down, and height of the new bar in the robot, when the intake lands on the old bar
 EXIT = 72.0                                     # exit angle above level. Hood slots: 66 to 80
 
 
@@ -116,7 +118,7 @@ def build():
     P("stop", n="Back stop, adjustable", k="printed", s="circle", g="", pl="side", u=round(stop[0], 2), v=round(stop[1], 2), d=1, w0=10.4, w1=12.5, mir=True)
     P("tower", n="Arm tower plate", k="plate", s="poly", g="", pl="side", pts=[[-6.1, 3.8], [-1.5, 3.8], [-3, 10.5], [-5.2, 13], [stop[0] + .7, stop[1] + .8], [stop[0] - .9, stop[1] + .8], [stop[0] - .9, stop[1] - 1.5]], w0=12.25, w1=12.5, mir=True)
     P("tower2", n="Arm inner plate", k="plate", s="poly", g="", pl="side", pts=[[-6.1, 3.8], [-1.5, 3.8], [-3.3, 10.7], [-5.7, 10.7]], w0=10.1, w1=10.35, mir=True)
-    P("winch", n="Winch, 15:1", k="motor", s="circle", g="", pl="side", u=TUBE_X, v=4.6, d=2.5, w0=ty - 8.5, w1=ty - 1.1, mir=True)
+    P("winch", n="Winch, 9:1", k="motor", s="circle", g="", pl="side", u=TUBE_X, v=4.6, d=2.5, w0=ty - 8.5, w1=ty - 1.1, mir=True)
     P("battery", n="Battery", k="elec", s="box", g="", pl="side", u=11.4, v=5.3, a=3, b=6.6, w0=-3.55, w1=3.55)
     # Intake, drawn stowed in the file's zero position
     put("groups/intake", {"n": "Intake", "o": 4, "j": {"t": "pivot", "pl": "side", "u": IN_PIVOT[0], "v": IN_PIVOT[1], "min": 0, "max": STOW}})
@@ -124,8 +126,11 @@ def build():
     P("i_roll", n="Intake roller, 2 in tube", k="roller", s="circle", g="intake", pl="side", **c(ROLL), d=2, w0=-12.2, w1=12.2, trace=True)
     P("i_roll2", n="Upper roller, 3 in wheels", k="roller", s="circle", g="intake", pl="side", **c(ROLL2), d=3, w0=-7, w1=7)
     P("i_bar", n="Crash bar, 2x1", k="frame", s="bar", g="intake", pl="side", **c((CRASH[0] + .25, CRASH[1] + 1)), **dict(zip(("u2", "v2"), r2(stow((CRASH[0] - .25, CRASH[1] - 1))))), t=1, w0=-12.9, w1=12.9)
-    P("i_side", n="Intake side plate", k="poly", s="plate", g="intake", pl="side", of=["i_roll", "i_bar0", "i_pivot"], m=.45, w0=12.95, w1=13.2, mir=True)
+    P("i_side", n="Intake side plate", k="poly", s="plate", g="intake", pl="side", of=["i_roll", "i_bar0", "i_land", "i_land2", "i_pivot"], m=.45, w0=12.95, w1=13.2, mir=True)
     P("i_bar0", n="Crash bar screws", k="guide", s="circle", g="intake", pl="side", **c(CRASH), d=1.6, w0=12.95, w1=13.2, mir=True)
+    P("i_land", n="Landing corner, hits the old bar", k="guide", s="circle", g="intake", pl="side", **c(ROLL2), d=2.7, w0=12.95, w1=13.2, mir=True)
+    P("i_land2", n="Landing edge, inner end", k="guide", s="circle", g="intake", pl="side", **c(LAND2), d=2.7, w0=12.95, w1=13.2, mir=True)
+    P("i_pad", n="Down stop, rests on the bumper", k="printed", s="poly", g="intake", pl="side", pts=[r2(stow(p)) for p in ((-15.8, 6.05), (-14.1, 6.05), (-14.1, 6.95), (-15.8, 7.1))], w0=12.6, w1=13.5, mir=True)
     P("i_arm2", n="Upper roller plate", k="poly", s="plate", g="intake", pl="side", of=["i_roll", "i_bar1", "i_roll2b"], m=.3, w0=7.1, w1=7.35, mir=True)
     P("i_bar1", n="Crash bar screws, inner", k="guide", s="circle", g="intake", pl="side", **c(CRASH), d=1.6, w0=7.1, w1=7.35, mir=True)
     P("i_roll2b", n="Upper roller bearing", k="guide", s="circle", g="intake", pl="side", **c(ROLL2), d=1.13, w0=7.1, w1=7.35, mir=True)
@@ -144,14 +149,25 @@ def build():
     P("smotor", n="Flywheel motor", k="motor", s="circle", g="", pl="side", u=10.6, v=FEED[1] - 1, d=2.36, w0=5.6, w1=9.1)
     P("fmotor", n="Feed and floor motor", k="motor", s="circle", g="", pl="side", u=6.2, v=11.5, d=2.36, w0=-9.1, w1=-5.6)
     ball = lambda i, n, p, where: P(i, n=n, k="piece", s="circle", g="", pl="side", u=round(p[0], 2), v=round(p[1], 2), d=BALL, ball=True, w0=-BALL / 2, w1=BALL / 2, **{"in": where})
-    STAGED = (FEED[0] + 6.25, FEED[1] + 1.2); HELD = (-6.1, FLOOR + 4.7)
-    ball("c_floor", "Cargo", (-22.5, 4.75), ["down"]); ball("c_held", "Second cargo", HELD, ["shoot"]); ball("c_stage", "First cargo", STAGED, ["start", "down", "shoot"])
-    P("way_in", n="Way of the cargo", k="guide", s="flow", pl="side", g="", w0=-1, w1=1, pts=[[-34, 4.75], [-22.5, 4.75], [-20.6, 9.5], [-17, 11.2], [-11.6, 12.9], [-1, 12.9], [5.25, 13.2], [5.25, 20]], d=BALL, rd=3.5, speed=40, count=2, every=.9, **{"in": ["down"]})
+    STAGED, HELD = (FEED[0] + 6.25, FEED[1] + 1.2), (-6.1, FLOOR + 4.9)
+    out = lambda a, more=0: (FLY[0] + (TURN - BALL / 2 + .5) * cos(radians(a)) - more * sin(radians(a)), FLY[1] + (TURN - BALL / 2 + .5) * sin(radians(a)) + more * cos(radians(a)))
+    for i, n, one, two in (("touch", "Touch the cargo", (-28.1, 4.75), None), ("over", "Over the bumper", (-20.6, 9.9), None), ("floor", "On the floor rollers", HELD, None),
+                           ("down", "Pick up the second cargo", STAGED, (-28.1, 4.75)), ("ready", "Two held", STAGED, HELD), ("start", "", STAGED, None),
+                           ("spin", "", STAGED, HELD), ("shoot", "", (out(90 + EXIT)[0] + 10 * cos(radians(EXIT)), out(90 + EXIT)[1] + 10 * sin(radians(EXIT))), HELD), ("second", "", None, STAGED)):
+        if one: ball("c1_" + i, "First cargo", one, [i])
+        if two: ball("c2_" + i, "Second cargo", two, [i])
+    P("way_out", n="Way of the cargo", k="guide", s="flow", pl="side", g="", w0=-1, w1=1, pts=[HELD, (1.5, 13.2), (5.25, 15.5), r2(out(180)), r2(out(90 + EXIT))], d=BALL, rd=1, speed=40, count=2, every=.9, **{"in": ["shoot"]})
+    from shot import EXIT_Z, flight
+    P("way_shot", n="Shot from 82 in, 26.5 ft/s", k="guide", s="flow", pl="side", g="", w0=-1, w1=1, pts=[r2((x + 5.7, z)) for x, z in flight(26.5, EXIT, 82 + 17.75 - 5.7)], d=BALL, rd=1, speed=120, count=1, every=1, **{"in": ["hub"]})
+    P("hub", n="Upper hub, 104 up, 48 wide", k="guide", s="poly", g="", pl="side", pts=[[75.75, 104], [123.75, 104], [110, 84], [89.5, 84]], w0=-24, w1=24, **{"in": ["hub"]})
+    P("way_in", n="Way of the cargo", k="guide", s="flow", pl="side", g="", w0=-1, w1=1, pts=[[-34, 4.75], [-22.5, 4.75], [-20.6, 9.5], [-17, 11.2], [-11.6, 12.9], [-1, 12.9], [5.25, 13.2], [5.25, 20]], d=BALL, rd=3.5, speed=40, count=2, every=.9, **{"in": ["over", "floor", "down"]})
     bar = lambda i, n, p, where: P(i, n=n, k="field", s="circle", g="", pl="side", u=round(p[0], 2), v=round(p[1], 2), d=PIPE, w0=-42, w1=42, **{"in": where})
     bar("b_reach", "Mid bar", (BAR_X, MID), ["reach"])
     bar("b_catch", "Bar", CATCH, ["up", "again"])
     bar("b_rest", "Bar", REST, ["tip", "hook"])
     bar("b_next", "Next bar", REACH, ["tip", "hook"])
+    th = radians(-LEAN); bar("b_lean", "New bar", (BAR_X, LEAN_S), ["lean"])
+    bar("b_lean2", "Old bar, stops the swing", (BAR_X - RUN * cos(th) - RISE * sin(th), LEAN_S + RUN * sin(th) - RISE * cos(th)), ["lean"])
     bar("b_hang", "Next bar", (BAR_X, REACH[1]), ["swing"])
     a = tilt((BAR_X, REACH[1]))                 # hanging still from the top of the telescope
     bar("b_old", "Bar it left", (BAR_X - RUN * cos(a) + RISE * sin(a), REACH[1] - RUN * sin(a) - RISE * cos(a)), ["swing"])
@@ -159,16 +175,24 @@ def build():
     bar("b_old2", "Bar it left", (CATCH[0] - RUN * cos(a) + RISE * sin(a), CATCH[1] - RUN * sin(a) - RISE * cos(a)), ["again"])
     t = lambda h: round(h - HOOK_LOW, 2)
     pos = [("start", "Start", 0, 0, "Everything is inside the frame. It fits under the low bar."),
-           ("down", "Pick up cargo", 0, 0, "The roller pulls the ball off the floor and over the bumper. The floor rollers carry it between the orange arms to the feed wheel."),
-           ("shoot", "Shoot", 0, 0, "The feed wheel lifts the first ball into the flywheel. It leaves over the battery side, and the second ball follows."),
+           ("touch", "1. Touch the cargo", 0, 0, "The intake is down, resting on the bumper. The 2 in roller meets the cargo first."),
+           ("over", "2. Over the bumper", 0, 0, "The lower roller lifts the cargo over the bumper, and the 3 in upper roller pushes it inside."),
+           ("floor", "3. On the floor rollers", 0, 0, "The cargo passes between the orange arms. The floor rollers carry it to the feed wheel."),
+           ("down", "4. Pick up the second cargo", 0, 0, "The feed wheel lifts the first cargo up under the flywheel and stops. The second one follows it in."),
+           ("ready", "5. Two held, intake up", 0, 0, "One cargo waits under the flywheel and one on the floor rollers."),
+           ("spin", "1. Spin up", 0, 0, "The flywheel gets to speed before the feed wheel turns, so the cargo is not touching it yet."),
+           ("shoot", "2. First shot", 0, 0, "The feed wheel pushes the first cargo into the flywheel. It rolls along the hood and leaves over the battery side, 72 degrees above level."),
+           ("second", "3. Second cargo follows", 0, 0, "The floor rollers and feed wheel bring the second cargo up under the flywheel, and it follows the same way."),
+           ("hub", "4. Into the upper hub", 0, 0, "From 82 in, bumper to hub center, it takes about 26.5 ft/s. With the hood at 72 degrees the closest shot is 54 in."),
            ("reach", "Reach the mid bar", TRAVEL, 0, "Springs push the telescopes up. Drive forward past the bar, then back until the tubes touch it."),
            ("up", "Pull up", 0, 0, "The winches pull the robot up. The bar pushes the tipping arms forward, and they drop back over it."),
            ("tip", "Tip back", 8, SWING, "The winches pay out. The robot's own weight rolls the arms onto the stop and points the telescopes at the next bar."),
            ("hook", "Hook the next bar", TRAVEL, SWING, "The springs push the hooks up past the next bar. The slope on the hook moves the robot aside, and it settles back under the bar."),
            ("swing", "Swing across", t(REACH[1]), 0, "The winches pull. The old bar drops out of the tipping arms, and the robot swings under the new one."),
+           ("lean", "Land on the old bar", t(LEAN_S), 0, "The intake folds down in the first swing. When the robot swings back, the intake's side plates land on the bar it just left, and that stops the swing. Then the intake folds up and the winches finish the pull."),
            ("again", "Pull up again", 0, 0, "Same as on the mid bar. Repeat once more for the traversal bar, and finish hanging on the tipping arms.")]
     for i, (k, n, v, w, say) in enumerate(pos):
-        put("positions/" + k, {"n": n, "o": i + 1, "v": {"tele": round(v, 2), "arm": round(w, 2), "intake": STOW if k == "down" else 0}, "say": say, **({"start": True} if k == "start" else {"set": "Cargo" if k in ("down", "shoot") else "Climb"})})
+        put("positions/" + k, {"n": n, "o": i + 1, "v": {"tele": round(v, 2), "arm": round(w, 2), "intake": STOW if k in ("touch", "over", "floor", "down", "lean") else 0}, "say": say, **({"start": True} if k == "start" else {"set": "Intake" if k in ("touch", "over", "floor", "down", "ready") else "Shooter" if k in ("spin", "shoot", "second", "hub") else "Climb"})})
     put("dims/travel", {"n": "Telescope hook above carpet", "a": ["#floor"], "b": ["t_hook", "t"], "ax": "v", "view": "side", "off": 8})
     put("dims/pivot_up", {"n": "Pivot off the carpet", "a": ["#floor"], "b": ["@arm"], "ax": "v", "view": "side", "off": 16, "in": ["start"]})
     for i in ("breaker", "radio", "pdh", "core"):
@@ -185,7 +209,7 @@ if __name__ == "__main__":
     here = Path(__file__).resolve().parent; tool = str(Path(sys.argv[1]) / "tools/sketch.cjs")
     out = here / "rapid-react.json"; out.unlink(missing_ok=True)
     print(f"tilt on the stop {degrees(tilt(REST)):.1f}, next bar {REACH[0]:.2f}, {REACH[1]:.2f}, bar line {BAR_X}, catch {CATCH[1]:.2f}, arm {ARM:.2f}, swing {SWING:.1f} ({ARM_FWD:.1f} forward, {ARM_BACK:.1f} back)")
-    subprocess.run(["node", tool, "new", str(out), "--name", "Rapid React climber", "--length", str(L), "--width", str(W)], check=True)
+    subprocess.run(["node", tool, "new", str(out), "--name", "Rapid React robot", "--length", str(L), "--width", str(W)], check=True)
     steps = here / ".steps.json"; steps.write_text(json.dumps(build()))
     subprocess.run(["node", tool, "edit", str(out), str(steps)], check=True); steps.unlink()
     subprocess.run(["node", tool, "check", str(out)])

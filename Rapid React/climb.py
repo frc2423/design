@@ -5,7 +5,7 @@ from math import copysign, cos, degrees, hypot, pi, radians, sin, sqrt
 from pathlib import Path
 from shapely import affinity
 from shapely.geometry import LineString, MultiPoint, Point, Polygon, box
-from shapely.ops import unary_union
+from shapely.ops import nearest_points, unary_union
 import layout as Y
 
 G, K2 = 386.1, 100.0        # in/s^2, and radius of gyration squared (10 in, GUESS)
@@ -37,9 +37,20 @@ FIXED = {"bumpers": box(-17.75, 1, 17.75, 6), "frame and modules": box(-14, 1.75
          "shooter and feed": unary_union([outline(n) for n in ("feed", "fly", "ramp", "front", "hood", "splate", "smotor", "fmotor", "floor0", "floor1")])}
 
 
-def shapes(s, arm):
+INTAKE = FIXED.pop("intake, stowed")
+DOWN = {}
+
+
+def intake(a):
+    """Intake outline, a degrees down from stowed."""
+    a = round(a, 1)
+    if a not in DOWN: DOWN[a] = affinity.rotate(INTAKE, a, origin=Y.IN_PIVOT)
+    return DOWN[a]
+
+
+def shapes(s, arm, down=0):
     """Side outlines in the robot frame that a bar must not run into."""
-    out = dict(FIXED); out["telescope hook"] = Polygon([(Y.BAR_X + x, s + z) for x, z in Y.HOOK])
+    out = dict(FIXED); out["intake"] = intake(down); out["telescope hook"] = Polygon([(Y.BAR_X + x, s + z) for x, z in Y.HOOK])
     a = affinity.rotate(Polygon([(Y.PIVOT[0] + x, Y.PIVOT[1] + Y.ARM + z) for x, z in Y.HOOK]), arm - Y.ARM_FWD, origin=Y.PIVOT)
     post = affinity.rotate(box(Y.PIVOT[0] + .86, Y.PIVOT[1], Y.PIVOT[0] + 1.86, Y.PIVOT[1] + Y.ARM), arm - Y.ARM_FWD, origin=Y.PIVOT)
     out["arm hook"], out["arm"] = a, post
@@ -52,13 +63,16 @@ def to_robot(p, grip, bar, th):
     return grip[0] + dx * cos(th) + dz * sin(th), grip[1] - dx * sin(th) + dz * cos(th)
 
 
-frames, near = [], {}
+frames, near, wall = [], {}, 99
 
 
-def log(t, grip, bar, th, s, arm, say, skip=()):
+def log(t, grip, bar, th, s, arm, say, skip=(), down=0):
+    global wall
     if len(frames) <= t * FPS:
-        frames.append([round(grip[0], 2), round(grip[1], 2), round(bar[0], 2), round(bar[1], 2), round(degrees(th), 2), round(s, 2), round(arm, 1), say])
-        sh = shapes(s, arm)
+        frames.append([round(grip[0], 2), round(grip[1], 2), round(bar[0], 2), round(bar[1], 2), round(degrees(th), 2), round(s, 2), round(arm, 1), say, round(down)])
+        sh = shapes(s, arm, down)
+        for x, z in ((17.75, 1), (17.75, 6)):
+            wall = min(wall, WALL - bar[0] - (x - grip[0]) * cos(th) + (z - grip[1]) * sin(th))
         for i, b in enumerate(BARS):
             p = Point(to_robot(b, grip, bar, th))
             for n, q in sh.items():
@@ -70,10 +84,26 @@ def log(t, grip, bar, th, s, arm, say, skip=()):
                     near[k] = (round(c, 2), ["mid", "high", "traversal"][i], say, round(t, 1), round(degrees(th)))
 
 
-def climb(mu, speed, near_top=True, top=.87, calm=14, hold=50, quiet=22, out=False):
-    """mu: friction of the hook lining. near_top: pull only near the ends of each swing."""
-    global frames, near
-    frames, near = [], {}; t = 0; dt = .002; worst = 0
+LAND = unary_union([affinity.rotate(INTAKE, Y.STOW, origin=Y.IN_PIVOT), FIXED["bumpers"]]).simplify(.04)
+
+
+def press(p0, pv, solid, k, c, mu):
+    """Push of the old bar on the robot: force x, z in lb and where it acts. p0 bar center and pv its speed, robot frame."""
+    q = Point(p0); n = nearest_points(solid.boundary, q)[0]; d = hypot(n.x - p0[0], n.y - p0[1]) or 1e-9
+    if solid.contains(q): d = -d                # pressed in past the middle of the bar
+    if d >= Y.PIPE / 2: return None
+    nx, nz = (n.x - p0[0]) / d, (n.y - p0[1]) / d
+    into = pv[0] * nx + pv[1] * nz; f = max(0, k * (Y.PIPE / 2 - d) + c * into)
+    tx, tz = pv[0] - into * nx, pv[1] - into * nz; w = hypot(tx, tz) + 1
+    return f * nx + mu * f * tx / w, f * nz + mu * f * tz / w, n.x, n.y, f, Y.PIPE / 2 - d
+
+
+def climb(mu, speed, near_top=True, top=.87, calm=14, hold=50, quiet=22, lean=True, up_at=36.5, soft=16, rest=(.35, .6), fold_at=-.05, k=300, c=8):
+    """mu: friction of the hook lining. near_top: pull only near the ends of each swing.
+    lean: fold the intake down and let it land on the old bar, which stops the swing."""
+    global frames, near, wall, hits, up
+    up = 0
+    frames, near, wall, hits = [], {}, 99, []; t = 0; dt = .002; worst = 0
     touch = (("*", "telescope hook"), ("*", "arm hook"), ("*", "arm"))
     def ease(T, f, say, skip=touch):
         nonlocal t
@@ -101,29 +131,38 @@ def climb(mu, speed, near_top=True, top=.87, calm=14, hold=50, quiet=22, out=Fal
         ease(1.1, lambda k: (Y.REST, bar, eq(Y.REST) - side * (max(0, 1 - abs(k - .88) / .12)), lo + 5.8 + (hi - lo - 5.8) * k, Y.SWING), 3)
         ease(.3, lambda k: (Y.REST, bar, eq(Y.REST), hi + (Y.REACH[1] - hi) * k, Y.SWING), 3)
         # free swing under the next bar. h is angular momentum about it
-        bar = BARS[i + 1]; a = Y.CG[0] - Y.BAR_X; s = Y.REACH[1] - .5; th = eq(Y.REST); h = 0; t0 = t; v = 0; arm = Y.SWING; done = None
+        bar = BARS[i + 1]; a = Y.CG[0] - Y.BAR_X; s = Y.REACH[1] - .5; th = eq(Y.REST); h = 0; down = 0; lift = False; old = BARS[i]; pp = None; t0 = t; v = 0; arm = Y.SWING; done = None
         while True:
             B = Y.CG[1] - s; I = K2 + a * a + B * B; om = (h - a * -v) / I
-            L = sqrt(a * a + B * B); phi = th - eq((Y.BAR_X, s)); amp = hypot(phi, om / sqrt(G * L / I)); worst = max(worst, abs(phi))
+            L = sqrt(a * a + B * B); phi = th - eq((Y.BAR_X, s)); amp = hypot(phi, om / sqrt(G * L / I)); worst = max(worst, abs(phi)); up = max(up, degrees(th))
             pull = s > lo and t - t0 > .15 and (not near_top or abs(phi) > top * amp or degrees(amp) < 8)
             pull = pull and not (near_top and s < hold and degrees(amp) > quiet)   # wait above the stowed intake until the swing is small enough
+            if lean:
+                pull = s > (lo if lift and down == 0 else up_at) and t - t0 > .15 and not rest[0] < t - t0 < rest[1]
+                if s <= up_at and degrees(amp) < soft and (om > 0 and phi > fold_at or degrees(amp) < 4): lift = True
             v = -speed if pull else 0; s += v * dt
+            if lean:
+                p = to_robot(old, (Y.BAR_X, s), bar, th); f = None
+                if t - t0 > .3: down = min(Y.STOW, down + 250 * dt) if not lift else max(0, down - 250 * dt)
+                if pp and s < 52 and down == Y.STOW: f = press(p, ((p[0] - pp[0]) / dt, (p[1] - pp[1]) / dt), LAND, k, c, .3)
+                pp = p
+                if f:
+                    h += ((f[2] - Y.BAR_X) * f[1] - (f[3] - s) * f[0]) / (Y.WEIGHT / G) * dt; hits.append((round(t, 2), i, round(f[4]), round(f[2], 1), round(f[3], 1), round(s, 1), round(degrees(th)), round(f[5], 1)))
             h += (-G * (a * cos(th) - B * sin(th)) - mu * Y.PIPE / 2 * G * copysign(1, om)) * dt if abs(om) > 1e-4 else -G * (a * cos(th) - B * sin(th)) * dt
             th += om * dt; arm = max(0, arm - 90 * dt) if t - t0 > .25 else arm
-            log(t, (Y.BAR_X, s), bar, th, s, arm if arm > 0 else defl(s), 4, (("*", "telescope hook"), ("*", "arm hook"), ("*", "arm")))
+            log(t, (Y.BAR_X, s), bar, th, s, arm if arm > 0 else defl(s), 4, (("*", "telescope hook"), ("*", "arm hook"), ("*", "arm")) + (((i, "intake"),) if lean and not lift else ()), down)
             t += dt
             if s <= lo and done is None: done = t
+            if t - t0 > 20: t += 99; break
             if done and (degrees(amp) < calm and abs(degrees(om)) < 25 or t - done > 12): break
     return t, degrees(worst), min(n[0] for n in near.values())
 
 
 if __name__ == "__main__":
-    print("hook friction, pull when, pull speed: seconds from the start of the drive, largest swing, closest a bar comes")
-    for mu in (.3, .6, .8):
-        for nt in (False, True):
-            for sp in (15,):
-                r = climb(mu, sp, nt); print(f"  {mu}  {'ends of swing' if nt else 'all the time':14} {sp:3}   {r[0]:5.1f} s  {r[1]:4.0f} deg  {r[2]:5.2f} in")
-    r = climb(.6, 15); print("shown:", [round(x, 2) for x in r])
+    print("seconds from the start of the drive, largest swing, closest a bar comes, bumper to alliance wall, hardest landing")
+    for n, mu, sp, o in (("intake stops it, bare hooks", .3, 25, {}), ("no stop, slow pull, grippy hooks", .6, 15, {"lean": False})):
+        r = climb(mu, sp, **o); print(f"  {n:34} {r[0]:5.1f} s {r[1]:4.0f} deg {r[2]:5.2f} in {wall:5.2f} in {max([h[4 - 2] for h in hits], default=0):4} lb")
+    climb(.3, 25)
     for k, v in sorted(near.items(), key=lambda kv: kv[1][0]): print("  ", k, v)
     for dx in (-1.5, -.5, .5, 1.5):
         q = Y.next_bar(Y.REST, (Y.CG[0] + dx, Y.CG[1])); print(f"  CG {dx:+} in: tilt {degrees(Y.tilt(Y.REST, (Y.CG[0] + dx, Y.CG[1]))):.1f}, next bar moves {q[0]-Y.REACH[0]:+.2f} in against the telescope line; arm margin {degrees(Y.tilt(Y.REST,(Y.CG[0]+dx,Y.CG[1])))-Y.ARM_BACK:.1f} back, {Y.ARM_FWD+degrees(Y.tilt(Y.CATCH,(Y.CG[0]+dx,Y.CG[1]))):.1f} front")
