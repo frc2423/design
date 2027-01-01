@@ -51,10 +51,10 @@ def plate(name, title, how, pts, x0, x1, rounds=(), holes=(), spline=(), slot=No
         b += f"  // MAXSpline bore, cut with the shaft's own file and 0.1 mm of room\n  spline_bore_{k} = cut(import: \"maxspline.step\", origin: place(origin: [{i(q[0])}, 14.375 inch, {i(-q[1])}], z: [0, 0, 1], x: [0, 1, 0]), gap: 0.1 mm)\n"
         b += f"  // The shaft is a tube, so this also takes out the core that its file leaves behind\n  sketch spline_core_{k}_plan on yz {{ core = polygon([{', '.join(pt((q[0] + y, q[1] + z)) for y, z in SPLINE_CORE)}]) }}\n  spline_core_{k} = cut(spline_core_{k}_plan)\n"
     part(name, title, how, b)
-def prism(name, title, how, pts, x0, x1, holes=(), corner=.0, param="Width"):
+def prism(name, title, how, pts, x0, x1, holes=(), corner=.0, param="Width", extra=""):
     b = f"  param width = {i(x1 - x0)} in 0.1..30 inch \"{param}\"\n  // One outline, pushed through its width\n  sketch side on yz({i(x0)}) {{ outline = polygon([{', '.join(pt(q) for q in pts)}]" + (f", corner: {i(corner)}" if corner else "") + ") }\n  body = extrude(side, width)\n"
     for k, (q, d) in enumerate(holes): b += f"  // Bore {k + 1}\n  sketch bore_{k}_plan on yz {{ dot = circle(d: {i(d)}, center: {pt(q)}) }}\n  bore_{k} = cut(bore_{k}_plan)\n"
-    part(name, title, how, b)
+    part(name, title, how, b + extra)
 
 class Asm:
     def __init__(self, name, title, note):
@@ -274,8 +274,8 @@ for side, sg in (("right", 1), ("left", -1)):
         plug(mast, f"plug_{nm}_top_{side}", (sg * 13.1, y, v + b / 2 - .375), "[0, 1, 0]", RIGHT)
         plug(mast, f"plug_{nm}_base_{side}", (sg * 13.1, y, v - b / 2 + .375), "[0, 1, 0]", "[-1, 0, 0]")
         mast.put(f"base_plate_{nm}_{side}", "post_base_plate.part", (0, y, 0), **({} if sg > 0 else {"x": "[-1, 0, 0]", "mirror": "yz"}))
-    plug(mast, f"plug_rear_tie_{side}", (sg * 12.225, -3.5, 9.25), UP, f"[0, {sg}, 0]")
-    plug(mast, f"plug_front_tie_{side}", (sg * 12.225, 3.5, 5.75), UP, f"[0, {sg}, 0]")
+    plug(mast, f"plug_rear_tie_{side}", (sg * 12.125, -3.5, 9.25), UP, f"[0, {sg}, 0]")
+    plug(mast, f"plug_front_tie_{side}", (sg * 12.125, 3.5, 5.75), UP, f"[0, {sg}, 0]")
     block(mast, f"block_{side}", sg * 12.6, -sg, BLOCK_TOP, 1)
     mast.put(f"drive_sprocket_{side}", "wcp_0558.asm", (sg * 12.3, *shaft), z=OUTX, x=XROT, frame="middle")
     mast.put(f"top_sprocket_{side}", "wcp_0558.asm", (sg * 12.3, *idle), z=OUTX, x=XROT, frame="middle")
@@ -291,7 +291,7 @@ mast.put("lift_motor", "x60.part", (4.75 + 2.68, *motor), z="[-1, 0, 0]", x=XROT
 mast.put("motor_sprocket", "wcp_0558.asm", (4.23, *motor), z=OUTX, x=XROT, frame="middle")
 mast.put("shaft_sprocket", "wcp_0558.asm", (4.23, *shaft), z=OUTX, x=XROT, frame="middle")
 run(mast, "motor_chain", "chain", motor, shaft, 4.23, sd(16), sd(16))
-mast.put("lift_plate_strip", "nut_strip.part", (5.0, -4.25, 9.25), z=RIGHT, x=UP, frame="middle", length=i(2))
+mast.put("lift_plate_strip", "nut_strip.part", (5.0, -4.25, 9.25), z=RIGHT, x=UP, frame="middle", length=i(2.25))
 plate("lift_gearbox_plate", "Lift gearbox plate, 1/4 in aluminum", ALU, [(motor[0] - 1.35, motor[1] - 1.1), (-4.0, 8.5), (-4.0, 10.6), (shaft[0] + .9, shaft[1]), (shaft[0], shaft[1] + .95), (shaft[0] - .95, shaft[1]), (motor[0] - 1.35, motor[1] + 1.1)], 4.5, 4.75,
       rounds=[(shaft, .95)], holes=[(motor, 1.2, "gearbox nose"), (shaft, 1.126, "shaft bearing")] + [((-4.25, z), .201, "nut strip screws") for z in (9.0, 9.5, 10.0)] + [((motor[0] + math.cos(t) * 1.0, motor[1] + math.sin(t) * 1.0), .201, "gearbox screws") for t in [math.pi / 4 + k * math.pi / 2 for k in range(4)]],
       why="Holds the gearbox and the lift shaft, so the chain's center distance is set by one plate")
@@ -336,7 +336,7 @@ mast.own("intake_pivot_plate", mirror=True)
 for side, sg in (("right", 1), ("left", -1)):
     mast.put(f"pivot_bearing_{side}", "rev_29_3295.asm", (sg * 5.663, *CP), z=OUTX if sg > 0 else "[-1, 0, 0]", x=XROT, frame="middle")
     mast.put(f"pivot_foot_strip_{side}", "nut_strip.part", (sg * 6.0, 12.5, 4.0), z=RIGHT, x="[0, 1, 0]", frame="middle", length=i(1))
-    mast.put(f"pivot_brace_strip_{side}", "nut_strip.part", (sg * 6.0, 4.25, 5.75), z=RIGHT, x=UP, frame="middle", length=i(2))
+    mast.put(f"pivot_brace_strip_{side}", "nut_strip.part", (sg * 6.0, 4.25, 5.75), z=RIGHT, x=UP, frame="middle", length=i(2.25))
 mast.put("intake_gearbox", "gearbox.part", (5.5 - 2.68, *m2), z=OUTX, x=XROT)
 mast.put("intake_pivot_motor", "x60.part", (5.5 - 2.68, *m2), z=OUTX, x=XROT)
 mast.put("intake_motor_sprocket", "wcp_0558.asm", (6.1, *m2), z=OUTX, x=UP, frame="middle")
@@ -381,13 +381,13 @@ for side, sg in (("right", 1), ("left", -1)):
     car.put(f"clamp_{side}", "lower_rope_clamp.part", (0, *lift(7.5, 0)), z=N, **({} if sg > 0 else {"x": "[-1, 0, 0]", "mirror": "yz"}))
     car.put(f"wrist_bearing_{side}", "rev_29_3295.asm", (sg * 9.687, *PIVOT), z="[-1, 0, 0]" if sg > 0 else OUTX, x=XROT, frame="middle")
 TIE = 9.25
-car.put("tie", "tube.part", (0, *lift(TIE, 0)), z=AL, frame="middle", length=i(19.7))
+car.put("tie", "tube.part", (0, *lift(TIE, 0)), z=AL, frame="middle", length=i(19.7), end_gap=i(.9))
 for side, sg in (("right", 1), ("left", -1)):
-    plug(car, f"tie_plug_{side}", (sg * 9.475, *lift(TIE, 0)), AL, f"[0, {sg * s:.6f}, {-sg * c:.6f}]")
+    plug(car, f"tie_plug_{side}", (sg * 9.375, *lift(TIE, 0)), AL, f"[0, {sg * s:.6f}, {-sg * c:.6f}]")
 cc3, L3 = chain_center(16, 48, 16.2)
 NOTE["wrist chain"] = L3
 m3 = toward(PIVOT, lift(13.1, 1.96), cc3)
-GX = 8.25
+GX = 8.0                                                             # the nut strip inside it lands on the tie's hole grid at 7.75
 car.put("wrist_gearbox", "gearbox.part", (GX - 2.68, *m3), z=OUTX, x=XROT)
 car.put("wrist_motor", "x60.part", (GX - 2.68, *m3), z=OUTX, x=XROT)
 car.put("wrist_motor_sprocket", "wcp_0558.asm", (8.72, *m3), z=OUTX, x=UP, frame="middle")
@@ -397,7 +397,7 @@ ma, mp = al(m3)
 plate("wrist_gearbox_plate", "Wrist gearbox plate, 1/4 in aluminum", ALU, [lift(8.2, .5), lift(10.2, .5), lift(ma - 1.3, mp - 1.3), lift(ma + 1.35, mp - 1.2), lift(ma + 1.35, mp + 1.2), lift(ma - 1.35, mp + 1.25), lift(8.2, 1.7)], GX, GX + .25,
       holes=[(m3, 1.2, "gearbox nose")] + [((m3[0] + math.cos(t) * 1.0, m3[1] + math.sin(t) * 1.0), .201, "gearbox screws") for t in [math.pi / 4 + math.radians(SLOPE) + k * math.pi / 2 for k in range(4)]] + [(lift(TIE + d_, .75), .201, "nut strip screws") for d_ in (-.75, -.25, .25, .75)], why="Holds the wrist gearbox on the carriage tie")
 car.own("wrist_gearbox_plate")
-car.put("gearbox_plate_strip", "nut_strip.part", (GX - .25, *lift(TIE, .75)), z=RIGHT, x=AL, frame="middle", length=i(2))
+car.put("gearbox_plate_strip", "nut_strip.part", (GX - .25, *lift(TIE, .75)), z=RIGHT, x=AL, frame="middle", length=i(2.25))
 pz = PIVOT[1]
 plate("wrist_bracket", "Wrist bracket, 1/4 in aluminum", ALU4, [(PIVOT[0] + 1.2, pz + .6), (PIVOT[0] - .4, pz + 1.3), lift(al(PIVOT)[0] - 9.0, .95), lift(al(PIVOT)[0] - 9.0, -.95), lift(al(PIVOT)[0] + .6, -.95)], 9.6, 9.85,
       rounds=[(PIVOT, 1.45)], holes=[(PIVOT, 1.854, "MAXSpline bearing")] + [(lift(20.75 + 2 * k, 0), .201, "rail screws") for k in range(4)], why="Bolts to the inside of the carriage rail and carries the wrist bearing")
@@ -417,7 +417,7 @@ big = [(ga, 1.126, "jack shaft bearings"), (gb, 1.126, "jack shaft bearings")] +
 hub = collar_holes(PIVOT)
 ties = {"front": h(1.72, 5.22), "rear": h(-11.5, 6.24)}
 x44 = [((mo[0] + .6875 * math.cos(t), mo[1] + .6875 * math.sin(t)), .201, "motor screws") for t in [math.radians(30 + 60 * k) for k in range(6)]]
-tie_h = [(q, .201, "tie screws") for q in ties.values()]
+tie_h = [(q, .201, "tie screws") for q in ties.values()] + [((h(-4.6, 0)[0] + d_, h(0, 5.3375)[1]), .201, "nut strip screws") for d_ in (-.5, .5)]
 plate("claw_plate_right", "Claw side plate, right, 1/8 in aluminum", ALU4, ck, 6.0, 6.125, rounds=[(PIVOT, 1.5)], slot=PIVOT, holes=big + hub + x44 + [(mo, .8, "motor pilot")] + [(PIVOT, 1.5, "wrist shaft clearance")] + tie_h)
 plate("claw_plate_left", "Claw side plate, left, 1/8 in aluminum", ALU4, ck, -6.125, -6.0, rounds=[(PIVOT, 1.5)], slot=PIVOT, holes=big[2:] + hub + [(PIVOT, 1.5, "wrist shaft clearance")] + tie_h)
 claw.own("claw_plate_right", "claw_plate_left")
@@ -461,10 +461,11 @@ b = f"""  // Block behind the cone's tip, bolted to the front tie
 """
 part("cone_socket", "Cone tip socket", PRINT, b.replace("  frame cup_at = place(origin: [0, %s, %s], z: [0, 0, -1])\n" % (i(h(0, 0)[0]), i(h(0, TIP)[1])), ""))
 plate("cube_stop", "Cube back stop, 1/8 in polycarbonate", POLY, [h(-12, 5.5875), h(-3.1, 5.5875), h(-3.1, 5.7125), h(-12, 5.7125)], -5.95, 5.95, corner=.0)
-prism("cube_stop", "Cube back stop, 1/8 in polycarbonate", POLY, [h(-12, 5.5875), h(-3.1, 5.5875), h(-3.1, 5.7125), h(-12, 5.7125)], -5.95, 5.95)
+prism("cube_stop", "Cube back stop, 1/8 in polycarbonate", POLY, [h(-12, 5.5875), h(-3.1, 5.5875), h(-3.1, 5.7125), h(-12, 5.7125)], -5.95, 5.95,
+      extra=f"  // Screws down into the nut strips\n  strip_screws = hole(body.top, at: [{', '.join(pt((x_, h(-4.6, 0)[0] + d_)) for x_ in (-5.75, 5.75) for d_ in (-.25, .25))}], d: 0.201 inch)\n")
 claw.own("cone_socket", "cube_stop")
 for side, sg in (("right", 1), ("left", -1)):
-    claw.put(f"stop_strip_{side}", "nut_strip.part", (sg * 5.75, *h(-4.6, 5.3375)), x="[0, 1, 0]", frame="middle", length=i(1))
+    claw.put(f"stop_strip_{side}", "nut_strip.part", (sg * 5.75, *h(-4.6, 5.3375)), x="[0, 1, 0]", frame="middle", length=i(1.75))
 claw.line(f"frame wrist_axis = place(origin: {pt((0, *PIVOT))}, z: {RIGHT}, x: [0, 1, 0])")
 claw.save()
 
@@ -474,12 +475,17 @@ R8 = math.radians
 cm = uv("cube_motor"); bb = uv("bash"); gt = along(3.9, 6.22)
 gi.put("pivot_shaft", "maxspline.part", (0, *CP), length=i(15.9))
 gi.put("pivot_sprocket", "rev_21_1964.asm", (6.1, *CP), z=OUTX, x=UP, frame="middle")
-arm = P["cube_arm"]["pts"]
+arm = [tuple(q) for q in P["cube_arm"]["pts"]]
+tx, tz = math.cos(R8(CTILT)), math.sin(R8(CTILT))
+SQ = along(SCOOP - .1225, 3.4); SC = (SQ[0] - .25 * tx, SQ[1] - .25 * tz)              # nut strip behind the scoop: its face on the sheet, and its middle
+edge = [k for k, q in enumerate(arm) if math.dist(q, (15.883, 8.728)) < .01 or math.dist(q, (17.733, 5.524)) < .01]
+assert len(edge) == 2
+for k in edge: arm[k] = (arm[k][0] - .4 * tx, arm[k][1] - .4 * tz)                     # why: the sketch's plate ends right behind the scoop, and the strip's screws need metal around them
 bar = [((bb[0] - .5 * k * math.sin(R8(12)), bb[1] + .5 * k * math.cos(R8(12))), .201, "bash bar screws") for k in (-1, 1)]
 hub2 = collar_holes(CP)
 x44b = [((cm[0] + .6875 * math.cos(t), cm[1] + .6875 * math.sin(t)), .201, "motor screws") for t in [math.radians(30 + 60 * k) for k in range(6)]]
 ARMH = [((18.3, 9.7), .201, "arm screws"), ((18.5, 12.0), .201, "arm screws")]
-com = [(CU, 1.126, "roller bearings"), (CP, 1.5, "pivot shaft clearance"), (gt, .201, "tie screws")] + bar + hub2 + ARMH
+com = [(CU, 1.126, "roller bearings"), (CP, 1.5, "pivot shaft clearance"), (gt, .201, "tie screws")] + [((SC[0] - d_ * tz, SC[1] + d_ * tx), .201, "nut strip screws") for d_ in (-.5, .5)] + bar + hub2 + ARMH
 plate("intake_plate_right", "Ground intake side plate, right, 1/4 in polycarbonate", POLY, arm, 7.5, 7.75, rounds=[(CP, 1.5), (CU, .95)], slot=CP, holes=com + x44b + [(cm, .8, "motor pilot")], corner=.5)
 plate("intake_plate_left", "Ground intake side plate, left, 1/4 in polycarbonate", POLY, arm, -7.75, -7.5, rounds=[(CP, 1.5), (CU, .95)], slot=CP, holes=com, corner=.5)
 gi.own("intake_plate_right", "intake_plate_left")
@@ -515,13 +521,14 @@ b = f"""  param width = 14.9 inch in 10..16 inch "Width"
   // One sheet with a single bend: the mouth side, then the back
   sketch side on yz {{ sheet = stroke([{d(SCOOP - .06, -1.2)}, {d(SCOOP - .06, 5.65)}, {d(SCOOP + 4.6, 5.65)}], width: 0.125 inch) }}
   scoop = extrude(side, width, both: true)
+  // Screws into the nut strips behind the sheet
+  strip_screws = hole(scoop.near({pt((0, *SQ))}), at: [{", ".join(pt((x_, SQ[0] - d_ * tz, SQ[1] + d_ * tx)) for x_ in (-7.25, 7.25) for d_ in (-.75, .75))}], d: 0.201 inch)
 """
 part("scoop", "Scoop, one bent 1/8 in polycarbonate sheet", [POLY[0], POLY[1], "made by cnc_router then bend", "or made by laser then bend"], b)
 gi.own("scoop")
-tx, tz = math.cos(R8(CTILT)), math.sin(R8(CTILT))
 e1, e2 = f"[0, {-tx:.6f}, {-tz:.6f}]", f"[0, {-tz:.6f}, {tx:.6f}]"                        # away from the mouth, along the sheet
 for side, sg in (("right", 1), ("left", -1)):
-    q_ = along(SCOOP - .1225, 3.4); gi.put(f"scoop_strip_{side}", "nut_strip.part", (sg * 7.25, q_[0] - .25 * tx, q_[1] - .25 * tz), z=e1, x=e2, frame="middle", length=i(2.5))
+    gi.put(f"scoop_strip_{side}", "nut_strip.part", (sg * 7.25, *SC), z=e1, x=e2, frame="middle", length=i(2.25))
 gi.line(f"frame intake_axis = place(origin: {pt((0, *CP))}, z: {RIGHT}, x: [0, 1, 0])")
 gi.save()
 
