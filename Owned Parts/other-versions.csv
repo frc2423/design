@@ -1,0 +1,41 @@
+family,part,part_number,file
+MAXPlanetary cartridges,MAXPlanetary 2:1 cartridge,REV-21-2140,other-versions/rev-21-2140.step
+MAXPlanetary cartridges,MAXPlanetary 9:1 cartridge,REV-21-2129,other-versions/rev-21-2129.step
+MAXPlanetary input couplers,"MAXPlanetary input coupler, 1/2 in hex",REV-21-2110,other-versions/rev-21-2110.step
+MAXPlanetary universal input stage,MAXPlanetary universal input stage V2,REV-21-2146,other-versions/rev-21-2146.step
+Through Bore Encoder,Through Bore Encoder V1,REV-11-1271,other-versions/rev-11-1271.step
+Through Bore Encoder,Through Bore Encoder V2,REV-11-3174,other-versions/rev-11-3174.step
+Snap action breakers,"Snap action breaker, 40 A",,other-versions/40-a-snap-action-breaker.step
+Snap action breakers,"Snap action breaker, 20 and 30 A",,other-versions/20-and-30-a-breaker.step
+MAXSpline spacers,"MAXSpline spacer, 1/16 in",REV-21-2540,other-versions/rev-21-2540.step
+MAXSpline spacers,"MAXSpline spacer, 1/8 in",REV-21-2541,other-versions/rev-21-2541.step
+MAXSpline spacers,"MAXSpline spacer, 1/2 in",REV-21-2543,other-versions/rev-21-2543.step
+1/2 in hex spacers,"Hex spacer, 1/2 in hex x 1/16 in",REV-21-2003,other-versions/rev-21-2003.step
+1/2 in hex spacers,"Hex spacer, 1/2 in hex x 1/8 in",REV-21-2004,other-versions/rev-21-2004.step
+1/2 in hex spacers,"Hex spacer, 1/2 in hex x 1/4 in",REV-21-2005,other-versions/rev-21-2005.step
+1/2 in hex spacers,"Hex spacer, 1/2 in hex x 1/2 in",REV-21-2006,other-versions/rev-21-2006.step
+Hex shafts,"Rounded hex shaft, 1/2 in, 36 in stock",WCP-0914,other-versions/wcp-0914.step
+Hex shafts,"Rounded hex shaft, 3/8 in, 36 in stock",WCP-0911,other-versions/wcp-0911.step
+Hex shafts,"Hex shaft, 3/8 in, 36 in stock",WCP-0912,other-versions/wcp-0912.step
+Box tube,"Box tube, 2 x 1 x 1/16 in, 47 in stock",WCP-0895,other-versions/wcp-0895.step
+Box tube,"Box tube, 2 x 1 x 3/32 in, 47 in stock",WCP-1428,other-versions/wcp-1428.step
+Box tube,"Box tube, 2 x 1 x 1/8 in, 47 in stock",WCP-1025,other-versions/wcp-1025.step
+Box tube,"Box tube, 1 x 1 x 1/16 in, 47 in stock",WCP-0924,other-versions/wcp-0924.step
+Box tube,"Box tube, 1 x 1 x 3/32 in, 47 in stock",WCP-1586,other-versions/wcp-1586.step
+Round tube,"Round tube, polycarbonate, 1.25 in OD, 47 in stock",WCP-1276,other-versions/wcp-1276.step
+Round tube,"Round tube, polycarbonate, 2 in OD, 47 in stock",WCP-1278,other-versions/wcp-1278.step
+Tube plugs,"Tube plug, 2 x 1 x 1/16 in",WCP-2069,other-versions/wcp-2069.step
+Tube plugs,"Tube plug, 2 x 1 x 1/8 in",WCP-2067,other-versions/wcp-2067.step
+Tube plugs,"Tube plug, 1 x 1 x 1/16 in",WCP-2066,other-versions/wcp-2066.step
+Tube plugs,"Tube plug, 1 x 1 x 1/8 in",WCP-2064,other-versions/wcp-2064.step
+Nut strips,"Nut strip, 1/2 x 1/2 x 1.25 in, #10-32",WCP-2495,other-versions/wcp-2495.step
+Nut strips,"Nut strip, 1/2 x 1/2 x 3 in, #10-32",WCP-1553,other-versions/wcp-1553.step
+Shoulder bolts,"Shoulder bolt, 21/32 in long",WCP-0524,other-versions/wcp-0524.step
+Shoulder bolts,"Shoulder bolt, 23/32 in long",WCP-2170,other-versions/wcp-2170.step
+Flex wheels,"Flex wheel, 2 x 1/2 in, solid 1/2 in hex",WCP-1290,other-versions/wcp-1290.step
+Flex wheels,"Flex wheel, 2 x 1 in, solid 1/2 in hex",WCP-1296,other-versions/wcp-1296.step
+ThriftyBot urethane wheels,"Solid urethane wheel, 1 x 1 in",TTB-0333,other-versions/ttb-0333.step
+ThriftyBot urethane wheels,"Solid urethane wheel, 2 x 1 in",TTB-0332,other-versions/ttb-0332.step
+ThriftyBot urethane wheels,"Solid urethane wheel, 4 x 1.5 in",TTB-0106,other-versions/ttb-0106.step
+ThriftyBot squish wheels,"Squish wheel, 3 x 1 in",TTB-0066,other-versions/ttb-0066.step
+ThriftyBot squish wheels,"Squish wheel, 4 x 1 in",TTB-0057,other-versions/ttb-0057.step
