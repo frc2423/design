@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rapid React climb</title>
+<meta name="claude:search" content="A to-scale side view of an FRC robot climbing the 2022 Rapid React hangar from the floor to the traversal bar. Play or drag through the climb, or jump to a step. The telescopes pull, and gravity tips the robot on two free-swinging arms to aim at the next bar.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef3f8,#0d1622);--band:light-dark(#12324f,#0a1e33);--ink:light-dark(#10223a,#e7eef6);--soft:light-dark(#52667d,#9fb2c6);--steel:light-dark(#5b6b7c,#a9b8c7);--alu:light-dark(#9fb0c0,#6f8296);--arm:#ff7a1a;--roll:light-dark(#2b3a49,#c3d0dc);--in:light-dark(#8a3fb0,#c98be6);--tele:light-dark(#1877c9,#5ab0f5);--panel:light-dark(#fff,#15222f);--floor:light-dark(#cdd8e2,#22303d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:20px 16px}header>div,main{max-width:1180px;margin:auto}
+h1{font-size:32px;line-height:1.1;margin:0 0 6px}header p{margin:0;max-width:68ch;color:#d5e3f0}
+main{padding:12px 16px 32px}svg{display:block;width:100%;height:auto;max-height:68vh;background:var(--panel);border-radius:10px}
+svg text{font-size:5px;fill:var(--soft)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;align-items:center}
+button{min-height:44px;padding:8px 14px;font:inherit;border:1px solid var(--alu);border-radius:8px;background:var(--panel);color:var(--ink);cursor:pointer}
+button[aria-pressed=true],#play{background:var(--band);color:#fff;border-color:var(--band)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--arm);outline-offset:2px}
+input[type=range]{flex:1 1 220px;min-height:44px;accent-color:var(--arm)}
+#say{font-size:18px;min-height:3em;margin:4px 0}#num{color:var(--soft);margin:0}
+</style></head><body>
+<header><div><h1>Floor to traversal on gravity</h1><p>The telescopes only pull. The orange arms swing freely on one pivot, and the robot's own weight rolls them back so the telescopes point at the next bar. The purple intake comes part way out, meets the bar it just left and turns with it against its motor, which stops each swing.</p></div></header>
+<main><svg id="v" viewBox="-50 -106 150 112" role="img" aria-label="Side view of the robot climbing the hangar bars"></svg>
+<p id="say" aria-live="polite"></p><p id="num"></p>
+<div class="row"><button id="play">Pause</button><input id="at" type="range" min="0" step="1" aria-label="Time in the climb"></div>
+<div class="row" id="steps"></div>
+<p id="num2" style="color:var(--soft)">Side view to scale, from the 2022 manual's bar sizes. Robot weight (152 lb with battery and bumpers), its balance point, winch speed (40 in/s) and the padding on the intake are estimates. The swing is a rigid-body calculation.</p></main>
+<script>{
+const D=/*DATA*/,$=i=>document.getElementById(i),F=D.frames,P=D.parts;
+const say=["Drive under the mid bar with everything down, raise the telescopes, then back up until the tubes touch the bar.","The winches pull the robot up. The bar pushes the orange arms aside, and they drop back over it.","The winches pay out. The robot's weight rolls the arms back onto the stop, which tips the robot about 27°.","The telescopes now point at the next bar. Their springs push the hooks up past it, and the robot settles back under it.","The winches pull all the way up, the old bar drops out of the arms, and the robot swings under the new one. On the way back the old bar pushes the purple intake, held 24° out, around its pivot. Its motor gives way like a brake, which soaks up the swing.","On the traversal bar, hanging from the arms. The winches carry no load."];
+const col={bumper:'var(--band)',alu:'var(--alu)',tele:'var(--tele)',arm:'var(--arm)'};
+const pts=a=>a.map(p=>p[0].toFixed(2)+','+(-p[1]).toFixed(2)).join(' ');
+const poly=(a,c,o='')=>`<polygon points="${pts(a)}" fill="${c}" ${o}/>`,box=(x0,z0,x1,z1,c,o)=>poly([[x0,z0],[x1,z0],[x1,z1],[x0,z1]],c,o);
+const sh=(n,c,o='')=>n.map(k=>poly(P.shapes[k],c,o)).join('');
+const bars=D.bars.map((b,i)=>`<circle cx="${b[0]}" cy="${-b[1]}" r=".83" fill="var(--steel)"/><text x="${b[0]-3}" y="${-b[1]-2}" text-anchor="end">${['Mid','High','Traversal'][i]}</text>`).join('');
+$('v').innerHTML=`<rect x="-80" y="0" width="230" height="10" fill="var(--floor)"/><rect x="${D.wall}" y="-78" width="3" height="78" fill="var(--floor)"/><text x="${D.wall-2}" y="-6" text-anchor="end">Alliance wall</text><circle cx="-42" cy="-47.92" r=".83" fill="var(--steel)"/><text x="-39" y="-46.5">Low</text><g id="r"></g>${bars}`;
+function robot(f){const[gx,gz,bx,bz,th,s,arm,,down]=f,up=s-P.low;
+ const body=box(-17.75,1,17.75,6,'var(--band)')+box(-14,1.75,14,3.75,col.alu)+[-9.6,9.6].map(x=>`<circle cx="${x}" cy="-2" r="2" fill="var(--steel)"/>`).join('')
+ +sh(['battery'],'var(--steel)')+sh(['tower','stop'],col.alu)+sh(['splate'],col.alu,'opacity=".35"')+sh(['ramp','front','hood'],col.alu)+sh(['feed','fly','floor0','floor1'],'var(--roll)')
+ +`<g transform="rotate(${-down} ${P.pin[0]} ${-P.pin[1]})">`+sh(['i_side','i_arm2'],'var(--in)','opacity=".45"')+sh(['i_bar'],col.alu)+sh(['i_roll','i_roll2'],'var(--in)')+'</g>'
+ +box(P.x-1,3.5,P.x+1,28.5,col.tele,'opacity=".45"')+box(P.x-.75,4.7+up/2,P.x+.75,29.7+up/2,col.tele,'opacity=".7"')+box(P.x-.5,6.5+up,P.x+.5,35.5+up,col.tele)
+ +poly(P.hook.map(p=>[P.bar+p[0],s+p[1]]),col.tele)
+ +`<g transform="rotate(${P.fwd-arm} ${P.pivot[0]} ${-P.pivot[1]})">`+box(P.pivot[0]+.86,P.pivot[1]-.5,P.pivot[0]+1.86,P.pivot[1]+P.len+3,col.arm)+poly(P.hook.map(p=>[P.pivot[0]+p[0],P.pivot[1]+P.len+p[1]]),col.arm)+`</g><circle cx="${P.pivot[0]}" cy="${-P.pivot[1]}" r="1.7" fill="${col.arm}"/><circle cx="${P.pivot[0]}" cy="${-P.pivot[1]}" r=".5" fill="#fff"/>`;
+ return`<g transform="translate(${bx} ${-bz}) rotate(${-th}) translate(${-gx} ${gz})">${body}</g>`}
+const starts=[];F.forEach((f,i)=>{if(!i||F[i-1][7]!==f[7])starts.push([i,f[7]])});
+const nm=['Get under the bar','Pull up','Tip back','Hook the next bar','Swing across','Hang'];let bar=0;
+const names=starts.map(([i,k])=>{if(k===4)bar++;return nm[k]+(k&&k<5&&bar&&k!==4?' on high':k===4?(bar===1?' to high':' to traversal'):'')});
+names.forEach((n,i)=>{if(starts[i][1]===2&&i>=names.length-2)names[i]='Tip back on traversal'});
+$('steps').innerHTML=names.map((n,i)=>`<button data-i="${i}">${n}</button>`).join('');
+let n=0,on=!matchMedia('(prefers-reduced-motion:reduce)').matches,last=0;$('at').max=F.length-1;
+function draw(){const f=F[Math.floor(n)];$('r').innerHTML=robot(f);$('say').textContent=say[f[7]];$('num').textContent=`${(n/D.fps).toFixed(1)} s, tilted ${Math.abs(Math.round(f[4]))}° ${f[4]<-.5?'nose down':f[4]>.5?'nose up':''}`;$('at').value=n;let c=0;starts.forEach(([i],k)=>{if(n>=i)c=k});[...$('steps').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===c));$('play').textContent=on?'Pause':'Play'}
+function tick(t){if(on){n+=Math.min(.1,(t-last)/1000)*D.fps;if(n>=F.length-1){n=F.length-1;on=false}draw()}last=t;requestAnimationFrame(tick)}
+$('play').onclick=()=>{if(n>=F.length-1)n=0;on=!on;draw()};$('at').oninput=e=>{on=false;n=+e.target.value;draw()};
+$('steps').onclick=e=>{const b=e.target.closest('button');if(b){n=starts[+b.dataset.i][0];on=true;draw()}};
+draw();requestAnimationFrame(tick)}</script></body></html>
