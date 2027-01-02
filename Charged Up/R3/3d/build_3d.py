@@ -264,7 +264,7 @@ BLOCK_TOP, BLOCK_LOW = 29.25, 1.75                                              
 STAGE_END, CAR_END = 30.0, 1.5                                                     # where the tubes end that the team's four WCP-0199 plug into, between the middle stage and the carriage
 CX = 10.35                                                                         # carriage rail middle. why: a WCP-0199 needs a 1/4 in gap between tubes, and a WCP-0897 needs 1/2 in
 # Second stage rope: a closed loop over a pulley at each end of the middle stage, like the 2025 robot. Pulley places along the rail, height above its middle, and rope circle
-ROPE_A, ROPE_B, ROPE_P, ROPE_D = 6.1, 28.9, 2.3625, .94
+ROPE_A, ROPE_B, ROPE_P, ROPE_D = 6.1, 28.9, 2.7125, .94
 ROPE_X = 11.6                                                                      # why: the pulleys lie flat over the middle of the stage's rail, low down, so that the rope barely tips or twists what holds them
 STRAND = (ROPE_X - ROPE_D / 2, ROPE_X + ROPE_D / 2)                                 # across the robot: the inner strand goes to the carriage and the outer one to the mast
 XH = 11.425                                                                         # screws into the top of the middle stage's rail at the high end
@@ -347,12 +347,12 @@ def flat(name, title, how, outlines, a0, holes, extra="", why=""):
     part(name, title, how, b + extra)
 bore_along = lambda key, x, p, d: f"  sketch {key}_plan on xz {{ dot = circle(d: {i(d)}, center: {pt((x, p))}) }}\n  {key} = cut({key}_plan, both: true)\n"
 # Rope ends. One Onyx print each, bolted down to a nut strip with long screws. Layers lie along the pull
-ROPE_TOP = 2.75
+ROPE_TOP = 3.1
 flat("rope_arm", "Rope arm, fixed rail, Onyx", SOLID, [([(13.6, 25.0), (13.6, 28.05), (12.6, 28.05), (12.6, 25.0)], 1.0, 1.85), ([(13.6, 25.0), (13.6, 28.05), (11.74, 28.05), (11.74, 26.95), (12.35, 26.95), (12.6, 26.3), (12.6, 25.0)], 1.8, ROPE_TOP)], 26.5, [(13.1, a) for a in ARM_SCREWS],
      bore_along("rope_channel", STRAND[1], ROPE_P, .19) + "  // Printed upside down\n  frame print_bed = place(plate_1.top, at: [0, 0])\n", "The rope's outer strand passes through, with a knot on each side")
 LUG = (6.9, 7.3, 8.1, 8.5)                                                          # along the rail: first arm, window, second arm
 flat("rope_lug", "Rope lug, carriage, Onyx", SOLID, [([(9.85, 5.0), (10.7, 5.0), (10.7, LUG[3]), (9.85, LUG[3])], 1.0, 1.5), ([(9.87, LUG[0]), (10.68, LUG[0]), (10.68, LUG[3] - .02), (9.87, LUG[3] - .02)], 1.45, 1.9), ([(9.85, LUG[0] - .02), (11.68, LUG[0] - .02), (11.68, LUG[3]), (9.85, LUG[3])], 1.85, ROPE_TOP)], 7.5, [(10.35, a) for a in LUG_SCREWS],
-     f"  // Window for the two knots and the tightening shims\n  sketch window_plan on xy({i(3)}) {{ window = polygon([{', '.join(pt((x, a - 7.5)) for x, a in ((STRAND[0] - .3, LUG[1]), (STRAND[0] + .28, LUG[1]), (STRAND[0] + .28, LUG[2]), (STRAND[0] - .3, LUG[2])))}]) }}\n  window = cut(window_plan, depth: 1.5 inch)\n" +
+     f"  // Window for the two knots and the tightening shims\n  sketch window_plan on xy({i(ROPE_TOP + .1)}) {{ window = polygon([{', '.join(pt((x, a - 7.5)) for x, a in ((STRAND[0] - .3, LUG[1]), (STRAND[0] + .28, LUG[1]), (STRAND[0] + .28, LUG[2]), (STRAND[0] - .3, LUG[2])))}]) }}\n  window = cut(window_plan, depth: 1.5 inch)\n" +
      bore_along("rope_hole", STRAND[0], ROPE_P, .19) + "  // Printed upside down, so nothing needs supports\n  frame print_bed = place(plate_2.top, at: [0, 0])\n", "Both ends of the rope are knotted in its window")
 clamp("stage_chain_clamp", "Chain clamp, middle stage to lift chain 1", [(11.5, -1.0), (12.1, -1.0), (12.1, -1.72), (12.15, -1.72), (12.15, -2.1), (11.5, -2.1)], 7.7, 8.9, XS, -1.5, (8.0, 8.5))
 for side, sg in (("right", 1), ("left", -1)):
@@ -379,24 +379,30 @@ hw_mast(mast)
 mast.save()
 
 # ---- Middle stage
-# Rope pulley mounts. Each pulley lies flat between two flat laser cut plates, which take the rope's pull along the plate. An Onyx block under them fills the height, and a spacer behind the pulley keeps the gap.
-# why: like the 2025 robot's, both ends of the axle are held, with printed parts and no machined ones
-PLATE_P = (1.8, 2.05, 2.675, 2.925)                                                     # bottom plate, gap for the pulley, top plate
-PX = {"low": (10.9, 12.15), "high": (10.9, 12.3)}                                  # why: the low end passes the moving wires at full lift
-def pulley_mount(nm, a0, a_mid, block_, span, stack, pair, flats):
-    """span: where the plates start and end along the rail. stack: screw through everything into the rail. pair: bolt through the top plate into threads in the bottom one. flats: flat head screws under the pulley or beside it."""
-    X_ = PX[nm]; lo, hi = span; rear = (lo, lo + .46) if nm == "low" else (hi - .53, hi)
-    box = lambda x0, x1, u, v: [(x0, u), (x1, u), (x1, v), (x0, v)]
-    flat(f"rope_block_{nm}", f"Rope pulley block, {nm} end, Onyx", SOLID, block_[0], a_mid, block_[1], "  frame print_bed = place(plate_0.bottom, at: [0, 0])\n", "Fills the height between the rail and the pulley's plates")
-    flat(f"rope_spacer_{nm}", f"Rope pulley spacer, {nm} end, Onyx", SOLID, [(box(*X_, *rear), PLATE_P[1], PLATE_P[2])], a_mid, [stack, pair], "  frame print_bed = place(plate_0.bottom, at: [0, 0])\n", "Keeps the two plates apart, behind the pulley")
-    extra = f"  // Tapped #10-32 for the pulley's shoulder screw and the bolt beside it\n  tapped = hole(plate_0.top, at: [{pt((ROPE_X, a0 - a_mid))}, {pt((pair[0], pair[1] - a_mid))}], d: 0.159 inch)\n  // Countersunk on a drill press\n  flat_heads = hole(plate_0.top, at: [{', '.join(pt((x, a - a_mid)) for x, a in flats)}], d: 0.201 inch, countersink_d: 0.39 inch)\n"
-    flat(f"rope_plate_{nm}", f"Rope pulley bottom plate, {nm} end, 1/4 in aluminum", ALU, [(box(*X_, lo, hi), PLATE_P[0], PLATE_P[1])], a_mid, [stack], extra, "Takes the rope's pull along the plate")
-    flat(f"rope_cover_{nm}", f"Rope pulley top plate, {nm} end, 1/4 in aluminum", ALU, [(box(*X_, lo, hi), PLATE_P[2], PLATE_P[3])], a_mid, [stack, pair], f"  axle = hole(plate_0.top, at: [{pt((ROPE_X, a0 - a_mid))}], d: 0.257 inch)\n", "Holds the axle's other end")
+# Rope pulley mounts. One Onyx print at each end: a block on the rail with a slot for the pulley, which lies flat in it.
+# why: Travis trusts a print here, and one part replaces a block, a spacer and two plates (2027-01-02). Both ends of the axle are held, like on the 2025 robot
+SLOT_P = (2.4, 3.025, 3.525)                                                         # slot for the pulley, top
+PX = {"low": (10.9, 12.1), "high": (10.975, 12.3)}                                   # why: the low end passes the moving wires at full lift
+AXLE_TOP = SLOT_P[2] - .19                                                           # why: the axle's head is sunk in, because wires pass just above it at full lift
+AXLE_END = AXLE_TOP - 1                                                              # the axle's shoulder ends inside the base, on the insert
 LOW_MID, HIGH_MID = 6.0, 28.0
-LOW_STACK, LOW_PAIR, LOW_FLATS = (XS, 5.35), (11.15, 5.35), [(XS, 6.6)]
-HIGH_STACK, HIGH_PAIR, HIGH_FLATS = (11.6, 29.75), (12.05, 29.75), [(XH, 28.5)]
-pulley_mount("low", ROPE_A, LOW_MID, ([([(11.5, 3.02), (12.1, 3.02), (12.1, 7.4), (11.5, 7.4)], 1, 1.5), ([(11.5, 3.02), (12.1, 3.02), (12.1, 6.85), (11.5, 6.85)], 1.5, 1.8)], [(XS, a) for a in LOW_SCREWS] + [LOW_STACK] + LOW_FLATS), (5.05, 6.85), LOW_STACK, LOW_PAIR, LOW_FLATS)
-pulley_mount("high", ROPE_B, HIGH_MID, ([([(10.975, 25.9), (11.77, 25.9), (11.77, 29.98), (10.975, 29.98)], 1, 1.5), ([(10.975, 28.25), (11.77, 28.25), (11.77, 29.98), (10.975, 29.98)], 1.5, 1.8), ([(11.7, 29.68), (12.1, 29.68), (12.1, 29.97), (11.7, 29.97)], 1.0, 1.79)], [(XH, a) for a in HIGH_SCREWS] + [HIGH_STACK] + HIGH_FLATS), (28.25, 30.05), HIGH_STACK, HIGH_PAIR, HIGH_FLATS)
+LOW_LONG, HIGH_LONG = (XS, 5.35), (11.6, 29.75)                                      # long screw, behind the pulley
+def pulley_mount(nm, a0, a_mid, feet, span, web, screws, long_):
+    """feet: outlines along the rail and up, with their place across it. span: the fork along the rail. web: the slot's closed end."""
+    (lo, hi), (x0, x1) = span, PX[nm]; w, o = (web, hi) if nm == "low" else (web, lo)
+    fork = [(lo, 1.8), (hi, 1.8), (hi, SLOT_P[0]), (w, SLOT_P[0]), (w, SLOT_P[1]), (hi, SLOT_P[1]), (hi, SLOT_P[2]), (lo, SLOT_P[2])] if nm == "low" else \
+           [(hi, 1.8), (hi, SLOT_P[2]), (lo, SLOT_P[2]), (lo, SLOT_P[1]), (w, SLOT_P[1]), (w, SLOT_P[0]), (lo, SLOT_P[0]), (lo, 1.8)]
+    b = "  // One print. The pulley slides in from the open end, and the axle goes in from the top\n"
+    for k, (pts, u, v) in enumerate([(fork, x0, x1)] + feet): b += f"  sketch side_{k} on yz({i(u)}) {{ outline = polygon([{', '.join(pt((a - a_mid, q)) for a, q in pts)}]) }}\n  body_{k} = extrude(side_{k}, {i(v - u)})\n"
+    hole = lambda key, x, a, d, top, depth=None: f"  sketch {key}_plan on xy({i(top)}) {{ dot = circle(d: {i(d)}, center: {pt((x, a - a_mid))}) }}\n  {key} = cut({key}_plan, depth: {i(depth)})\n"
+    for k, (a, x) in enumerate(screws): b += hole(f"rail_screw_{k}", x, a, .201, 1.9, 1.5)
+    b += hole("long_screw", *long_, .201, 3.6, 2.7)
+    b += hole("axle", ROPE_X, a0, .257, 3.6, 3.6 - AXLE_END) + hole("axle_head", ROPE_X, a0, .41, 3.6, 3.6 - AXLE_TOP)
+    b += f"  // Heat-set insert for the axle's thread, pressed in from above, through the axle's hole\n" + hole("axle_insert", ROPE_X, a0, .25, AXLE_END + .005, .385)
+    b += f"  // Printed standing on its foot, so the layers run along the rope's pull. Needs supports in the slot and under the fork's edges\n  frame print_bed = place(origin: [11.6 inch, 0, 1 inch], z: [0, 0, -1], x: [1, 0, 0])\n"
+    part(f"rope_mount_{nm}", f"Rope pulley mount, {nm} end, Onyx", SOLID, b)
+pulley_mount("low", ROPE_A, LOW_MID, [([(3.02, 1), (7.4, 1), (7.4, 1.5), (6.84, 1.5), (6.84, 1.85), (5.06, 1.85), (5.06, 1.8), (3.02, 1.8)], 11.5, 12.1)], (5.05, 6.85), 5.5, [(a, XS) for a in LOW_SCREWS], LOW_LONG)
+pulley_mount("high", ROPE_B, HIGH_MID, [([(25.9, 1), (29.98, 1), (29.98, 1.85), (28.26, 1.85), (28.26, 1.5), (25.9, 1.5)], 10.975, 11.77), ([(29.68, 1), (29.97, 1), (29.97, 1.84), (29.68, 1.84)], 11.7, 12.1)], (28.25, 30.05), 29.5, [(a, XH) for a in HIGH_SCREWS], HIGH_LONG)
 stage = Asm("stage", "LIFT, middle stage", "Slides on the mast. The carriage slides on it at the same rate")
 for side, sg in (("right", 1), ("left", -1)):
     stage.put(f"rail_{side}", f"stage_rail_{side}.part", (sg * 11.6, *lift(STAGE_END / 2, 0)), z=N, x=AL, frame="middle", length=i(STAGE_END))
@@ -405,7 +411,7 @@ for side, sg in (("right", 1), ("left", -1)):
     for e, a in (("low", ROPE_A), ("high", ROPE_B)): stage.put(f"pulley_{e}_{side}", "rope_pulley.part", (sg * ROPE_X, *lift(a, ROPE_P)), z=AL, x=N)
     stage.put(f"rope_{side}", "rope.part", (sg * ROPE_X, *lift(ROPE_A, ROPE_P)), z="[-1, 0, 0]", x=N, a=i(ROPE_D), b=i(ROPE_D), centers=i(ROPE_B - ROPE_A))
     for e, a_ in (("low", LOW_MID), ("high", HIGH_MID)):
-        for k_ in ("block", "spacer", "plate", "cover"): stage.put(f"rope_{k_}_{e}_{side}", f"rope_{k_}_{e}.part", (0, *lift(a_, 0)), z=N, **({} if sg > 0 else {"x": "[-1, 0, 0]", "mirror": "yz"}))
+        stage.put(f"rope_mount_{e}_{side}", f"rope_mount_{e}.part", (0, *lift(a_, 0)), z=N, **({} if sg > 0 else {"x": "[-1, 0, 0]", "mirror": "yz"}))
     stage.put(f"clamp_{side}", "stage_chain_clamp.part", (0, *lift(8.3, 0)), z=N, **({} if sg > 0 else {"x": "[-1, 0, 0]", "mirror": "yz"}))
 stage.put("tie", "stage_tie.part", (0, *lift(TA, 2.3)), z=AL, frame="middle", length=i(24.2))
 stage.line(f"frame on_mast = place(origin: {pt((0, *START))}, z: {AL}, x: {RIGHT})\n  frame slide_up = place(origin: {pt((0, *START))}, z: {AL}, x: {RIGHT})")
