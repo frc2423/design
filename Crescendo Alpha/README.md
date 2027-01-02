@@ -4,7 +4,10 @@ A 2024 test robot: picks a note off the carpet and shoots it into the speaker. A
 
 - `layout.js` has every number and writes `crescendo-alpha.json` (`node layout.js`). The JSON opens in the `robot-sketch` page.
 - Frame: the 2025 robot's drive base, which the team still has for prototyping. Travis wants every alpha robot built on it (2027-01-02).
-- One straight deck at 50 degrees carries the note from the fixed intake to the shooter, which fires over the rear bumper. Only rollers move.
+- No bumper on the intake end (Travis, 2027-01-02: alpha robots don't need bumpers). The other three stay in the sketch.
+- A 25 degree entry panel and a 52 degree ramp carry the note from the fixed intake to the shooter, which fires out of the opposite end. The sketch calls the intake end the front.
+- The ramp clears the swerve modules, which are 8.02 in tall. They are what now sets its height.
+- Two printed stands on the frame rail set the ramp angle. `node layout.js 50` redraws everything for another angle.
 - Three motors besides swerve: intake and feed together at 5:1, and one on each shooter shaft at 1:1.
 - Every laser part has to fit 19.25 x 10.5 in. `layout.js` prints the smallest rectangle round each side plate.
 
@@ -14,11 +17,11 @@ Fixed intake that stays outside the robot. Mostly laser cut plywood, 3D prints, 
 
 ## Not proven
 
-- The note has to bend from flat to 50 degrees at the intake. Try it with a cardboard ramp first.
+- The note has to bend 25 degrees at the lip and 27 more about 4 in later. Try it with a cardboard ramp first.
 - Exit speed assumes the note gets 60% of the wheel's surface speed.
 - 2024 size limits in the sketch are from memory. Starting with the intake past the frame is knowingly not legal.
 - Speaker and note sizes come from the 2024 game manual.
-- Bumpers: the 2025 STEP files have none. 1.5 to 6.5 in up and 3.5 in out is a guess. The top of the front bumper decides where the ramp goes, so measure it.
+- Bumpers: the 2025 STEP files have none. 1.5 to 6.5 in up and 3.5 in out is a guess. Only the one on the shooting end matters, for the distance to the speaker.
 - Where the 2025 electronics sit on the belly pan. The files don't give their place, so 17 x 14.8 in of the pan is kept free up to 7 in.
 
 ## 2025 drive base, measured from the STEP export
