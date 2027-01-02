@@ -61,16 +61,35 @@ These come from the team's design reviews. Each row in `design-log/design-log.md
 - Lightening ribs are 0.140 in to each side of the centerline between holes, so 0.280 in wide. See [Part Lighten defaults](#team-2471-part-lighten-defaults). Lighten after the design review, and check strength again afterward.
 - The team's choices of electronics, tube, shaft, gears and chain are in [Owned Parts](Owned%20Parts/README.md). The 2025 and 2026 robots have been stripped for parts, so ask before planning to use more from them.
 
+### Rollers and drives
+
+- Prefer belts over chain for things that rotate continuously, such as rollers. Printed 5 mm HTD pulleys with a stock belt length work well, and one plate can set the shaft spacing without a tensioner.
+- Don't hang a MAXPlanetary on the end of a long roller shaft, because it is hard to mount. Bolt the motor to the side plate and drive the shaft with a pulley or 3D-printed 10 DP gears, with a bearing for the shaft in both plates.
+
 ### Alpha (prototype) robots
 
-- Build alpha robots on top of the 2025 drive base. The team has that exact base for prototyping. Its measured sizes are in [Crescendo Alpha](Crescendo%20Alpha/README.md).
-- Make an alpha as simple as possible to get working. It is a test platform, so it doesn't have to follow every competition rule, and strength is secondary. A fixed intake that stays outside the frame is fine.
-- Plan on NEO Vortex motors with SPARK Flex controllers, because the team has many of them. A 1/2 in hex shaft can run straight into the motor's bore, without a coupler.
-- Don't hang a MAXPlanetary on the end of a long roller shaft, because it is hard to mount. Bolt the motor to the side plate and drive the shaft with a pulley or printed 10 DP gears, with a bearing for the shaft in both plates.
-- Use belts, not chain, for things that rotate continuously, such as rollers. Printed 5 mm HTD pulleys and a stock belt length are enough, and one laser-cut plate can set the spacing without a tensioner.
-- Leave bumpers off where they are in the way, such as at the intake.
-- Use laser-cut plywood, 3D prints, punched tube, lumber and cardboard. Every laser-cut part has to fit in 19.25 x 10.5 in. Simple parts, such as a rectangle with a few holes, can be cut by hand, so that limit doesn't apply to them: don't split them to fit the laser.
-- Don't ask for precision in assembly. Shafts can stick out past their collars, so that rough lengths work.
+An alpha is the simplest robot that works, built to test ideas. It doesn't have to follow every competition rule, and strength is secondary. [Crescendo Alpha](Crescendo%20Alpha/README.md), for the 2024 game, is the example to start from.
+
+**What to design with**
+
+- Build on top of the 2025 drive base. The team has that exact base for prototyping. Its measured sizes are in the Crescendo Alpha README.
+- Use NEO Vortex motors with SPARK Flex controllers, because the team has many of them. A 1/2 in hex shaft can run straight into the motor's bore, without a coupler.
+- Use a fixed intake that stays outside the frame if that saves a mechanism.
+- Leave off bumpers, at least where they are in the way, such as at the intake.
+- Rely on laser-cut plywood, 3D prints, punched tube, 2x4s and other lumber, and even cardboard.
+- Fit every laser-cut part in 19.25 x 10.5 in. Cut simple parts by hand instead, such as a rectangle with a few holes. The limit doesn't apply to those, so don't split them.
+- Don't ask for precision in assembly. Let shafts stick out past their collars, so that rough lengths work, and use slots where two parts have to meet. Put the spacing that matters, such as belt and gear centers, in one laser-cut plate.
+
+**Process**
+
+1. Agree on the one or two jobs that the alpha has to do, and leave the rest out. Crescendo Alpha only picks up a note and shoots it.
+2. Draw the 2D sketch on the 2025 drive base at real size, with the game piece in every position. Show it and wait for approval.
+3. List what the design depends on but can't prove, such as how far a game piece bends. Plan a cardboard test for each, to do before anything is cut.
+4. Build the 3D version from the sketch, with the manufacturers' CAD for bought parts. Check overlaps, the laser size, and belt and gear spacing.
+5. Hand over everything needed to build it: laser files, print files, a drawing with hole positions for each hand-cut part, a parts and cut list, and build steps.
+6. Take the team's comments on the 3D design one at a time. For each, change the model, redo the files and the build guide, and say which parts have to be cut or printed again.
+7. Record the feedback here and in `design-log/design-log.md`, and the sizes, checks and open questions in the robot's README.
+8. Before the first power-up, have a mentor check the robot. Gears, belts and shooter wheels have no guards, so start on blocks, with low current limits.
 
 ### Working with the team
 
