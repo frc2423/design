@@ -61,6 +61,14 @@ These come from the team's design reviews. Each row in `design-log/design-log.md
 - Lightening ribs are 0.140 in to each side of the centerline between holes, so 0.280 in wide. See [Part Lighten defaults](#team-2471-part-lighten-defaults). Lighten after the design review, and check strength again afterward.
 - The team's choices of electronics, tube, shaft, gears and chain are in [Owned Parts](Owned%20Parts/README.md). The 2025 and 2026 robots have been stripped for parts, so ask before planning to use more from them.
 
+### Alpha (prototype) robots
+
+- Build alpha robots on top of the 2025 drive base. The team has that exact base for prototyping. Its measured sizes are in [Crescendo Alpha](Crescendo%20Alpha/README.md).
+- Make an alpha as simple as possible to get working. It is a test platform, so it doesn't have to follow every competition rule, and strength is secondary. A fixed intake that stays outside the frame is fine.
+- Leave bumpers off where they are in the way, such as at the intake.
+- Use laser-cut plywood, 3D prints, punched tube, lumber and cardboard. Every laser-cut part has to fit in 19.25 x 10.5 in.
+- Don't ask for precision in assembly. Shafts can stick out past their collars, so that rough lengths work.
+
 ### Working with the team
 
 - When a design is liked, keep its layout and add a separate mechanism for the missing job. Don't replace what works.

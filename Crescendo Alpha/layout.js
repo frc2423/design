@@ -4,10 +4,10 @@ const S={feed:8,shoot:19.9};
 const parts={},C=(id,nm,k,s,m,d,w0,w1,x={})=>{const[u,v]=P(s,m);parts[id]={n:nm,k,s:'circle',pl:'side',u,v,d,w0,w1,...x}};
 const Q=(id,nm,k,pts,w0,w1,x={})=>parts[id]={n:nm,k,s:'poly',pl:'side',pts,w0,w1,...x}, B=(id,nm,k,u,v,a,b,w0,w1,x={})=>parts[id]={n:nm,k,s:'box',pl:'side',u,v,a,b,w0,w1,...x};
 const rect=(s0,s1,m0,m1)=>[P(s0,m0),P(s1,m0),P(s1,m1),P(s0,m1)];
-parts.in_r={n:'Intake wheels, 3 in compliant',k:'roller',s:'circle',pl:'side',g:'deck',u:r2(E[0]+1.55),v:3.1,d:3,w0:-7,w1:7};
+parts.in_r={n:'Intake wheels, 3 in compliant',k:'roller',s:'circle',pl:'side',g:'deck',u:r2(E[0]+1.65),v:3.2,d:3,w0:-7,w1:7};
 // slide the feed roller until the chain has a whole even number of links
-for(S.feed=7;S.feed<9;S.feed+=0.01){const[u,v]=P(S.feed,3);if(Math.hypot(parts.in_r.u-u,parts.in_r.v-v)>=11)break}S.shoot=S.feed+11.9;
-C('feed_r','Feed wheels, 3 in compliant','roller',S.feed,3.0,3,-7,7,{g:'deck'});
+for(S.feed=7;S.feed<9;S.feed+=0.01){const[u,v]=P(S.feed,2.75);if(Math.hypot(parts.in_r.u-u,parts.in_r.v-v)>=11)break}S.shoot=S.feed+11.9;
+C('feed_r','Feed wheels, 3 in compliant','roller',S.feed,2.75,3,-7,7,{g:'deck'});
 C('sh_top','Top shooter wheels, 4 in','roller',S.shoot,3.75,4,-6.5,6.5,{g:'shooter'});
 C('sh_bot','Bottom shooter wheels, 4 in','roller',S.shoot,-1.75,4,-6.5,6.5,{g:'shooter'});
 Q('tube','Sloped rail, punched 2x1','frame',rect(0.5,S.shoot+1.8,-0.25,1.75),7.5,8.5,{g:'deck',mir:true});
@@ -16,7 +16,7 @@ Q('deck0','Entry panel at 25 degrees, plywood','printed',[off(E,-0.25),P(0,-0.25
 Q('deck1','Ramp panel 1, plywood','printed',rect(0,10.25,-0.5,-0.25),-8.5,8.5,{g:'deck',c:'wood'});
 Q('deck2','Ramp panel 2, plywood','printed',rect(10.25,S.shoot-1.4,-0.5,-0.25),-8.5,8.5,{g:'deck',c:'wood'});
 Q('lip','Flexible lip, 1/16 polycarbonate','poly',[E.map(r2),[r2(E[0]-1),r2(E[1]+.45)],[r2(E[0]-1),r2(E[1]+.39)],[r2(E[0]+1.05),.2],[r2(E[0]+1.1),.26]],-7.5,7.5,{g:'deck'});
-const I=[parts.in_r.u,3.1],f=S.feed,ip=[off(E,-0.25),[r2(I[0]+.3),2.2],[r2(I[0]+.95),2.8],[r2(I[0]+.9),3.6],[r2(I[0]+.2),4.3],P(f+.3,4.2),P(f+1.3,3.5),P(f+1.5,-0.25),P(0,-0.25)];
+const I=[parts.in_r.u,3.2],f=S.feed,ip=[off(E,-0.25),[r2(I[0]+.3),2.2],[r2(I[0]+.95),2.8],[r2(I[0]+.9),3.6],[r2(I[0]+.2),4.3],P(f+.3,4.2),P(f+1.3,3.5),P(f+1.5,-0.25),P(0,-0.25)];
 Q('in_plate','Intake side plate, plywood','plate',ip,8.5,8.75,{g:'deck',mir:true});
 const X=P(S.shoot,1),dx=X[0]-7.19,dy=X[1]-19.93,sp=[[2.25,15],[6.9,15],[8.55,16.5],[11.35,20.6],[11.25,22.6],[10.05,23.6],[8.35,23.6],[3.35,20],[2.25,18.2]].map(([a,b])=>[r2(a+dx),r2(b+dy)]);
 Q('sh_plate','Shooter side plate, plywood','plate',sp,8.5,8.75,{g:'shooter',mir:true});
@@ -27,7 +27,7 @@ parts.brace={n:'Brace, 1x2 lumber',k:'printed',s:'bar',pl:'side',g:'legs',u:pu-1
 const und=x=>r2(T[1]+(T[0]-x)*Math.tan(A*R)-.5/c);
 Q('stand','Printed stand, sets the '+A+'° angle','printed',[[12,4.75],[13,4.75],[13,und(13)],[12,und(12)]],4,7,{g:'legs',mir:true,c:'blue'});
 const M=(id,nm,ref,d,w0,w1)=>parts[id]={n:nm,k:'motor',s:'circle',pl:'side',g:parts[ref].g,u:parts[ref].u,v:parts[ref].v,d,w0,w1,fine:true};
-M('m_feed','Intake motor, Kraken X60 and 5:1','feed_r',2.4,8.8,15.5);M('m_top','Top shooter motor, Kraken X60','sh_top',2.4,8.8,12.4);M('m_bot','Bottom shooter motor, Kraken X60','sh_bot',2.4,-12.4,-8.8);
+M('m_feed','Intake motor, Kraken X60 and 9:1','feed_r',2.4,8.8,15.5);M('m_top','Top shooter motor, Kraken X60','sh_top',2.4,8.8,12.4);M('m_bot','Bottom shooter motor, Kraken X60','sh_bot',2.4,-12.4,-8.8);
 parts.chain={n:'Chain, #25',k:'belt',s:'belt',pl:'side',g:'deck',of:['spr1','spr2'],w0:-9.4,w1:-9.1,fine:true,d:0,t1:16,t2:16};
 for(const[i,r]of[['spr1','feed_r'],['spr2','in_r']])parts[i]={n:'Sprocket, 16T',k:'roller',s:'circle',pl:'side',g:'deck',u:parts[r].u,v:parts[r].v,d:1.28,w0:-9.4,w1:-9.1,fine:true};
 B('battery','Battery, where the 2025 robot has it','elec',-4.75,4.2,7.1,6.6,8.6,11.9,{g:'elec',c:'black',lb:13.35});

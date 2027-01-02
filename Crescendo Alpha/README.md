@@ -1,15 +1,31 @@
 # Crescendo alpha
 
-A 2024 test robot: picks a note off the carpet and shoots it into the speaker. As simple as possible, not competition legal. Stage: 2D sketch, waiting for the team's review.
+A 2024 test robot: picks a note off the carpet and shoots it into the speaker. As simple as possible, not competition legal. Stage: full 3D version, waiting for Travis's review. Nothing has been built yet.
+
+- 3D design: https://claude.ai/artifact/NKNtCNJGpgNZz251eGrzpm
+- Build guide with cut list and parts: https://claude.ai/artifact/BAjrrCSgqKcueueyU3seQV
+- 2D sketch, approved 2027-01-02: https://claude.ai/artifact/7XxKtK97pEG1AF5n4vvP8b#crescendo-alpha
 
 - `layout.js` has every number and writes `crescendo-alpha.json` (`node layout.js`). The JSON opens in the `robot-sketch` page.
 - Frame: the 2025 robot's drive base, which the team still has for prototyping. Travis wants every alpha robot built on it (2027-01-02).
-- No bumper on the intake end (Travis, 2027-01-02: alpha robots don't need bumpers). The other three stay in the sketch.
+- No bumper on the intake end (Travis, 2027-01-02: alpha robots don't need bumpers). The 3D version has none at all, because the post gussets sit on the outside of the side rails.
 - A 25 degree entry panel and a 52 degree ramp carry the note from the fixed intake to the shooter, which fires out of the opposite end. The sketch calls the intake end the front.
 - The ramp clears the swerve modules, which are 8.02 in tall. They are what now sets its height.
 - Two printed stands on the frame rail set the ramp angle. `node layout.js 50` redraws everything for another angle.
-- Three motors besides swerve: intake and feed together at 5:1, and one on each shooter shaft at 1:1.
+- Three motors besides swerve: intake and feed together at 9:1, and one on each shooter shaft at 1:1.
 - Every laser part has to fit 19.25 x 10.5 in. `layout.js` prints the smallest rectangle round each side plate.
+
+## The 3D version
+
+`python3 "3d/build_3d.py" <3D Builds project folder>` writes the custom parts and assemblies from `crescendo-alpha.json`. It needs `shapely`. Manufacturers' CAD is only in the 3D design itself.
+
+Changed from the sketch:
+
+- Intake gearbox is 9:1 (two 3:1 cartridges), not 5:1. REV says a single cartridge needs the Kraken shaft cut.
+- Four laser cut gussets hold the posts. The sketch's 1x2 braces had nothing to bolt to.
+- The feed roller is 1/4 in closer to the ramp and the front roller about 0.1 in up and out. The sketch page still shows the old places.
+
+Checks: every laser part fits 19.25 x 10.5 in unrotated. The only meaningful overlap in the model is the note squeezed by the feed wheels. Chain centers of 11.005 in match 104 links. Strength is a rough hand estimate, with no stress test. Wires and the laser's kerf are not in the model.
 
 ## Requested by Travis, 2027-01-02
 
@@ -21,7 +37,7 @@ Fixed intake that stays outside the robot. Mostly laser cut plywood, 3D prints, 
 - Exit speed assumes the note gets 60% of the wheel's surface speed.
 - 2024 size limits in the sketch are from memory. Starting with the intake past the frame is knowingly not legal.
 - Speaker and note sizes come from the 2024 game manual.
-- Bumpers: the 2025 STEP files have none. 1.5 to 6.5 in up and 3.5 in out is a guess. Only the one on the shooting end matters, for the distance to the speaker.
+- Bumpers in the sketch: the 2025 STEP files have none. 1.5 to 6.5 in up and 3.5 in out is a guess. Only the one on the shooting end matters, for the distance to the speaker.
 - Where the 2025 electronics sit on the belly pan. The files don't give their place, so 17 x 14.8 in of the pan is kept free up to 7 in.
 
 ## 2025 drive base, measured from the STEP export
