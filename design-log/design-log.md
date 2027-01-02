@@ -30,3 +30,9 @@
 | 2027-01-02 | Rapid React | Each back stop was a sleeve on one bolt sticking out of a plate | Hold a hard stop at both ends, and size it for the swing |
 | 2027-01-02 | Rapid React | The climb landing pushed straight at the intake's pivot, and aluminum arms were proposed to carry it | Keep the plates polycarbonate, let the bar push the intake around its pivot, and dampen the hit with the pivot motor |
 | 2027-01-02 | Rapid React | Found while fixing the stops: the new stop tube sat in the path of the roller motor at 12 degrees | Check every joint's whole travel after adding a part, not only the named positions |
+| 2027-01-02 | Crescendo Alpha | The first sketch used a new frame | Build alpha robots on the 2025 drive base, which the team has for prototyping |
+| 2027-01-02 | Crescendo Alpha | The note had to climb over a bumper at the intake, which made the ramp steep | Alpha robots don't need bumpers. Leave off the one that is in the way |
+| 2027-01-02 | Crescendo Alpha | The motors were Kraken X60s | Use NEO Vortex motors on alpha robots. The team has many of them |
+| 2027-01-02 | Crescendo Alpha | A MAXPlanetary drove the end of the long feed shaft | It is hard to mount there. Bolt the motor to the side plate and use a pulley or printed 10 DP gears |
+| 2027-01-02 | Crescendo Alpha | The ramp was split into two panels to fit the laser | Simple parts can be cut by hand, so the laser's size limit doesn't apply to them. Don't split them |
+| 2027-01-02 | Crescendo Alpha | A #25 chain joined the two intake rollers | Prefer belts over chain for things that rotate continuously |
