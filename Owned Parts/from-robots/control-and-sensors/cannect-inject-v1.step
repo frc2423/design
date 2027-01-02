@@ -7870,7 +7870,7 @@ DATA;
 #7855=APPLICATION_PROTOCOL_DEFINITION('international standard','ap242_managed_model_based_3d_engineering',2022,#7854);
 #7856=PRODUCT_CONTEXT('',#7854,'mechanical');
 #7857=PRODUCT_DEFINITION_CONTEXT('part definition',#7854,'design');
-#24=PRODUCT('CANnect Inject V2','CANnect Inject V2','',(#7856));
+#24=PRODUCT('CANnect Inject V1','CANnect Inject V1','',(#7856));
 #7858=PRODUCT_RELATED_PRODUCT_CATEGORY('part','',(#24));
 #7859=PRODUCT_DEFINITION_FORMATION_WITH_SPECIFIED_SOURCE('','',#24,.NOT_KNOWN.);
 #25=PRODUCT_DEFINITION('design','',#7859,#7857);
