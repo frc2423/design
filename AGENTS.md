@@ -9,8 +9,8 @@ For a redesign, recover the required behavior, interface dimensions and acceptan
 For each part, use the first option that meets the load, fit, weight, durability and service requirements. These are the team's available options, in order of preference.
 
 1. **Off-the-shelf parts we already own.** Check team inventory, available quantities and reusable assemblies before designing a custom part. Flag uncertain stock in the bill of materials (BOM).
-2. **3D-printed parts.** The team has extensive printing capacity. Default to printing custom parts when feasible. Choose material and print orientation for the loads, account for heat and creep, and test critical fits with a small sample. Specify fastener retention, print settings that affect strength and any required supports.
-3. **Laser-cut aluminum.** Use for flat parts that need more stiffness, load capacity or dimensional stability than a practical print can provide. Design around available sheet thicknesses and mark holes that need drilling, reaming or tapping.
+2. **3D-printed parts.** The team has extensive printing capacity. Default to printing custom parts when feasible. The filament for loaded parts is Onyx (PA6-CF). Choose material and print orientation for the loads, account for heat and creep, and test critical fits with a small sample. Specify fastener retention, print settings that affect strength and any required supports.
+3. **Laser-cut aluminum.** The team has no 3-axis metal machining, so custom metal parts are flat profiles cut from sheet. Holes can be drilled, tapped or countersunk from the flat face. Don't draw pockets, steps, holes in a plate's edge, or parts from bar or turned stock. Use for flat parts that need more stiffness, load capacity or dimensional stability than a practical print can provide. Design around available sheet thicknesses and mark holes that need drilling, reaming or tapping.
 4. **Laser-cut or CNC-routed polycarbonate.** Choose the process to suit the sheet and available equipment. For routed profiles, allow for cutter radius and tool access.
 
 Record the source or manufacturing method for each BOM item. If none of these options meets the requirements, identify the constraint and discuss it with the team before assuming access to another process.
@@ -23,7 +23,7 @@ These come from the team's design reviews. Each row in `design-log/design-log.md
 
 - Use WCP bearing blocks on every elevator, placed as on the 2025 robot. Fit the blocks the team already has first. Four older WCP-0199 blocks are on hand. They plug into the end of a 1/16 in wall tube and need a 1/4 in gap between tubes. WCP-0897 needs 1/2 in.
 - On the 2023 robot the team chose rope for the second stage, in a closed loop over a pulley at each end of the middle stage, like the 2025 elevator. Start from that on similar lifts.
-- Don't rely on a printed part alone to carry chain or rope load. Hold pulleys and axles on both sides, in metal plate. Give a mount that is pulled above its rail a long foot, with screws far apart, so that it can't tip.
+- Carry chain and rope load along flat laser-cut plate, with Onyx prints as blocks and spacers, and hold pulleys and axles on both sides. Keep the pulley low and over the middle of its rail, since a pull beside the rail twists a print apart between its layers. Start from the 2025 robot's rope pulley mounts. Give a mount that is pulled above its rail a long foot, with screws far apart, so that it can't tip.
 - Line the base of the lift up with the drivetrain's frame rails. Change the size of either one to get there.
 
 ### Joints
@@ -41,6 +41,7 @@ These come from the team's design reviews. Each row in `design-log/design-log.md
 
 ### Plates and parts
 
+- Choose the shop's method before the shape: flat laser-cut plate or an Onyx print. A stronger part that the team can't make is not a solution. (Travis, 2027-01-02)
 - Lightening ribs are 0.140 in to each side of the centerline between holes, so 0.280 in wide. See [Part Lighten defaults](#team-2471-part-lighten-defaults). Lighten after the design review, and check strength again afterward.
 - The team's choices of electronics, tube, shaft, gears and chain are in [Owned Parts](Owned%20Parts/README.md). The 2025 and 2026 robots have been stripped for parts, so ask before planning to use more from them.
 
@@ -145,7 +146,7 @@ A direct request from the team comes first, then this guide, then the skills. Sa
 | Axes and units | The 3D tools use millimeters with X to the right and +Y as the front. The 2D sketch uses inches with +X forward. | Keep the tools' axes inside a 3D Builds design made with them, and note it with the design. Convert at the Onshape handoff: robot X = design Y, and robot Y = −design X. Onshape and robot code stay +X forward, +Y left. |
 | Drivetrain | Generate an MK5n frame with `chassis.py`, 27 × 27 in by default. | In 3D Builds, use the adjustable copy in [Configurable Drivetrain](Configurable%20Drivetrain/README.md) instead, and attach robots to its `front_plus_y` frame to keep +Y as the front. In Onshape, start from 2423 Configurable Drivetrain. Compare the two before relying on shared positions. |
 | Part selection | Choose parts for the design, not for what is in stock. | Follow the team's priority order, starting with parts we already own. |
-| Custom part material | Aluminum for structural plates, cut on a router. | Default to 3D printing where it meets the requirements, then laser-cut aluminum, then polycarbonate. Keep the skills' warning against printing main pivots or parts whose failure drops an arm. Use metal for parts that carry chain or rope load. |
+| Custom part material | Aluminum for structural plates, cut on a router. | Default to 3D printing where it meets the requirements, then laser-cut aluminum, then polycarbonate. Keep the skills' warning against printing main pivots or parts whose failure drops an arm. Use flat laser-cut plate where chain or rope load is highest. No 3-axis metal machining. |
 | Lightening | 1/4 in ribs and a 1/2 in minimum wall, matched to Robot Lighten. | Use the Team 2471 Part Lighten defaults in this guide. Increase them where the load needs it. |
 | Stand-ins | Use manufacturer CAD from the start. | Simple envelopes are fine in Krayola and block CAD. Name each one `STAND-IN - part name`. Replace it before cutting any part that mounts to it. |
 | Bumper gap | 1/4 in on every side. | Use the offsets chosen in the drivetrain configuration, and check the fit. |

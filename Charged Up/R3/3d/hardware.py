@@ -33,9 +33,10 @@ def standin(name, title, head, L, shank=.19):
 disc = lambda d, a, b_: f"  sketch head_plan on xy({i(a)}) {{ round = circle(d: {i(d)}) }}\n  head = extrude(head_plan, {i(b_ - a)})\n"
 cone = lambda d, d2, t: f"  sketch head_plan on yz {{ half = polygon([[0, 0], [{i(d / 2)}, 0], [{i(d2 / 2)}, {i(t)}], [0, {i(t)}]]) }}\n  head = revolve(head_plan, axis: y)\n"
 standin("button_1500", "button head screw, #10-32 x 1-1/2 in", disc(.361, -.101, 0), 1.5)
-standin("socket_1750", "socket head screw, #10-32 x 1-3/4 in", disc(.312, -.19, 0), 1.75)
-def shoulder(name, title, L): standin(name, title, disc(.375, -.19, 0) + f"  sketch thread_plan on xy({i(L)}) {{ rod = circle(d: 0.19 inch) }}\n  thread = extrude(thread_plan, 0.375 inch)\n", L, .25)
-shoulder("shoulder_1250", "shoulder bolt, 1/4 x 1-1/4 in, #10-32", 1.25); shoulder("shoulder_1500", "shoulder bolt, 1/4 x 1-1/2 in, #10-32", 1.5)
+bought("shoulder_875", "STAND-IN - shoulder bolt, 1/4 x 7/8 in, #10-32 thread (WCP-0474)", "", f"  // rough: drawn to the standard's sizes, with no drive or thread\n  sketch shank_plan on xy {{ rod = circle(d: 0.248 inch) }}\n  shank = extrude(shank_plan, 0.875 inch)\n  sketch tip_plan on xy(0.875 inch) {{ tip = circle(d: 0.19 inch) }}\n  tip = extrude(tip_plan, 0.25 inch)\n{disc(.375, -.188, 0)}  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])")
+standin("button_1125", "button head screw, #10-32 x 1-1/8 in", disc(.361, -.101, 0), 1.125)
+standin("flat_1500", "flat head screw, #10-32 x 1-1/2 in", cone(.37, .19, .1), 1.5)
+standin("button_2250", "button head screw, #10-32 x 2-1/4 in", disc(.361, -.101, 0), 2.25)
 standin("flat_750", "flat head screw, #10-32 x 3/4 in", cone(.37, .19, .1), .75)
 standin("flat_1750", "flat head screw, #10-32 x 1-3/4 in", cone(.37, .19, .1), 1.75)
 standin("flat_500", "flat head screw, #10-32 x 1/2 in", cone(.37, .19, .1), .5)
@@ -47,9 +48,11 @@ ring("nylock", "STAND-IN - nylock nut, #10-32 (McMaster 90631A411)", .375, .18, 
 ring("nylock_440", "STAND-IN - nylock nut, #4-40", .25, .105, .143, True)
 ring("nylock_832", "STAND-IN - nylock nut, #8-32", .344, .156, .23, True)
 ring("washer", "STAND-IN - washer, #10", .438, .203, .04)
-ring("pulley_shim", "Spacer beside the rope pulley, 3/32 in", .375, .252, .09)
+ring("pulley_bearing", "STAND-IN - ball bearing, 1/4 x 1/2 x 3/16 in, in the rope pulley", .498, .252, .1875, False, "#b9bec4")
+ring("pulley_washer", "STAND-IN - washer, 1/4 x 3/8 x 1/32 in", .375, .252, .03)
 ring("rope_knot", "STAND-IN - stopper knot in the rope", .42, .23, .25, False, "#d8d2b8")
-bought("tension_screw", "STAND-IN - rope tension screw, 3/8-24, drilled for the rope", "", "  // rough: a cut down bolt with a hole through it, and no thread drawn\n  sketch screw_plan on xy { rod = circle(d: 0.375 inch) - circle(d: 0.19 inch) }\n  rod = extrude(screw_plan, 0.6 inch)\n  sketch head_plan on xy(-0.15 inch) { hex = ngon(6, across: 0.5625 inch) - circle(d: 0.19 inch) }\n  head = extrude(head_plan, 0.15 inch)\n  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])")
+part("pulley_tube", "Spacer between the pulley's bearings, Onyx", SOLID, "  sketch plan on xy { ring = circle(d: 0.375 inch) - circle(d: 0.26 inch) }\n  ring = extrude(plan, 0.188 inch)\n")
+part("rope_shim", "Slotted shim behind the rope's knot, 1/8 in aluminum", ALU, f"  // Slide in more of these to tighten the rope\n  sketch plan on xy {{ u = rect(0.5 inch, 0.7 inch) - slot(from: [0, 0], to: [0, 1 inch], width: 0.19 inch) }}\n  shim = extrude(plan, 0.125 inch)\n")
 ring("insert", "STAND-IN - heat-set insert, #10-32", .25, .18, .375, False, "#b08d3c")
 bought("end_screw", "Shaft end screw, #10-32 x 1/2 in (REV-21-2805)", "", "  // From the team's owned parts library. Its screw is .095 in off the file's origin\n  body = import(\"end_screw.step\")\n  frame seat = place(origin: [0.095 inch, 0, 0], z: [0, 0, -1], x: [1, 0, 0])", "#3a3d42")
 write("tube_plug_1x1.part", """partdown 3
@@ -64,15 +67,14 @@ part "Tube plug, 1 x 1 x 1/16 in (WCP-2066)" {
 }""")
 write("tube_block.part", """partdown 3
 part "Block inside a tube, so that screws can't crush it" {
-  // X runs along the tube and Y goes the way the screws go. Printed with clear holes, or machined with #10-32 threads
-  material "PA-CF nylon" (density: 1150 kg/m3)
+  // X runs along the tube and Y goes the way the screws go. Printed in Onyx, with clear holes
+  material "PA6-CF nylon" (density: 1200 kg/m3)
   color "#24272c"
-  made by print
-  or made by machine, material "6061-T6"
+  made by print(walls: 4, infill: 50)
   param length = 1.4 inch in 0.5..3 inch "Along the tube"
   param thick = 0.865 inch in 0.7..0.9 inch "Between the walls"
   param tall = 1.84 inch in 0.4..1.9 inch "Across"
-  param hole_d = 0.201 inch in 0.15..0.21 inch "Screw holes. 0.159 for threads"
+  param hole_d = 0.201 inch in 0.15..0.21 inch "Screw holes"
   param across: count = 0 in 0..1 "Holes in a row: 0 is along the tube, 1 is across it"
   param pitch = 0.5 inch in 0.25..1 inch "Between holes"
   param count: count = 3 in 1..3 "Holes"
@@ -94,8 +96,8 @@ def block_in(A, k, mid, along, face, **par): A.put(k, "tube_block.part", mid, z=
 SIDES = (("right", 1), ("left", -1))
 
 # Rail and tie of the middle stage, with the holes that miss the grid
-for side_, sg_ in SIDES: drilled(f"stage_rail_{side_}", "Middle stage rail, box tube with #10 hole grid", "xy", [(a - STAGE_END / 2, -sg_ * (XS - 11.6)) for a in LOW_SCREWS + (8.0, 8.5)] + [(a - STAGE_END / 2, -sg_ * (XH - 11.6)) for a in HIGH_SCREWS])
-drilled("stage_tie", "Middle stage tie, box tube with #10 hole grid", "xz", [(sg_ * XS, d_) for sg_ in (1, -1) for d_ in (-.5, .5)])
+for side_, sg_ in SIDES: drilled(f"stage_rail_{side_}", "Middle stage rail, box tube with #10 hole grid", "xy", [(a - STAGE_END / 2, -sg_ * (XS - 11.6)) for a in LOW_SCREWS + (5.35, 6.6, 8.0, 8.5)] + [(a - STAGE_END / 2, -sg_ * (XH - 11.6)) for a in HIGH_SCREWS + (28.5,)])
+drilled("stage_tie", "Middle stage tie, box tube with #10 hole grid", "xz", [(sg_ * XS, d_) for sg_ in (1, -1) for d_ in (-.65, .35)])
 write("carriage_rail_left.part", TUBE.replace("Box tube with #10 hole grid, 1/16 in wall", "Carriage rail, left, box tube with #10 hole grid").replace("  frame middle", """  // Openings in the inner wall for the claw's wires: in beside the tie, and out at the wrist's axis. Line both with grommets
   sketch wire_plan on xz(0.6 inch) { 
     entry = slot(from: [%s, 0.1 inch], to: [%s, 0.45 inch], width: 0.5 inch)
@@ -128,16 +130,16 @@ def hw_mast(A):
         for nm, y0, z in (("front", 3.5, 5.75), ("rear", -3.5, 9.25)):
             block_in(A, f"block_{nm}_tie_{side}", (sg * 13.1, y0, z), Z1, X1, tall=i(.48))
             screws(A, "button_500", [(sg * 12.0, y0 + .5, z + d_) for d_ in (-.5, .5)], neg(Y1))
-        # Top chain axle and the bearing block under it share a tapped block inside the rail
-        block_in(A, f"block_top_{side}", onrail(sg * 13.1, BLOCK_TOP, 0), ALv, X1, across="1", length=i(.9), hole_d=i(.159))
+        # Top chain axle and the bearing block under it share a tapped tube plug inside the rail
+        A.put(f"block_top_{side}", "tube_plug.part", onrail(sg * 13.1, BLOCK_TOP - .125, 0), z=V(Nv), x=V(X1))
         screws(A, "socket_750", [onrail(xo, BLOCK_TOP, q_) for q_ in (-.5, 0, .5)] + [onrail(xo, a, 0) for a in (26.75, 27.75)], xin)
         screws(A, "socket_500", [onrail(sg * (12.6 - .188), BLOCK_TOP, q_) for q_ in (-.5, 0, .5)], sx)
         strip(A, f"strip_axle_{side}", onrail(xs, 27.25, 0), ALv, sx, 1.75)
         for a in (28.0, 30.0):
             screw(A, "socket_500", onrail(xo, a, -1.35), xin); A.put(f"insert_axle_{n(a)}_{side}", "insert.part", onrail(sg * 13.6, a, -1.35), z=V(xin), x=V(Y1))
         strip(A, f"strip_rope_{side}", onrail(sg * 13.1, 26.75, .6875), ALv, Nv, 3.5)
-        screws(A, "socket_1500", [onrail(sg * 13.1, a, 2.25) for a in ARM_SCREWS], neg(Nv))
-        for k_, a, d_ in (("low", 26.95, -1), ("high", 28.05, 1)): A.put(f"rope_knot_{k_}_{side}", "rope_knot.part", onrail(sg * ROPE_X, a, STRAND[0]), z=V(mul(ALv, d_)), x=V(X1))
+        screws(A, "button_2250", [onrail(sg * 13.1, a, ROPE_TOP) for a in ARM_SCREWS], neg(Nv))
+        for k_, a, d_ in (("low", 26.95, -1), ("high", 28.05, 1)): A.put(f"rope_knot_{k_}_{side}", "rope_knot.part", onrail(sg * STRAND[1], a, ROPE_P), z=V(mul(ALv, d_)), x=V(X1))
         # Ground intake pivot plates. The head side is the outside on the right, and the inside on both
         screws(A, "socket_750", [(sg * 5.5, y, z) for y, z in PIVOT_SCREWS], sx)
         screws(A, "socket_1500", [(sg * 6.0, 3.0, z) for z in (5.25, 6.25)], Y1)
@@ -169,19 +171,21 @@ def hw_stage(A):
         screws(A, "socket_750", [onrail(sg * (12.1 + .188), BLOCK_LOW, q_) for q_ in (-.5, 0, .5)], xin)
         strip(A, f"strip_block_{side}", onrail(sg * 11.7875, BLOCK_LOW, 0), Nv, sx, 1.75)
         for a in (29.25, 29.75): screw(A, "button_375", onrail(sg * 11.6, a, -1), Nv)
-        strip(A, f"strip_rope_low_{side}", onrail(sg * XS, 5.0, .6875), ALv, Nv, 4.5)
+        strip(A, f"strip_rope_low_a_{side}", onrail(sg * XS, 4.35, .6875), ALv, Nv, 2.5); strip(A, f"strip_rope_low_b_{side}", onrail(sg * XS, 6.6, .6875), ALv, Nv, 1.5)
         screws(A, "socket_2500", [onrail(sg * XS, a, 2.8) for a in LOW_SCREWS[:2]], neg(Nv))
-        screw(A, "socket_750", onrail(sg * XS, LOW_SCREWS[2], 1.5), neg(Nv))
-        block_in(A, f"block_tie_{side}", onrail(sg * XS, TA, 2.3), X1, Nv, across="1", count="2", pitch=i(1), length=i(.6))
-        strip(A, f"strip_rope_high_{side}", onrail(sg * XH, 25.5, .6875), ALv, Nv, 4.5)
-        screws(A, "socket_750", [onrail(sg * XH, a, 1.5) for a in HIGH_SCREWS], neg(Nv))
-        screw(A, "socket_1000", onrail(sg * 11.6, 29.25, 1.5), neg(Nv)); screw(A, "button_375", onrail(sg * 11.6, 29.75, 1), neg(Nv))
+        screw(A, "socket_1000", onrail(sg * XS, LOW_SCREWS[2], 1.5), neg(Nv))
+        block_in(A, f"block_tie_{side}", onrail(sg * XS, TA - .15, 2.3), X1, Nv, tall=i(1.5), across="1", count="2", pitch=i(1), length=i(.6))
+        strip(A, f"strip_rope_high_{side}", onrail(sg * XH, 27.5, .6875), ALv, Nv, 2.75)
+        screws(A, "socket_1000", [onrail(sg * XH, a, 1.5) for a in HIGH_SCREWS], neg(Nv))
         strip(A, f"strip_chain_{side}", onrail(sg * XS, 8.0, -.6875), ALv, Nv, 1.25)
         screws(A, "socket_1000", [onrail(sg * XS, a, -1.5) for a in (8.0, 8.5)], Nv)
-        for e, a, far, bolt, L in (("low", ROPE_A, ROPE_A - .89, "shoulder_1500", "socket_1750"), ("high", ROPE_B, ROPE_B + .89, "shoulder_1250", "socket_1500")):
-            A.put(f"pulley_bolt_{e}_{side}", f"{bolt}.part", onrail(sg * 10.25, a, ROPE_P), z=V(sx), x=V(Y1))
-            for w, x in (("in", 10.5), ("out", 11.16)): A.put(f"pulley_shim_{w}_{e}_{side}", "pulley_shim.part", onrail(sg * x, a, ROPE_P), z=V(sx), x=V(Y1))
-            screws(A, L, [onrail(sg * 10.25, far, q_) for q_ in (2.15, 2.85)], sx)
+        for e, a, stack, pair, flats in (("low", ROPE_A, LOW_STACK, LOW_PAIR, LOW_FLATS), ("high", ROPE_B, HIGH_STACK, HIGH_PAIR, HIGH_FLATS)):
+            A.put(f"pulley_bolt_{e}_{side}", "shoulder_875.part", onrail(sg * ROPE_X, a, PLATE_P[3]), z=V(neg(Nv)), x=V(X1))
+            for w, p_ in (("a", PLATE_P[1] + .0305), ("b", PLATE_P[2] - .0305 - .1875)): A.put(f"pulley_bearing_{w}_{e}_{side}", "pulley_bearing.part", onrail(sg * ROPE_X, a, p_), z=V(Nv), x=V(X1))
+            for w, p_ in (("a", PLATE_P[1]), ("b", PLATE_P[2] - .03)): A.put(f"pulley_washer_{w}_{e}_{side}", "pulley_washer.part", onrail(sg * ROPE_X, a, p_), z=V(Nv), x=V(X1))
+            A.put(f"pulley_tube_{e}_{side}", "pulley_tube.part", onrail(sg * ROPE_X, a, PLATE_P[1] + .2185), z=V(Nv), x=V(X1))
+            screw(A, "button_1125", onrail(sg * pair[0], pair[1], PLATE_P[3]), neg(Nv))
+            screw(A, "socket_2500", onrail(sg * stack[0], stack[1], PLATE_P[3]), neg(Nv)); screws(A, "flat_1500", [onrail(sg * x, a_, PLATE_P[1]) for x, a_ in flats], neg(Nv))
 
 # ---- Carriage
 def hw_carriage(A):
@@ -189,11 +193,11 @@ def hw_carriage(A):
         sx = (sg, 0, 0); xin = (-sg, 0, 0)
         for a in (1.75, 2.25):
             for d_ in (1, -1): screw(A, "button_375", onrail(sg * CX, a, d_), mul(Nv, -d_))
-        for w, q_ in (("a", -.5), ("b", .5)): strip(A, f"strip_rope_{w}_{side}", onrail(sg * 10.1625, 6.25, q_), ALv, sx, 3.75)
-        screws(A, "socket_750", [onrail(sg * 9.475, a, q_) for a in SIDE_SCREWS for q_ in (-.5, .5)] + [onrail(sg * 9.475, a, STRAND[1]) for a in (7.15, 8.15)], sx)
-        A.put(f"tension_screw_{side}", "tension_screw.part", onrail(sg * ROPE_X, 7.3, STRAND[1]), z=V(neg(ALv)), x=V(X1))
-        A.put(f"rope_knot_return_{side}", "rope_knot.part", onrail(sg * ROPE_X, 7.45, STRAND[1]), z=V(ALv), x=V(X1))
-        A.put(f"rope_knot_lift_{side}", "rope_knot.part", onrail(sg * ROPE_X, 8.0, STRAND[1]), z=V(neg(ALv)), x=V(X1))
+        strip(A, f"strip_rope_{side}", onrail(sg * CX, 6.75, .6875), ALv, Nv, 3.5)
+        screws(A, "button_2250", [onrail(sg * CX, a, ROPE_TOP) for a in LUG_SCREWS[2:]], neg(Nv)); screws(A, "socket_1000", [onrail(sg * CX, a, 1.5) for a in LUG_SCREWS[:2]], neg(Nv))
+        A.put(f"rope_shim_{side}", "rope_shim.part", onrail(sg * STRAND[0], LUG[1], ROPE_P), z=V(ALv), x=V(X1))
+        A.put(f"rope_knot_return_{side}", "rope_knot.part", onrail(sg * STRAND[0], LUG[1] + .125, ROPE_P), z=V(ALv), x=V(X1))
+        A.put(f"rope_knot_lift_{side}", "rope_knot.part", onrail(sg * STRAND[0], LUG[2], ROPE_P), z=V(neg(ALv)), x=V(X1))
         screws(A, "button_1500", [onrail(sg * 10.85, TIE + d_, 0) for d_ in (-.5, 0, .5)], xin)
         block_in(A, f"block_tie_{side}", onrail(sg * CX, TIE, 0), ALv, X1)
         screws(A, "button_500", [onrail(sg * 9.25, TIE + d_, -.5) for d_ in (-.5, .5)], Nv)
