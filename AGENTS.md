@@ -32,6 +32,8 @@ These come from the team's design reviews. Each row in `design-log/design-log.md
 
 - Join plates to tube with nut strip first, then tube plugs. Avoid small aluminum angles.
 - Put a tube plug in the end of a post, and use at least two rows of screws side by side, so that the joint can't pivot.
+- Don't leave tall posts standing on their own. Add gussets at their feet, and cross tubes or a brace plate between them for stiffness. Check that the battery still comes out.
+- Keep small mounts light. Use printed parts, nut strip or tube plugs before adding another tube across the robot.
 - Model the holes, screws, nut strip and plugs for every attached part, and recheck the hole grid after a tube changes length.
 
 ### Intakes and claws
@@ -39,7 +41,18 @@ These come from the team's design reviews. Each row in `design-log/design-log.md
 - Use regular 3 in compliant wheels. The team has shown that they work.
 - Keep ground intakes light and simple: one polycarbonate roller, with a bash bar in front to take impacts, like the 2026 robot.
 - Make intake plates that go outside the robot from solid 1/4 in polycarbonate. Don't lighten them.
+- Where an intake takes a hit, let the hit push it around its pivot, and use the pivot motor to dampen it. Avoid hits that point straight at the pivot, because they buckle the plates. Keep the plates polycarbonate instead of adding aluminum arms, and check them for buckling. On the 2022 robot a printed rib on each plate was needed to pass.
 - Bolt arms and intakes to the standard REV MAXSpline shaft collars (REV-21-2581). Leave the plates open at the back, so that they come off with the shaft in place.
+
+### Shooters
+
+- Use the same side plate on both sides where possible, so that the shooter can take a motor on each side.
+- Put motors on the inside of the plates, where they are protected.
+
+### Climbers and hard stops
+
+- Don't trust a hard stop on a single bolt that sticks out of a plate. Hold each stop at both ends, and size it for the robot swinging, not only hanging still.
+- Put climb speed ahead of a softer landing, as long as the parts that take the hit still pass their strength check.
 
 ### Plates and parts
 
@@ -53,7 +66,7 @@ These come from the team's design reviews. Each row in `design-log/design-log.md
 - When a design is liked, keep its layout and add a separate mechanism for the missing job. Don't replace what works.
 - When a second mechanism picks up a game piece, let it hand the piece to the main claw, so that one mechanism scores.
 - Look at the team's 2025 and 2026 robots for a proven version before designing a new mechanism.
-- Show the 2D sketch and wait for approval before building in 3D.
+- Show the 2D sketch and wait for approval before building in 3D. Include a position for each step of picking up, shooting and climbing.
 - Check moving mechanisms at every height and angle again after adding screws, brackets or wires.
 
 ## Start with the mechanism

@@ -1,0 +1,1835 @@
+{
+ "name": "Rapid React robot",
+ "robot": {
+  "l": 28,
+  "w": 27,
+  "bt": 3.5,
+  "bz": [
+   1,
+   6
+  ],
+  "bumper": true,
+  "rz": 1.75,
+  "swerve": "mk5n",
+  "per": 120,
+  "height": 66,
+  "start": 52,
+  "reach": 16,
+  "weight": 125,
+  "src": "2022 manual: R103 to R105, G106 (66 in only in the hangar zone), G107"
+ },
+ "groups": {
+  "elec": {
+   "n": "Electronics",
+   "o": 1,
+   "up": ""
+  },
+  "tele": {
+   "n": "Telescope, hook stage",
+   "o": 1,
+   "up": "",
+   "j": {
+    "t": "slide",
+    "pl": "side",
+    "u": 3.5,
+    "v": 30,
+    "min": 0,
+    "max": 27.1,
+    "a": 90
+   }
+  },
+  "mid": {
+   "n": "Telescope, middle stage",
+   "o": 2,
+   "up": "",
+   "j": {
+    "t": "slide",
+    "pl": "side",
+    "u": 3.5,
+    "v": 20,
+    "min": 0,
+    "max": 13.55,
+    "a": 90,
+    "with": "tele",
+    "x": 0.5
+   }
+  },
+  "arm": {
+   "n": "Tipping arm",
+   "o": 3,
+   "up": "",
+   "j": {
+    "t": "pivot",
+    "pl": "side",
+    "u": -4.5,
+    "v": 9.5,
+    "min": -6,
+    "max": 32.04
+   }
+  },
+  "intake": {
+   "n": "Intake",
+   "o": 4,
+   "up": "",
+   "j": {
+    "t": "pivot",
+    "pl": "side",
+    "u": -11.6,
+    "v": 7.38,
+    "min": 0,
+    "max": 78
+   }
+  }
+ },
+ "parts": {
+  "battery": {
+   "n": "Battery",
+   "k": "elec",
+   "s": "box",
+   "pl": "side",
+   "g": "",
+   "w0": -3.55,
+   "w1": 3.55,
+   "u": 11.4,
+   "v": 5.3,
+   "a": 3,
+   "b": 6.6,
+   "r": 0
+  },
+  "t_out": {
+   "n": "2 in tube, 25 long",
+   "k": "frame",
+   "s": "box",
+   "pl": "side",
+   "g": "",
+   "w0": 8,
+   "w1": 10,
+   "u": 3.5,
+   "v": 16,
+   "a": 2,
+   "b": 25,
+   "r": 0,
+   "mir": true
+  },
+  "t_mid": {
+   "n": "1.5 in tube, 25 long",
+   "k": "frame",
+   "s": "box",
+   "pl": "side",
+   "g": "mid",
+   "w0": 8.25,
+   "w1": 9.75,
+   "u": 3.5,
+   "v": 17.2,
+   "a": 1.5,
+   "b": 25,
+   "r": 0,
+   "mir": true
+  },
+  "t_in": {
+   "n": "1 in tube, 29 long",
+   "k": "frame",
+   "s": "box",
+   "pl": "side",
+   "g": "tele",
+   "w0": 8.5,
+   "w1": 9.5,
+   "u": 3.5,
+   "v": 21,
+   "a": 1,
+   "b": 29,
+   "r": 0,
+   "mir": true
+  },
+  "t_hook": {
+   "n": "Telescope hook",
+   "k": "plate",
+   "s": "poly",
+   "pl": "side",
+   "g": "tele",
+   "w0": 8.38,
+   "w1": 9.62,
+   "pts": [
+    [
+     4,
+     32.5
+    ],
+    [
+     4,
+     37.1
+    ],
+    [
+     3.54,
+     37.6
+    ],
+    [
+     3.14,
+     37.6
+    ],
+    [
+     1.15,
+     34.33
+    ],
+    [
+     1.474,
+     34.059
+    ],
+    [
+     1.673,
+     34.234
+    ],
+    [
+     1.915,
+     34.34
+    ],
+    [
+     2.178,
+     34.369
+    ],
+    [
+     2.438,
+     34.318
+    ],
+    [
+     2.67,
+     34.19
+    ],
+    [
+     2.853,
+     33.999
+    ],
+    [
+     2.97,
+     33.762
+    ],
+    [
+     3.01,
+     33.5
+    ],
+    [
+     3.01,
+     32.5
+    ]
+   ],
+   "mir": true
+  },
+  "a_post": {
+   "n": "Tipping arm, 1x1 tube",
+   "k": "frame",
+   "s": "bar",
+   "pl": "side",
+   "g": "arm",
+   "w0": 10.75,
+   "w1": 11.75,
+   "u": -3.186,
+   "v": 9.148,
+   "u2": 4.231,
+   "v2": 36.792,
+   "t": 1,
+   "mir": true
+  },
+  "a_hook": {
+   "n": "Tipping arm hook",
+   "k": "plate",
+   "s": "poly",
+   "pl": "side",
+   "g": "arm",
+   "w0": 10.63,
+   "w1": 11.87,
+   "pts": [
+    [
+     3.677,
+     32.799
+    ],
+    [
+     4.869,
+     37.242
+    ],
+    [
+     4.555,
+     37.844
+    ],
+    [
+     4.168,
+     37.948
+    ],
+    [
+     1.399,
+     35.305
+    ],
+    [
+     1.641,
+     34.96
+    ],
+    [
+     1.879,
+     35.077
+    ],
+    [
+     2.14,
+     35.117
+    ],
+    [
+     2.402,
+     35.077
+    ],
+    [
+     2.639,
+     34.959
+    ],
+    [
+     2.83,
+     34.776
+    ],
+    [
+     2.958,
+     34.544
+    ],
+    [
+     3.009,
+     34.285
+    ],
+    [
+     2.98,
+     34.021
+    ],
+    [
+     2.721,
+     33.056
+    ]
+   ],
+   "mir": true
+  },
+  "a_hub": {
+   "n": "Pivot hub",
+   "k": "plate",
+   "s": "circle",
+   "pl": "side",
+   "g": "arm",
+   "w0": 10.5,
+   "w1": 12,
+   "u": -4.5,
+   "v": 9.5,
+   "d": 3.4,
+   "mir": true
+  },
+  "a_axle": {
+   "n": "Pivot axle",
+   "k": "shaft",
+   "s": "circle",
+   "pl": "side",
+   "g": "",
+   "w0": 10.1,
+   "w1": 12.5,
+   "u": -4.5,
+   "v": 9.5,
+   "d": 0.5,
+   "mir": true
+  },
+  "stop": {
+   "n": "Stop tube, 2x1, held at both ends",
+   "k": "frame",
+   "s": "bar",
+   "pl": "side",
+   "g": "",
+   "w0": 9.35,
+   "w1": 12.25,
+   "u": -6.15,
+   "v": 15.27,
+   "u2": -6.74,
+   "v2": 17.18,
+   "t": 1,
+   "mir": true
+  },
+  "tower": {
+   "n": "Arm tower plate",
+   "k": "plate",
+   "s": "poly",
+   "pl": "side",
+   "g": "",
+   "w0": 12.25,
+   "w1": 12.5,
+   "pts": [
+    [
+     -6.1,
+     3.8
+    ],
+    [
+     -1.5,
+     3.8
+    ],
+    [
+     -3,
+     10.5
+    ],
+    [
+     -5.2,
+     13
+    ],
+    [
+     -6.136532181647077,
+     17.381798213989807
+    ],
+    [
+     -6.7365321816470765,
+     17.78179821398981
+    ],
+    [
+     -7.336532181647076,
+     17.381798213989807
+    ],
+    [
+     -8.9,
+     17.2
+    ]
+   ],
+   "mir": true
+  },
+  "tower2": {
+   "n": "Arm inner plate",
+   "k": "plate",
+   "s": "poly",
+   "pl": "side",
+   "g": "",
+   "w0": 10.1,
+   "w1": 10.35,
+   "pts": [
+    [
+     -6.1,
+     3.8
+    ],
+    [
+     -1.5,
+     3.8
+    ],
+    [
+     -3.3,
+     10.7
+    ],
+    [
+     -5.7,
+     10.7
+    ]
+   ],
+   "mir": true
+  },
+  "winch": {
+   "n": "Winch, 9:1",
+   "k": "motor",
+   "s": "circle",
+   "pl": "side",
+   "g": "",
+   "w0": 0.5,
+   "w1": 7.9,
+   "u": 3.5,
+   "v": 4.6,
+   "d": 2.5,
+   "mir": true
+  },
+  "i_roll": {
+   "n": "Intake roller, 2 in tube",
+   "k": "roller",
+   "s": "circle",
+   "pl": "side",
+   "g": "intake",
+   "w0": -12.2,
+   "w1": 12.2,
+   "u": -12.025,
+   "v": 21.5,
+   "d": 2,
+   "trace": true
+  },
+  "i_roll2": {
+   "n": "Upper roller, 3 in wheels",
+   "k": "roller",
+   "s": "circle",
+   "pl": "side",
+   "g": "intake",
+   "w0": -7,
+   "w1": 7,
+   "u": -5.258,
+   "v": 16.6,
+   "d": 3
+  },
+  "i_bar": {
+   "n": "Crash bar, 2x1",
+   "k": "frame",
+   "s": "bar",
+   "pl": "side",
+   "g": "intake",
+   "w0": -12.9,
+   "w1": 12.9,
+   "u": -8.31,
+   "v": 23.261,
+   "u2": -10.37,
+   "v2": 23.334,
+   "t": 1
+  },
+  "i_side": {
+   "n": "Intake side plate",
+   "k": "poly",
+   "s": "plate",
+   "pl": "side",
+   "g": "intake",
+   "w0": 12.95,
+   "w1": 13.2,
+   "of": [
+    "i_roll",
+    "i_bar0",
+    "i_pivot"
+   ],
+   "m": 0.45,
+   "mir": true
+  },
+  "i_bar0": {
+   "n": "Crash bar screws",
+   "k": "guide",
+   "s": "circle",
+   "pl": "side",
+   "g": "intake",
+   "w0": 12.95,
+   "w1": 13.2,
+   "u": -9.34,
+   "v": 23.298,
+   "d": 1.6,
+   "mir": true
+  },
+  "i_up": {
+   "n": "Stow stop, backup for the hit",
+   "k": "printed",
+   "s": "poly",
+   "pl": "side",
+   "g": "",
+   "w0": 12.25,
+   "w1": 13.3,
+   "pts": [
+    [
+     -8.8,
+     17
+    ],
+    [
+     -7.72,
+     17
+    ],
+    [
+     -7.72,
+     18.8
+    ],
+    [
+     -8.66,
+     18.8
+    ]
+   ],
+   "mir": true
+  },
+  "i_pad": {
+   "n": "Down stop, rests on the bumper",
+   "k": "printed",
+   "s": "poly",
+   "pl": "side",
+   "g": "intake",
+   "w0": 12.6,
+   "w1": 13.5,
+   "pts": [
+    [
+     -13.774,
+     11.212
+    ],
+    [
+     -13.421,
+     9.549
+    ],
+    [
+     -12.54,
+     9.736
+    ],
+    [
+     -12.747,
+     11.43
+    ]
+   ],
+   "mir": true
+  },
+  "i_arm2": {
+   "n": "Upper roller plate",
+   "k": "poly",
+   "s": "plate",
+   "pl": "side",
+   "g": "intake",
+   "w0": 7.1,
+   "w1": 7.35,
+   "of": [
+    "i_roll",
+    "i_bar1",
+    "i_roll2b"
+   ],
+   "m": 0.3,
+   "mir": true
+  },
+  "i_bar1": {
+   "n": "Crash bar screws, inner",
+   "k": "guide",
+   "s": "circle",
+   "pl": "side",
+   "g": "intake",
+   "w0": 7.1,
+   "w1": 7.35,
+   "u": -9.34,
+   "v": 23.298,
+   "d": 1.6,
+   "mir": true
+  },
+  "i_roll2b": {
+   "n": "Upper roller bearing",
+   "k": "guide",
+   "s": "circle",
+   "pl": "side",
+   "g": "intake",
+   "w0": 7.1,
+   "w1": 7.35,
+   "u": -5.258,
+   "v": 16.6,
+   "d": 1.13,
+   "mir": true
+  },
+  "i_pivot": {
+   "n": "Intake pivot, MAXSpline",
+   "k": "shaft",
+   "s": "circle",
+   "pl": "side",
+   "g": "intake",
+   "w0": -13.2,
+   "w1": 13.2,
+   "u": -11.6,
+   "v": 7.38,
+   "d": 1.38
+  },
+  "i_motor": {
+   "n": "Intake pivot motor and MAXPlanetary",
+   "k": "motor",
+   "s": "circle",
+   "pl": "side",
+   "g": "",
+   "w0": 0.2,
+   "w1": 6.3,
+   "u": -9,
+   "v": 3.3,
+   "d": 2.5
+  },
+  "i_rmotor": {
+   "n": "Intake roller motor",
+   "k": "motor",
+   "s": "circle",
+   "pl": "side",
+   "g": "intake",
+   "w0": 7.4,
+   "w1": 10,
+   "u": -5.5,
+   "v": 19.565,
+   "d": 2.2
+  },
+  "floor0": {
+   "n": "Floor roller, 2 in flex wheels",
+   "k": "roller",
+   "s": "circle",
+   "pl": "side",
+   "g": "",
+   "w0": -9,
+   "w1": 9,
+   "u": -9.5,
+   "v": 7.5,
+   "d": 2
+  },
+  "floor1": {
+   "n": "Floor roller, 2 in flex wheels",
+   "k": "roller",
+   "s": "circle",
+   "pl": "side",
+   "g": "",
+   "w0": -9,
+   "w1": 9,
+   "u": -4.9,
+   "v": 7.5,
+   "d": 2
+  },
+  "feed": {
+   "n": "Feed wheels, 4 in",
+   "k": "roller",
+   "s": "circle",
+   "pl": "side",
+   "g": "",
+   "w0": -4,
+   "w1": 4,
+   "u": -1,
+   "v": 18.75,
+   "d": 4
+  },
+  "fly": {
+   "n": "Flywheel, 4 in",
+   "k": "roller",
+   "s": "circle",
+   "pl": "side",
+   "g": "",
+   "w0": -4,
+   "w1": 4,
+   "u": 11.5,
+   "v": 23.45,
+   "d": 4
+  },
+  "ramp": {
+   "n": "Ball ramp",
+   "k": "printed",
+   "s": "poly",
+   "pl": "side",
+   "g": "",
+   "w0": -5.25,
+   "w1": 5.25,
+   "pts": [
+    [
+     -1,
+     8.25
+    ],
+    [
+     0.643,
+     8.379
+    ],
+    [
+     2.245,
+     8.764
+    ],
+    [
+     3.767,
+     9.394
+    ],
+    [
+     5.172,
+     10.255
+    ],
+    [
+     6.425,
+     11.325
+    ],
+    [
+     7.495,
+     12.578
+    ],
+    [
+     8.356,
+     13.983
+    ],
+    [
+     8.986,
+     15.505
+    ],
+    [
+     9.371,
+     17.107
+    ],
+    [
+     9.5,
+     18.75
+    ],
+    [
+     9.7,
+     18.75
+    ],
+    [
+     9.568,
+     17.076
+    ],
+    [
+     9.176,
+     15.444
+    ],
+    [
+     8.534,
+     13.892
+    ],
+    [
+     7.656,
+     12.461
+    ],
+    [
+     6.566,
+     11.184
+    ],
+    [
+     5.289,
+     10.094
+    ],
+    [
+     3.858,
+     9.216
+    ],
+    [
+     2.306,
+     8.574
+    ],
+    [
+     0.674,
+     8.182
+    ],
+    [
+     -1,
+     8.05
+    ]
+   ]
+  },
+  "front": {
+   "n": "Front wall",
+   "k": "poly",
+   "s": "box",
+   "pl": "side",
+   "g": "",
+   "w0": -5.25,
+   "w1": 5.25,
+   "u": 9.6,
+   "v": 19.85,
+   "a": 0.2,
+   "b": 2.2,
+   "r": 0
+  },
+  "hood": {
+   "n": "Hood",
+   "k": "poly",
+   "s": "poly",
+   "pl": "side",
+   "g": "",
+   "w0": -5.25,
+   "w1": 5.25,
+   "pts": [
+    [
+     1,
+     23.45
+    ],
+    [
+     1.005,
+     23.78
+    ],
+    [
+     1.021,
+     24.109
+    ],
+    [
+     1.047,
+     24.438
+    ],
+    [
+     1.083,
+     24.766
+    ],
+    [
+     1.129,
+     25.093
+    ],
+    [
+     1.186,
+     25.418
+    ],
+    [
+     1.253,
+     25.741
+    ],
+    [
+     1.33,
+     26.061
+    ],
+    [
+     1.417,
+     26.379
+    ],
+    [
+     1.514,
+     26.695
+    ],
+    [
+     1.324,
+     26.756
+    ],
+    [
+     1.225,
+     26.435
+    ],
+    [
+     1.136,
+     26.111
+    ],
+    [
+     1.058,
+     25.784
+    ],
+    [
+     0.99,
+     25.455
+    ],
+    [
+     0.932,
+     25.124
+    ],
+    [
+     0.884,
+     24.791
+    ],
+    [
+     0.847,
+     24.457
+    ],
+    [
+     0.821,
+     24.122
+    ],
+    [
+     0.805,
+     23.786
+    ],
+    [
+     0.8,
+     23.45
+    ],
+    [
+     0.8,
+     21.05
+    ],
+    [
+     1,
+     21.05
+    ]
+   ]
+  },
+  "splate": {
+   "n": "Shooter side plate",
+   "k": "plate",
+   "s": "poly",
+   "pl": "side",
+   "g": "",
+   "w0": 5.25,
+   "w1": 5.5,
+   "pts": [
+    [
+     -2.4,
+     19.55
+    ],
+    [
+     -2.4,
+     16.75
+    ],
+    [
+     -1.5,
+     7.85
+    ],
+    [
+     2,
+     3.8
+    ],
+    [
+     10,
+     3.8
+    ],
+    [
+     13.3,
+     9.5
+    ],
+    [
+     13.3,
+     24.45
+    ],
+    [
+     11.5,
+     25.05
+    ],
+    [
+     2.5,
+     28.049999999999997
+    ],
+    [
+     0.3,
+     28.049999999999997
+    ],
+    [
+     0.3,
+     19.95
+    ]
+   ],
+   "mir": true
+  },
+  "smotor": {
+   "n": "Flywheel motors, one a side",
+   "k": "motor",
+   "s": "circle",
+   "pl": "side",
+   "g": "",
+   "w0": 2.3,
+   "w1": 5.25,
+   "u": 11.12,
+   "v": 17.69,
+   "d": 2.36,
+   "mir": true
+  },
+  "fmotor": {
+   "n": "Feed and floor motor",
+   "k": "motor",
+   "s": "circle",
+   "pl": "side",
+   "g": "",
+   "w0": -9.1,
+   "w1": -5.6,
+   "u": 6.2,
+   "v": 11.5,
+   "d": 2.36
+  },
+  "c1_touch": {
+   "n": "First cargo",
+   "k": "piece",
+   "s": "circle",
+   "pl": "side",
+   "g": "",
+   "w0": -4.75,
+   "w1": 4.75,
+   "u": -28.1,
+   "v": 4.75,
+   "d": 9.5,
+   "ball": true,
+   "in": [
+    "touch"
+   ]
+  },
+  "c1_over": {
+   "n": "First cargo",
+   "k": "piece",
+   "s": "circle",
+   "pl": "side",
+   "g": "",
+   "w0": -4.75,
+   "w1": 4.75,
+   "u": -20.6,
+   "v": 9.9,
+   "d": 9.5,
+   "ball": true,
+   "in": [
+    "over"
+   ]
+  },
+  "c1_floor": {
+   "n": "First cargo",
+   "k": "piece",
+   "s": "circle",
+   "pl": "side",
+   "g": "",
+   "w0": -4.75,
+   "w1": 4.75,
+   "u": -1.3,
+   "v": 12.55,
+   "d": 9.5,
+   "ball": true,
+   "in": [
+    "floor"
+   ]
+  },
+  "c1_down": {
+   "n": "First cargo",
+   "k": "piece",
+   "s": "circle",
+   "pl": "side",
+   "g": "",
+   "w0": -4.75,
+   "w1": 4.75,
+   "u": 5.25,
+   "v": 19.95,
+   "d": 9.5,
+   "ball": true,
+   "in": [
+    "down"
+   ]
+  },
+  "c2_down": {
+   "n": "Second cargo",
+   "k": "piece",
+   "s": "circle",
+   "pl": "side",
+   "g": "",
+   "w0": -4.75,
+   "w1": 4.75,
+   "u": -28.1,
+   "v": 4.75,
+   "d": 9.5,
+   "ball": true,
+   "in": [
+    "down"
+   ]
+  },
+  "c1_ready": {
+   "n": "First cargo",
+   "k": "piece",
+   "s": "circle",
+   "pl": "side",
+   "g": "",
+   "w0": -4.75,
+   "w1": 4.75,
+   "u": 5.25,
+   "v": 19.95,
+   "d": 9.5,
+   "ball": true,
+   "in": [
+    "ready"
+   ]
+  },
+  "c2_ready": {
+   "n": "Second cargo",
+   "k": "piece",
+   "s": "circle",
+   "pl": "side",
+   "g": "",
+   "w0": -4.75,
+   "w1": 4.75,
+   "u": -1.3,
+   "v": 12.55,
+   "d": 9.5,
+   "ball": true,
+   "in": [
+    "ready"
+   ]
+  },
+  "c1_start": {
+   "n": "First cargo",
+   "k": "piece",
+   "s": "circle",
+   "pl": "side",
+   "g": "",
+   "w0": -4.75,
+   "w1": 4.75,
+   "u": 5.25,
+   "v": 19.95,
+   "d": 9.5,
+   "ball": true,
+   "in": [
+    "start"
+   ]
+  },
+  "c1_spin": {
+   "n": "First cargo",
+   "k": "piece",
+   "s": "circle",
+   "pl": "side",
+   "g": "",
+   "w0": -4.75,
+   "w1": 4.75,
+   "u": 5.25,
+   "v": 19.95,
+   "d": 9.5,
+   "ball": true,
+   "in": [
+    "spin"
+   ]
+  },
+  "c2_spin": {
+   "n": "Second cargo",
+   "k": "piece",
+   "s": "circle",
+   "pl": "side",
+   "g": "",
+   "w0": -4.75,
+   "w1": 4.75,
+   "u": -1.3,
+   "v": 12.55,
+   "d": 9.5,
+   "ball": true,
+   "in": [
+    "spin"
+   ]
+  },
+  "c1_shoot": {
+   "n": "First cargo",
+   "k": "piece",
+   "s": "circle",
+   "pl": "side",
+   "g": "",
+   "w0": -4.75,
+   "w1": 4.75,
+   "u": 8.65,
+   "v": 34.89,
+   "d": 9.5,
+   "ball": true,
+   "in": [
+    "shoot"
+   ]
+  },
+  "c2_shoot": {
+   "n": "Second cargo",
+   "k": "piece",
+   "s": "circle",
+   "pl": "side",
+   "g": "",
+   "w0": -4.75,
+   "w1": 4.75,
+   "u": -1.3,
+   "v": 12.55,
+   "d": 9.5,
+   "ball": true,
+   "in": [
+    "shoot"
+   ]
+  },
+  "c2_second": {
+   "n": "Second cargo",
+   "k": "piece",
+   "s": "circle",
+   "pl": "side",
+   "g": "",
+   "w0": -4.75,
+   "w1": 4.75,
+   "u": 5.25,
+   "v": 19.95,
+   "d": 9.5,
+   "ball": true,
+   "in": [
+    "second"
+   ]
+  },
+  "way_out": {
+   "n": "Way of the cargo",
+   "k": "guide",
+   "s": "flow",
+   "pl": "side",
+   "g": "",
+   "w0": -1,
+   "w1": 1,
+   "pts": [
+    [
+     -1.3,
+     12.55
+    ],
+    [
+     1.5,
+     13.2
+    ],
+    [
+     5.25,
+     15.5
+    ],
+    [
+     5.25,
+     23.45
+    ],
+    [
+     5.556,
+     25.381
+    ]
+   ],
+   "d": 9.5,
+   "rd": 1,
+   "speed": 40,
+   "count": 2,
+   "every": 0.9,
+   "in": [
+    "shoot"
+   ]
+  },
+  "way_shot": {
+   "n": "Shot from 82 in, 26.5 ft/s",
+   "k": "guide",
+   "s": "flow",
+   "pl": "side",
+   "g": "",
+   "w0": -1,
+   "w1": 1,
+   "pts": [
+    [
+     5.896,
+     28.603
+    ],
+    [
+     12.67,
+     48.433
+    ],
+    [
+     19.269,
+     65.883
+    ],
+    [
+     25.716,
+     81.06
+    ],
+    [
+     32.033,
+     94.056
+    ],
+    [
+     38.238,
+     104.946
+    ],
+    [
+     44.348,
+     113.791
+    ],
+    [
+     50.378,
+     120.641
+    ],
+    [
+     56.342,
+     125.533
+    ],
+    [
+     62.25,
+     128.495
+    ],
+    [
+     68.108,
+     129.549
+    ],
+    [
+     73.922,
+     128.71
+    ],
+    [
+     79.689,
+     125.994
+    ],
+    [
+     85.404,
+     121.419
+    ],
+    [
+     91.059,
+     115.01
+    ],
+    [
+     96.647,
+     106.799
+    ],
+    [
+     98.387,
+     103.852
+    ]
+   ],
+   "d": 9.5,
+   "rd": 1,
+   "speed": 120,
+   "count": 1,
+   "every": 1,
+   "in": [
+    "hub"
+   ]
+  },
+  "hub": {
+   "n": "Upper hub, 104 up, 48 wide",
+   "k": "guide",
+   "s": "poly",
+   "pl": "side",
+   "g": "",
+   "w0": -24,
+   "w1": 24,
+   "pts": [
+    [
+     75.75,
+     104
+    ],
+    [
+     123.75,
+     104
+    ],
+    [
+     110,
+     84
+    ],
+    [
+     89.5,
+     84
+    ]
+   ],
+   "in": [
+    "hub"
+   ]
+  },
+  "way_in": {
+   "n": "Way of the cargo",
+   "k": "guide",
+   "s": "flow",
+   "pl": "side",
+   "g": "",
+   "w0": -1,
+   "w1": 1,
+   "pts": [
+    [
+     -34,
+     4.75
+    ],
+    [
+     -22.5,
+     4.75
+    ],
+    [
+     -20.6,
+     9.5
+    ],
+    [
+     -17,
+     11.2
+    ],
+    [
+     -11.6,
+     12.9
+    ],
+    [
+     -1,
+     12.9
+    ],
+    [
+     5.25,
+     13.2
+    ],
+    [
+     5.25,
+     20
+    ]
+   ],
+   "d": 9.5,
+   "rd": 3.5,
+   "speed": 40,
+   "count": 2,
+   "every": 0.9,
+   "in": [
+    "over",
+    "floor",
+    "down"
+   ]
+  },
+  "b_reach": {
+   "n": "Mid bar",
+   "k": "field",
+   "s": "circle",
+   "pl": "side",
+   "g": "",
+   "w0": -42,
+   "w1": 42,
+   "u": 2.14,
+   "v": 59.42,
+   "d": 1.66,
+   "in": [
+    "reach"
+   ]
+  },
+  "b_catch": {
+   "n": "Bar",
+   "k": "field",
+   "s": "circle",
+   "pl": "side",
+   "g": "",
+   "w0": -42,
+   "w1": 42,
+   "u": 2.14,
+   "v": 34.25,
+   "d": 1.66,
+   "in": [
+    "up",
+    "again"
+   ]
+  },
+  "b_rest": {
+   "n": "Bar",
+   "k": "field",
+   "s": "circle",
+   "pl": "side",
+   "g": "",
+   "w0": -42,
+   "w1": 42,
+   "u": -12,
+   "v": 34,
+   "d": 1.66,
+   "in": [
+    "tip",
+    "hook"
+   ]
+  },
+  "b_next": {
+   "n": "Next bar",
+   "k": "field",
+   "s": "circle",
+   "pl": "side",
+   "g": "",
+   "w0": -42,
+   "w1": 42,
+   "u": 2.48,
+   "v": 58.55,
+   "d": 1.66,
+   "in": [
+    "tip",
+    "hook"
+   ]
+  },
+  "b_lean": {
+   "n": "New bar",
+   "k": "field",
+   "s": "circle",
+   "pl": "side",
+   "g": "",
+   "w0": -42,
+   "w1": 42,
+   "u": 2.14,
+   "v": 36.6,
+   "d": 1.66,
+   "in": [
+    "lean"
+   ]
+  },
+  "b_lean2": {
+   "n": "Old bar, stops the swing",
+   "k": "field",
+   "s": "circle",
+   "pl": "side",
+   "g": "",
+   "w0": -42,
+   "w1": 42,
+   "u": -18.83,
+   "v": 17.29,
+   "d": 1.66,
+   "in": [
+    "lean"
+   ]
+  },
+  "b_hang": {
+   "n": "Next bar",
+   "k": "field",
+   "s": "circle",
+   "pl": "side",
+   "g": "",
+   "w0": -42,
+   "w1": 42,
+   "u": 2.14,
+   "v": 58.55,
+   "d": 1.66,
+   "in": [
+    "swing"
+   ]
+  },
+  "b_old": {
+   "n": "Bar it left",
+   "k": "field",
+   "s": "circle",
+   "pl": "side",
+   "g": "",
+   "w0": -42,
+   "w1": 42,
+   "u": -22.3,
+   "v": 43.89,
+   "d": 1.66,
+   "in": [
+    "swing"
+   ]
+  },
+  "b_old2": {
+   "n": "Bar it left",
+   "k": "field",
+   "s": "circle",
+   "pl": "side",
+   "g": "",
+   "w0": -42,
+   "w1": 42,
+   "u": -22.71,
+   "v": 20.29,
+   "d": 1.66,
+   "in": [
+    "again"
+   ]
+  },
+  "pdh": {
+   "n": "PDH",
+   "k": "elec",
+   "s": "box",
+   "pl": "top",
+   "g": "",
+   "w0": 1.9,
+   "w1": 3.6,
+   "u": -3.2,
+   "v": 0,
+   "a": 9,
+   "b": 4.7,
+   "r": 0
+  },
+  "core": {
+   "n": "Systemcore",
+   "k": "elec",
+   "s": "box",
+   "pl": "top",
+   "g": "",
+   "w0": 1.9,
+   "w1": 3.3,
+   "u": 7.2,
+   "v": 0,
+   "a": 4,
+   "b": 6,
+   "r": 0
+  },
+  "breaker": {
+   "n": "Main breaker",
+   "k": "elec",
+   "s": "box",
+   "pl": "top",
+   "g": "",
+   "w0": 1.9,
+   "w1": 3.9,
+   "u": -0.5,
+   "v": -4.6,
+   "a": 3,
+   "b": 2,
+   "r": 0,
+   "fine": true
+  },
+  "radio": {
+   "n": "Radio",
+   "k": "elec",
+   "s": "box",
+   "pl": "top",
+   "g": "",
+   "w0": 1.9,
+   "w1": 3.1,
+   "u": -0.5,
+   "v": 4.6,
+   "a": 4,
+   "b": 2,
+   "r": 0,
+   "fine": true
+  }
+ },
+ "positions": {
+  "start": {
+   "n": "Start",
+   "o": 1,
+   "v": {
+    "tele": 0,
+    "arm": 0,
+    "intake": 0
+   },
+   "start": true,
+   "say": "Everything is inside the frame. It fits under the low bar."
+  },
+  "touch": {
+   "n": "1. Touch the cargo",
+   "o": 2,
+   "v": {
+    "tele": 0,
+    "arm": 0,
+    "intake": 78
+   },
+   "say": "The intake is down, resting on the bumper. The 2 in roller meets the cargo first.",
+   "set": "Intake"
+  },
+  "over": {
+   "n": "2. Over the bumper",
+   "o": 3,
+   "v": {
+    "tele": 0,
+    "arm": 0,
+    "intake": 78
+   },
+   "say": "The lower roller lifts the cargo over the bumper, and the 3 in upper roller pushes it inside.",
+   "set": "Intake"
+  },
+  "floor": {
+   "n": "3. On the floor rollers",
+   "o": 4,
+   "v": {
+    "tele": 0,
+    "arm": 0,
+    "intake": 78
+   },
+   "say": "The cargo passes between the orange arms. The floor rollers carry it to the feed wheel.",
+   "set": "Intake"
+  },
+  "down": {
+   "n": "4. Pick up the second cargo",
+   "o": 5,
+   "v": {
+    "tele": 0,
+    "arm": 0,
+    "intake": 78
+   },
+   "say": "The feed wheel lifts the first cargo up under the flywheel and stops. The second one follows it in.",
+   "set": "Intake"
+  },
+  "ready": {
+   "n": "5. Two held, intake up",
+   "o": 6,
+   "v": {
+    "tele": 0,
+    "arm": 0,
+    "intake": 12
+   },
+   "say": "One cargo waits under the flywheel and one on the floor rollers.",
+   "set": "Intake"
+  },
+  "spin": {
+   "n": "1. Spin up",
+   "o": 7,
+   "v": {
+    "tele": 0,
+    "arm": 0,
+    "intake": 12
+   },
+   "say": "The flywheel gets to speed before the feed wheel turns, so the cargo is not touching it yet.",
+   "set": "Shooter"
+  },
+  "shoot": {
+   "n": "2. First shot",
+   "o": 8,
+   "v": {
+    "tele": 0,
+    "arm": 0,
+    "intake": 12
+   },
+   "say": "The feed wheel pushes the first cargo into the flywheel. It rolls along the hood and leaves over the battery side, 72 degrees above level.",
+   "set": "Shooter"
+  },
+  "second": {
+   "n": "3. Second cargo follows",
+   "o": 9,
+   "v": {
+    "tele": 0,
+    "arm": 0,
+    "intake": 12
+   },
+   "say": "The floor rollers and feed wheel bring the second cargo up under the flywheel, and it follows the same way.",
+   "set": "Shooter"
+  },
+  "hub": {
+   "n": "4. Into the upper hub",
+   "o": 10,
+   "v": {
+    "tele": 0,
+    "arm": 0,
+    "intake": 0
+   },
+   "say": "From 82 in, bumper to hub center, it takes about 26.5 ft/s. With the hood at 72 degrees the closest shot is 54 in.",
+   "set": "Shooter"
+  },
+  "reach": {
+   "n": "Reach the mid bar",
+   "o": 11,
+   "v": {
+    "tele": 27.1,
+    "arm": 0,
+    "intake": 0
+   },
+   "say": "Springs push the telescopes up. Drive forward past the bar, then back until the tubes touch it.",
+   "set": "Climb"
+  },
+  "up": {
+   "n": "Pull up",
+   "o": 12,
+   "v": {
+    "tele": 0,
+    "arm": 0,
+    "intake": 0
+   },
+   "say": "The winches pull the robot up. The bar pushes the tipping arms forward, and they drop back over it.",
+   "set": "Climb"
+  },
+  "tip": {
+   "n": "Tip back",
+   "o": 13,
+   "v": {
+    "tele": 8,
+    "arm": 32.04,
+    "intake": 0
+   },
+   "say": "The winches pay out. The robot's own weight rolls the arms onto the stop and points the telescopes at the next bar.",
+   "set": "Climb"
+  },
+  "hook": {
+   "n": "Hook the next bar",
+   "o": 14,
+   "v": {
+    "tele": 27.1,
+    "arm": 32.04,
+    "intake": 0
+   },
+   "say": "The springs push the hooks up past the next bar. The slope on the hook moves the robot aside, and it settles back under the bar.",
+   "set": "Climb"
+  },
+  "swing": {
+   "n": "Swing across",
+   "o": 15,
+   "v": {
+    "tele": 25.05,
+    "arm": 0,
+    "intake": 0
+   },
+   "say": "The winches pull. The old bar drops out of the tipping arms, and the robot swings under the new one.",
+   "set": "Climb"
+  },
+  "lean": {
+   "n": "Stop on the old bar",
+   "o": 16,
+   "v": {
+    "tele": 3.1,
+    "arm": 0,
+    "intake": 24
+   },
+   "say": "The intake is held 24 degrees out. The robot swings back, and the bar it just left pushes the side plates around their pivot. The pivot motor gives way at a set torque, so it soaks up the swing.",
+   "set": "Climb"
+  },
+  "again": {
+   "n": "Pull up again",
+   "o": 17,
+   "v": {
+    "tele": 0,
+    "arm": 0,
+    "intake": 0
+   },
+   "say": "Same as on the mid bar. Repeat once more for the traversal bar, and finish hanging on the tipping arms.",
+   "set": "Climb"
+  }
+ },
+ "dims": {
+  "travel": {
+   "a": [
+    "#floor"
+   ],
+   "b": [
+    "t_hook",
+    "t"
+   ],
+   "ax": "v",
+   "view": "side",
+   "off": 8,
+   "n": "Telescope hook above carpet"
+  },
+  "pivot_up": {
+   "a": [
+    "#floor"
+   ],
+   "b": [
+    "@arm"
+   ],
+   "ax": "v",
+   "view": "side",
+   "off": 16,
+   "in": [
+    "start"
+   ],
+   "n": "Pivot off the carpet"
+  }
+ },
+ "notes": {},
+ "ok": [
+  "t_mid|t_out",
+  "t_in|t_out",
+  "t_in|t_mid",
+  "t_hook|t_in",
+  "a_hook|a_post",
+  "a_axle|a_hub",
+  "a_hub|a_post",
+  "a_axle|a_post",
+  "a_axle|tower",
+  "a_axle|tower2",
+  "stop|tower",
+  "i_pivot|i_side",
+  "i_roll|i_side",
+  "i_bar|i_side",
+  "i_arm2|i_roll",
+  "i_arm2|i_bar",
+  "i_arm2|i_roll2",
+  "i_arm2|i_rmotor",
+  "front|ramp"
+ ]
+}
