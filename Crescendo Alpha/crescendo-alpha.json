@@ -1,0 +1,815 @@
+{
+ "name": "Crescendo alpha",
+ "robot": {
+  "l": 26,
+  "w": 27,
+  "bt": 3.75,
+  "bz": [
+   1,
+   6
+  ],
+  "rz": 1.75,
+  "swerve": "mk5n",
+  "per": 120,
+  "height": 48,
+  "start": 48,
+  "reach": 12,
+  "weight": 125,
+  "src": "2024 limits from memory, not checked. This robot does not have to meet them"
+ },
+ "groups": {
+  "deck": {
+   "n": "Deck and intake",
+   "o": 1
+  },
+  "shooter": {
+   "n": "Shooter",
+   "o": 2
+  },
+  "legs": {
+   "n": "Legs and beams",
+   "o": 3
+  },
+  "elec": {
+   "n": "Electronics",
+   "o": 4
+  }
+ },
+ "parts": {
+  "in_r": {
+   "n": "Intake wheels, 3 in compliant",
+   "k": "roller",
+   "s": "circle",
+   "pl": "side",
+   "g": "deck",
+   "u": 23.4,
+   "v": 3.1,
+   "d": 3,
+   "w0": -7,
+   "w1": 7
+  },
+  "feed_r": {
+   "n": "Feed wheels, 3 in compliant",
+   "k": "roller",
+   "s": "circle",
+   "pl": "side",
+   "u": 16.21,
+   "v": 12.08,
+   "d": 3,
+   "w0": -7,
+   "w1": 7,
+   "g": "deck"
+  },
+  "sh_top": {
+   "n": "Top shooter wheels, 4 in",
+   "k": "roller",
+   "s": "circle",
+   "pl": "side",
+   "u": 9.13,
+   "v": 21.7,
+   "d": 4,
+   "w0": -6.5,
+   "w1": 6.5,
+   "g": "shooter"
+  },
+  "sh_bot": {
+   "n": "Bottom shooter wheels, 4 in",
+   "k": "roller",
+   "s": "circle",
+   "pl": "side",
+   "u": 4.91,
+   "v": 18.16,
+   "d": 4,
+   "w0": -6.5,
+   "w1": 6.5,
+   "g": "shooter"
+  },
+  "tube": {
+   "n": "Sloped rail, punched 2x1",
+   "k": "frame",
+   "s": "poly",
+   "pl": "side",
+   "pts": [
+    [
+     20.52,
+     1.89
+    ],
+    [
+     4.78,
+     20.66
+    ],
+    [
+     6.31,
+     21.94
+    ],
+    [
+     22.06,
+     3.17
+    ]
+   ],
+   "w0": 7.5,
+   "w1": 8.5,
+   "g": "deck",
+   "mir": true
+  },
+  "deck1": {
+   "n": "Deck panel 1, plywood",
+   "k": "printed",
+   "s": "poly",
+   "pl": "side",
+   "pts": [
+    [
+     21.3,
+     0.58
+    ],
+    [
+     14.55,
+     8.62
+    ],
+    [
+     14.74,
+     8.78
+    ],
+    [
+     21.49,
+     0.74
+    ]
+   ],
+   "w0": -8.5,
+   "w1": 8.5,
+   "g": "deck",
+   "c": "wood"
+  },
+  "deck2": {
+   "n": "Deck panel 2, plywood",
+   "k": "printed",
+   "s": "poly",
+   "pl": "side",
+   "pts": [
+    [
+     14.55,
+     8.62
+    ],
+    [
+     7.8,
+     16.67
+    ],
+    [
+     7.99,
+     16.83
+    ],
+    [
+     14.74,
+     8.78
+    ]
+   ],
+   "w0": -8.5,
+   "w1": 8.5,
+   "g": "deck",
+   "c": "wood"
+  },
+  "lip": {
+   "n": "Flexible lip, 1/16 polycarbonate",
+   "k": "poly",
+   "s": "poly",
+   "pl": "side",
+   "pts": [
+    [
+     21.49,
+     0.74
+    ],
+    [
+     20.85,
+     1.51
+    ],
+    [
+     20.8,
+     1.47
+    ],
+    [
+     22.75,
+     0.2
+    ],
+    [
+     22.8,
+     0.26
+    ]
+   ],
+   "w0": -7.5,
+   "w1": 7.5,
+   "g": "deck"
+  },
+  "in_plate": {
+   "n": "Intake side plate, plywood",
+   "k": "plate",
+   "s": "poly",
+   "pl": "side",
+   "pts": [
+    [
+     23.06,
+     1.28
+    ],
+    [
+     24.48,
+     2.07
+    ],
+    [
+     24.89,
+     3.46
+    ],
+    [
+     24.18,
+     5.08
+    ],
+    [
+     17.49,
+     13.05
+    ],
+    [
+     15.7,
+     13.63
+    ],
+    [
+     12.75,
+     11.16
+    ],
+    [
+     20.85,
+     1.51
+    ]
+   ],
+   "w0": 8.5,
+   "w1": 8.75,
+   "g": "deck",
+   "mir": true
+  },
+  "sh_plate": {
+   "n": "Shooter side plate, plywood",
+   "k": "plate",
+   "s": "poly",
+   "pl": "side",
+   "pts": [
+    [
+     2.25,
+     15
+    ],
+    [
+     6.8,
+     15
+    ],
+    [
+     8.4,
+     16.5
+    ],
+    [
+     11.2,
+     20.6
+    ],
+    [
+     11.1,
+     22.6
+    ],
+    [
+     9.9,
+     23.6
+    ],
+    [
+     8.2,
+     23.6
+    ],
+    [
+     3.2,
+     20
+    ],
+    [
+     2.25,
+     18.2
+    ]
+   ],
+   "w0": 8.5,
+   "w1": 8.75,
+   "g": "shooter",
+   "mir": true
+  },
+  "post_r": {
+   "n": "Side post, punched 2x1",
+   "k": "frame",
+   "s": "box",
+   "pl": "side",
+   "u": 4,
+   "v": 8.625,
+   "a": 2,
+   "b": 9.75,
+   "w0": 12.5,
+   "w1": 13.5,
+   "g": "legs",
+   "mir": true
+  },
+  "beam_r": {
+   "n": "Cross beam, 2x4 lumber",
+   "k": "printed",
+   "s": "box",
+   "pl": "side",
+   "u": 4,
+   "v": 14.25,
+   "a": 3.5,
+   "b": 1.5,
+   "w0": -13.5,
+   "w1": 13.5,
+   "g": "legs",
+   "c": "wood"
+  },
+  "post_f": {
+   "n": "Front post, punched 2x1",
+   "k": "frame",
+   "s": "box",
+   "pl": "side",
+   "u": 12.5,
+   "v": 5.625,
+   "a": 1,
+   "b": 3.75,
+   "w0": 3.8,
+   "w1": 5.8,
+   "g": "legs",
+   "mir": true
+  },
+  "beam_f": {
+   "n": "Front beam, 2x4 lumber",
+   "k": "printed",
+   "s": "box",
+   "pl": "side",
+   "u": 12.5,
+   "v": 8.25,
+   "a": 3.5,
+   "b": 1.5,
+   "w0": -8.5,
+   "w1": 8.5,
+   "g": "legs",
+   "c": "wood"
+  },
+  "brace": {
+   "n": "Brace, 2x2 lumber",
+   "k": "printed",
+   "s": "bar",
+   "pl": "side",
+   "g": "legs",
+   "u": 3,
+   "v": 12.6,
+   "u2": -4.3,
+   "v2": 4.6,
+   "t": 1.5,
+   "w0": 10.9,
+   "w1": 12.4,
+   "mir": true,
+   "c": "wood"
+  },
+  "wedge": {
+   "n": "Printed wedge, sets the 50° angle",
+   "k": "printed",
+   "s": "poly",
+   "pl": "side",
+   "pts": [
+    [
+     10.8,
+     9
+    ],
+    [
+     14.2,
+     9
+    ],
+    [
+     14.2,
+     9.42
+    ],
+    [
+     10.8,
+     13.47
+    ]
+   ],
+   "w0": 7.5,
+   "w1": 8.5,
+   "g": "legs",
+   "mir": true,
+   "c": "blue"
+  },
+  "m_feed": {
+   "n": "Intake motor, Kraken X60 and 5:1",
+   "k": "motor",
+   "s": "circle",
+   "pl": "side",
+   "g": "deck",
+   "u": 16.21,
+   "v": 12.08,
+   "d": 2.4,
+   "w0": 8.8,
+   "w1": 15.5,
+   "fine": true
+  },
+  "m_top": {
+   "n": "Top shooter motor, Kraken X60",
+   "k": "motor",
+   "s": "circle",
+   "pl": "side",
+   "g": "shooter",
+   "u": 9.13,
+   "v": 21.7,
+   "d": 2.4,
+   "w0": 8.8,
+   "w1": 12.4,
+   "fine": true
+  },
+  "m_bot": {
+   "n": "Bottom shooter motor, Kraken X60",
+   "k": "motor",
+   "s": "circle",
+   "pl": "side",
+   "g": "shooter",
+   "u": 4.91,
+   "v": 18.16,
+   "d": 2.4,
+   "w0": -12.4,
+   "w1": -8.8,
+   "fine": true
+  },
+  "chain": {
+   "n": "Chain, #25",
+   "k": "belt",
+   "s": "belt",
+   "pl": "side",
+   "g": "deck",
+   "of": [
+    "spr1",
+    "spr2"
+   ],
+   "w0": -9.4,
+   "w1": -9.1,
+   "fine": true,
+   "d": 0,
+   "t1": 16,
+   "t2": 16
+  },
+  "spr1": {
+   "n": "Sprocket, 16T",
+   "k": "roller",
+   "s": "circle",
+   "pl": "side",
+   "g": "deck",
+   "u": 16.21,
+   "v": 12.08,
+   "d": 1.28,
+   "w0": -9.4,
+   "w1": -9.1,
+   "fine": true
+  },
+  "spr2": {
+   "n": "Sprocket, 16T",
+   "k": "roller",
+   "s": "circle",
+   "pl": "side",
+   "g": "deck",
+   "u": 23.4,
+   "v": 3.1,
+   "d": 1.28,
+   "w0": -9.4,
+   "w1": -9.1,
+   "fine": true
+  },
+  "board": {
+   "n": "Electronics board, plywood",
+   "k": "printed",
+   "s": "box",
+   "pl": "side",
+   "u": -0.2,
+   "v": 1.95,
+   "a": 10.2,
+   "b": 0.25,
+   "w0": -9.5,
+   "w1": 9.5,
+   "g": "elec",
+   "c": "wood",
+   "fine": true
+  },
+  "battery": {
+   "n": "Battery",
+   "k": "elec",
+   "s": "box",
+   "pl": "side",
+   "u": -8.5,
+   "v": 5.2,
+   "a": 3,
+   "b": 6.6,
+   "w0": -3.57,
+   "w1": 3.57,
+   "g": "elec",
+   "c": "black",
+   "lb": 13.35
+  },
+  "pdh": {
+   "n": "Power hub",
+   "k": "elec",
+   "s": "box",
+   "pl": "side",
+   "u": 1.8,
+   "v": 2.9,
+   "a": 4.4,
+   "b": 1.6,
+   "w0": -4.45,
+   "w1": 4.45,
+   "g": "elec",
+   "fine": true
+  },
+  "core": {
+   "n": "Systemcore",
+   "k": "elec",
+   "s": "box",
+   "pl": "side",
+   "u": -3.2,
+   "v": 2.65,
+   "a": 2.8,
+   "b": 1.1,
+   "w0": -2.7,
+   "w1": 2.7,
+   "g": "elec",
+   "c": "dark",
+   "fine": true
+  },
+  "radio": {
+   "n": "Radio",
+   "k": "elec",
+   "s": "box",
+   "pl": "side",
+   "u": -4,
+   "v": 3.2,
+   "a": 1.2,
+   "b": 2.1,
+   "w0": -9,
+   "w1": -4.4,
+   "g": "elec",
+   "c": "dark",
+   "fine": true
+  },
+  "breaker": {
+   "n": "Main breaker",
+   "k": "elec",
+   "s": "box",
+   "pl": "side",
+   "u": -3.5,
+   "v": 3.1,
+   "a": 1.7,
+   "b": 2,
+   "w0": 5,
+   "w1": 8,
+   "g": "elec",
+   "c": "dark",
+   "fine": true
+  },
+  "note_h": {
+   "n": "Note",
+   "k": "piece",
+   "s": "box",
+   "pl": "side",
+   "g": "",
+   "u": 15.38,
+   "v": 9.97,
+   "a": 14,
+   "b": 2,
+   "r": -50,
+   "w0": -7,
+   "w1": 7,
+   "c": "orange",
+   "in": [
+    "hold"
+   ]
+  },
+  "note_s": {
+   "n": "Note, just before the shot",
+   "k": "piece",
+   "s": "box",
+   "pl": "side",
+   "g": "",
+   "u": 12.16,
+   "v": 13.8,
+   "a": 14,
+   "b": 2,
+   "r": -50,
+   "w0": -7,
+   "w1": 7,
+   "c": "orange",
+   "in": [
+    "shoot"
+   ]
+  },
+  "note_f": {
+   "n": "Note on the carpet",
+   "k": "piece",
+   "s": "box",
+   "pl": "side",
+   "g": "",
+   "u": 32,
+   "v": 1,
+   "a": 14,
+   "b": 2,
+   "w0": -7,
+   "w1": 7,
+   "c": "orange",
+   "in": [
+    "intake"
+   ]
+  },
+  "way_in": {
+   "n": "Way of the note",
+   "k": "guide",
+   "s": "flow",
+   "pl": "side",
+   "g": "",
+   "w0": -1,
+   "w1": 1,
+   "pts": [
+    [
+     36,
+     1
+    ],
+    [
+     23.3,
+     1.1
+    ],
+    [
+     19.87,
+     4.61
+    ],
+    [
+     15.38,
+     9.97
+    ]
+   ],
+   "d": 2,
+   "a": 14,
+   "rd": 4,
+   "speed": 60,
+   "count": 1,
+   "in": [
+    "intake"
+   ]
+  },
+  "way_out": {
+   "n": "Way of the note",
+   "k": "guide",
+   "s": "flow",
+   "pl": "side",
+   "g": "",
+   "w0": -1,
+   "w1": 1,
+   "pts": [
+    [
+     15.38,
+     9.97
+    ],
+    [
+     7.02,
+     19.93
+    ]
+   ],
+   "d": 2,
+   "a": 14,
+   "rd": 4,
+   "speed": 60,
+   "count": 1,
+   "in": [
+    "shoot"
+   ],
+   "then": "release"
+  },
+  "release": {
+   "n": "Release",
+   "k": "guide",
+   "s": "shot",
+   "pl": "side",
+   "g": "shooter",
+   "w0": -1,
+   "w1": 1,
+   "of": [
+    "sh_top",
+    "sh_bot"
+   ],
+   "flip": true,
+   "d": 2,
+   "wt": 0.52,
+   "top": 5500,
+   "rpm": 3800,
+   "pct": 60,
+   "pose": "shoot",
+   "goal": {
+    "n": "Speaker, 2024",
+    "gap": 18.1,
+    "up": 78,
+    "open": 18.6,
+    "tilt": 165,
+    "deep": 18,
+    "room": 0
+   }
+  },
+  "speaker": {
+   "n": "Speaker and subwoofer, 2024",
+   "k": "field",
+   "s": "element",
+   "pl": "side",
+   "g": "",
+   "e": "speaker",
+   "u": -16.75,
+   "v": 0,
+   "flip": true,
+   "in": [
+    "shoot"
+   ]
+  }
+ },
+ "positions": {
+  "drive": {
+   "n": "Driving",
+   "o": 1,
+   "v": {},
+   "start": true,
+   "say": "Nothing moves but rollers. The intake always sticks out over the front bumper."
+  },
+  "intake": {
+   "n": "Picking up",
+   "o": 2,
+   "v": {},
+   "say": "Drive at the note. The front wheels pull it over the lip, and the deck carries it up over the bumper."
+  },
+  "hold": {
+   "n": "Holding a note",
+   "o": 3,
+   "v": {},
+   "say": "One motor turns the intake and feed wheels. It stops here, before the note touches the shooter."
+  },
+  "shoot": {
+   "n": "Shooting",
+   "o": 4,
+   "v": {},
+   "say": "Back the rear bumper against the subwoofer. The feed wheels push the note into the spinning shooter wheels, and it leaves over the back at 50 degrees."
+  }
+ },
+ "dims": {
+  "h": {
+   "n": "Overall height",
+   "a": [
+    "#floor"
+   ],
+   "b": [
+    "sh_top",
+    "t"
+   ],
+   "ax": "v",
+   "view": "side",
+   "off": 7
+  },
+  "reach": {
+   "n": "Intake past the bumper",
+   "a": [
+    "#bfront"
+   ],
+   "b": [
+    "in_r",
+    "r"
+   ],
+   "ax": "h",
+   "view": "side",
+   "off": -5
+  },
+  "g1": {
+   "n": "Intake to feed wheels",
+   "a": [
+    "in_r",
+    "c"
+   ],
+   "b": [
+    "feed_r",
+    "c"
+   ],
+   "ax": "d",
+   "view": "side",
+   "off": 4
+  },
+  "g2": {
+   "n": "Feed to top shooter wheels",
+   "a": [
+    "feed_r",
+    "c"
+   ],
+   "b": [
+    "sh_top",
+    "c"
+   ],
+   "ax": "d",
+   "view": "side",
+   "off": 4
+  }
+ },
+ "ok": [
+  "@deck|@shooter",
+  "@deck|@legs",
+  "@legs|@shooter"
+ ],
+ "notes": {}
+}
