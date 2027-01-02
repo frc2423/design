@@ -160,12 +160,9 @@ def bought(f, title, step, color, mass, o="[0, 0, 0]", z=UP, x=RIGHT, des=None):
     write(f + ".part", f"partdown 3\npart \"{title}\" {{\n  // The maker's or the team's own file\n  bought\n" + (f"  designation \"{des}\"\n" if des is not None else "") + f"  color \"{color}\"\n  mass {mass}\n  body = import(\"{step}.step\", origin: place(origin: {o}, z: {vec(z)}, x: {vec(x)}))\n  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])\n}}")
 bought("wheel_3in", "Compliant wheel, 3 x 1 in, 35A", "wheel_3in", "#2e7d46", "90 g", z=FRONT, x=RIGHT, des="AndyMark am-3946, 1/2 in hex")
 bought("wheel_4in", "Stealth wheel, 4 x 1 in, 40A", "wheel_4in", "#33363a", "0.25 lb", z=FRONT, x=RIGHT, des="4 x 1 in stealth wheel, 1/2 in hex")
-bought("gear_output", "MAXPlanetary 1/2 in hex output", "rev_21_2104", "#33363b", "0.3 lb", z=RIGHT, x=FRONT, des="REV-21-2104")
 # why: Vortexes, because the team has many of them (Travis, 2027-01-02). Seat is the face that bolts on, z runs into the motor
 bought("vortex", "NEO Vortex motor", "rev_21_1652", "#2a2c30", "0.99 lb", z=FRONT, des="REV-21-1652")
 bought("spark_flex", "SPARK Flex motor controller", "rev_11_2159", "#17181a", "0.25 lb", des="REV-11-2159")
-bought("vortex_stage", "MAXPlanetary Vortex input stage", "rev_21_2128", "#33363b", "0.15 lb", z=FRONT, des="REV-21-2128, in kit REV-21-2130")
-bought("vortex_coupler", "Vortex shaft, MAXPlanetary input coupler", "rev_21_2127", "#a9adb3", "0.15 lb", o="[0, -1.589 inch, 0]", z=FRONT, des="REV-21-2127, in kit REV-21-2130")
 bought("maxswerve", "REV MAXSwerve module (on the 2025 base)", "maxswerve", "#8d9298", "5 lb", des="")
 bought("belly_pan", "Belly pan (on the 2025 base)", "belly_pan_2025", "#c9cdd2", "4 lb", des="")
 bought("battery_holder", "Battery holder (on the 2025 base)", "battery_holder", "#24272c", "0.8 lb", des="")
@@ -234,20 +231,24 @@ for sd, g_ in (("r", 1), ("l", -1)):
     ra.put(f"panel_insert_{sd}", "insert.part", X(Q(1.7, -.25), g_ * 8.05), nq, RIGHT); bolt(ra, f"panel_screw_{sd}", X(Q(1.7, 0), g_ * 8.05), nq, .5)
 
 # ---- Intake side plates: one design, used on both sides
-RI = [(near(2.3), .75), (near(4.8), .75), (near(SF + .5), 1.25)]
+RI = [(near(2.3), .75), (near(4.8), .75), (near(SF + 2.7), 1.25)]   # the last one sits clear of the 48T gear
 RI = [P(s, m) for s, m in RI]
 mid = tuple((a + b) / 2 for a, b in zip(IN, FEED)); dl = math.dist(IN, FEED); td = ((FEED[0] - IN[0]) / dl, (FEED[1] - IN[1]) / dl)
 dn = (-td[1], td[0]); dn = dn if dn[1] < 0 else (-dn[0], -dn[1])              # from the chain toward the ramp
 IDL = lambda o: (mid[0] + dn[0] * o, mid[1] + dn[1] * o)
 ip = Polygon([Q(ENTRY - .1, -.25), Q(2.9, -.95), Q(.6, -.95), P(.6, -.25), P(SF + 1.5, -.25), *pts(hull((FEED, 1.45)))][:5])
 ip = ip.union(hull((IN, .95), (FEED, 1.42), (P(1.2, .3), .5))).union(hull((FEED, 1.42), (P(SF + 1.1, .3), .5), (P(5, .3), .5))).union(hull((IN, .95), (Q(ENTRY - .35, .1), .3), (Q(1, 0), .3)))
+# Gears: 10 DP and printed (Travis, 2027-01-02), because a MAXPlanetary is hard to mount on the end of a long shaft
+N1, N2, GC = 12, 48, 3.02                                                      # 0.02 in over the exact 3.00, for printed teeth and hand-built plates
+MM = 4.1; MS = SF - math.sqrt(GC ** 2 - (MM - 2.7465) ** 2); MOT = P(MS, MM)     # the motor sits inside the plate, above the note's path
+ip = ip.union(hull((FEED, 1.42), (MOT, 1.42), (IN, .95))).union(hull((FEED, 1.42), (RI[2], .55), (P(SF + 1.1, .3), .5), (P(SF, .3), .5)))
 ip = ip.buffer(.3, 5).buffer(-.3, 5); ip = Polygon(ip.exterior)
-GH = [(FEED[0] + math.cos(math.radians(a)), FEED[1] + math.sin(math.radians(a))) for a in (0, 135, 180, 315)]   # the tapped holes of REV-21-2104
-flat("intake_plate", "Intake side plate, 1/4 in plywood", ip, [("Shaft holes", 1.125, [IN, FEED]), ("Gearbox screws", .201, GH), ("Rail screws", .201, RI), ("Block screws", .201, cy)],
-     "one plate holds both shafts, so it sets the chain's length. The same plate fits both sides, and only the left one uses the gearbox holes", slots=[(IDL(.9), IDL(1.5), .201)])
+GH = ring(MOT, 1, 4, 45 - 52)                                                   # four of the SPARK Flex's tapped holes
+flat("intake_plate", "Intake side plate, 1/4 in plywood", ip, [("Shaft holes", 1.125, [IN, FEED, MOT]), ("Motor screws", .201, GH), ("Rail screws", .201, RI), ("Block screws", .201, cy)],
+     "one plate holds both shafts, so it sets the chain's length. The same plate fits both sides, and only the left one uses the motor's holes", slots=[(IDL(.9), IDL(1.5), .201)])
 
-# ---- Drive of the intake: one NEO Vortex at 9:1 on the feed shaft, and a chain to the front shaft
-it = Asm("intake", "INTAKE AND FEED", "One NEO Vortex at 9:1 on the feed shaft, #25 chain 1:1 to the front shaft")
+# ---- Drive of the intake: one NEO Vortex and printed 10 DP gears, 4:1, on the feed shaft, and a chain to the front shaft
+it = Asm("intake", "INTAKE AND FEED", "One NEO Vortex and printed 10 DP gears, 4:1, on the feed shaft, #25 chain 1:1 to the front shaft")
 it.plates("intake_plate", ("intake_plate", 8.5), ("intake_plate_left", -8.75))
 for sd, g_ in (("r", 1), ("l", -1)):
     for k, q in enumerate(RI): bolt(it, f"rail_screw_{sd}{k}", X(q, g_ * 7.5), (-g_, 0, 0), 1.75, 1.25)
@@ -265,10 +266,10 @@ BEAR_UP = True
 W5, W4 = (-6, -3, 0, 3, 6), (-4.5, -1.5, 1.5, 4.5); CI = 8.5 - FL - .5
 for k, p in (("front", IN), ("feed", FEED)):
     bearing(it, k + "_right", p, 1)
-    stack(it, k, p, "wheel_3in.part", W5, [(6.5, CI), (-CI if k == "front" else -8.4, -6.5)])
+    stack(it, k, p, "wheel_3in.part", W5, [(6.5, CI), (-CI, -6.5)])
     it.put(f"{k}_hub_spacer", "spacer.part", X(p, 8.81), RIGHT, FRONT, length=i(.12)); it.put(f"{k}_sprocket", "wcp_0558.asm", X(p, 9.0575), RIGHT, FRONT, "middle"); it.put(f"{k}_outer_collar", "am_1526.asm", X(p, 9.5), RIGHT, FRONT, "middle")
-bearing(it, "front_left", IN, -1)
-shaft(it, "front_shaft", IN, -9.3, 9.9); shaft(it, "feed_shaft", FEED, -9.15, 9.9)   # the gearbox's hex is 0.43 in deep
+bearing(it, "front_left", IN, -1); bearing(it, "feed_left", FEED, -1)
+shaft(it, "front_shaft", IN, -9.3, 9.9); shaft(it, "feed_shaft", FEED, -10.15, 9.9)
 pd_ = .25 / math.sin(math.pi / 16); ang = math.atan2(td[1], td[0])
 write("chain.part", f"""partdown 3
 part "Chain, #25, 104 links" {{
@@ -292,14 +293,26 @@ part("chain_idler", "Chain idler, printed", PRINT, f"""  // why: takes up chain 
   body = extrude(ring_plan, 0.5 inch)
 """)
 it.own("chain_idler"); bolt(it, "idler_screw", X(IDL(io), 8.5), LEFT, 1.25, .81)
-# Gearbox stack, outside the left plate. Output face on the plate.
-# why: two 3:1 cartridges from stock. The Vortex kit (REV-21-2130) has the input stage and the coupler
-gx = -8.75
-it.put("gear_output", "gear_output.part", X(FEED, gx - .375), RIGHT, FRONT); it.put("gear_cartridge_a", "rev_21_2101.asm", X(FEED, gx - 1.0), RIGHT, FRONT, "world"); it.put("gear_cartridge_b", "rev_21_2101.asm", X(FEED, gx - 1.5), RIGHT, FRONT, "world")
-MI = gx - 1.75 - .276                                                          # the motor's face, behind the input stage
-it.put("gear_input", "vortex_stage.part", X(FEED, MI), LEFT, UP); it.put("gear_coupler", "vortex_coupler.part", X(FEED, MI), LEFT, UP)
-it.put("intake_motor", "vortex.part", X(FEED, MI), LEFT, UP); it.put("intake_controller", "spark_flex.part", X(FEED, MI), LEFT, UP)
-for k, q in enumerate(GH): bolt(it, f"gearbox_screw_{k}", X(q, -8.5), RIGHT, .625)
+# Gears, outside the left plate. The motor is inside it, so its shaft is short and has a bearing right beside the pinion
+GX = -9.0; tg = math.degrees(math.atan2(FEED[1] - MOT[1], FEED[0] - MOT[0]))
+def gear(f, title, teeth, shift, turn, hub, why, holes=""):
+    part(f, title, PRINT, f"""  // why: {why}
+  sketch teeth_plan on xy {{ teeth = gear({teeth}, module: 2.54 mm, shift: {shift}, backlash: 0.2 mm, turn: {turn:.4f} deg) - ngon(6, across: 0.52 inch){holes} }}
+  teeth = extrude(teeth_plan, 0.5 inch)
+  // why: the hub runs on the bearing's inner ring and keeps the teeth off the screw heads
+  sketch hub_plan on xy(0.5 inch) {{ hub = circle(d: 0.75 inch) - ngon(6, across: 0.52 inch) }}
+  hub = extrude(hub_plan, {i(hub)})
+""")
+gear("gear_12t", "Pinion, 12T 10 DP, printed", N1, .3, 0, .1875, "small, for 4:1 in one step")
+gear("gear_48t", "Gear, 48T 10 DP, printed", N2, -.3, 180 - 180 / N2 + tg * (1 + N1 / N2), .25, "on the feed shaft's own bearing, so nothing hangs on the shaft's end", " - spin(circle(d: 0.9 inch, center: [1.45 inch, 0]), count: 6)")
+# Both with Z to the right and X to the front, so the teeth mesh as drawn
+it.put("gear_pinion", "gear_12t.part", X(MOT, GX - .5), RIGHT, FRONT); it.put("gear_big", "gear_48t.part", X(FEED, GX - .5), RIGHT, FRONT)
+it.put("feed_gear_collar", "am_1526.asm", X(FEED, GX - .76), RIGHT, FRONT, "middle"); it.put("pinion_collar", "am_1526.asm", X(MOT, GX - .76), RIGHT, FRONT, "middle")
+it.put("pinion_bearing", "wcp_0785.asm", X(MOT, -(8.75 + FL - .15625)), LEFT if BEAR_UP else RIGHT, FRONT, "middle")   # flange outside, because the motor covers the inside
+dwn = (0, math.cos(math.radians(-52)), math.sin(math.radians(-52)))             # the connector side, away from the feed wheels
+for w, f in (("motor", "vortex.part"), ("controller", "spark_flex.part")): it.put(f"intake_{w}", f, X(MOT, -8.5), RIGHT, dwn)
+for k, q in enumerate(GH): bolt(it, f"motor_screw_{k}", X(q, -8.75), LEFT, .5)
+shaft(it, "pinion_shaft", MOT, -10.15, -4.7); it.put("motor_back_collar", "am_1526.asm", X(MOT, -5.05), RIGHT, FRONT, "middle")
 it.save()
 
 # ---- Shooter: two motors straight on two shafts

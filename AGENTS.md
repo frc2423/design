@@ -66,6 +66,7 @@ These come from the team's design reviews. Each row in `design-log/design-log.md
 - Build alpha robots on top of the 2025 drive base. The team has that exact base for prototyping. Its measured sizes are in [Crescendo Alpha](Crescendo%20Alpha/README.md).
 - Make an alpha as simple as possible to get working. It is a test platform, so it doesn't have to follow every competition rule, and strength is secondary. A fixed intake that stays outside the frame is fine.
 - Plan on NEO Vortex motors with SPARK Flex controllers, because the team has many of them. A 1/2 in hex shaft can run straight into the motor's bore, without a coupler.
+- Don't hang a MAXPlanetary on the end of a long roller shaft, because it is hard to mount. Bolt the motor to the side plate and drive the shaft with a pulley or printed 10 DP gears, with a bearing for the shaft in both plates.
 - Leave bumpers off where they are in the way, such as at the intake.
 - Use laser-cut plywood, 3D prints, punched tube, lumber and cardboard. Every laser-cut part has to fit in 19.25 x 10.5 in.
 - Don't ask for precision in assembly. Shafts can stick out past their collars, so that rough lengths work.
