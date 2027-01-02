@@ -25,10 +25,11 @@ Changed from the sketch:
 - Each shooter shaft runs through its plate into the Vortex's 1/2 in hex bore, so there is no coupler. Two collars at the bearing end hold it. It can be 19.5 to 21 in long.
 - The intake runs 4:1 through two printed 10 DP gears, 12T to 48T, 1/2 in wide (Travis, 2027-01-02: a MAXPlanetary is hard to mount on the end of a long shaft). The motor bolts to the inside of the left plate, above the note's path, and the feed shaft has a bearing in both plates. Gear centers are 3.02 in, 0.02 over exact, for printed teeth. Free speed at the wheels is 266 in/s (calculated). Use a 40 A limit: at stall the pinion's teeth would see about 24 MPa (hand estimate).
 - The ramp is one 17 x 18-1/4 in panel, cut with a saw and drilled by hand. It was two laser cut panels.
+- A 5 mm HTD belt, 130T and 9 mm wide, drives the front shaft, not a chain (Travis, 2027-01-02: belts for things that rotate continuously). The two 18T pulleys are printed with their flanges and spacer. It has no tensioner, because one plate sets both shaft holes.
 - Four laser cut gussets hold the posts. The sketch's 1x2 braces had nothing to bolt to.
 - The feed roller is 1/4 in closer to the ramp and the front roller about 0.1 in up and out. The intake motor moved inside the plate. The sketch page still shows the old places.
 
-Checks: every laser part fits 19.25 x 10.5 in unrotated. The only meaningful overlap in the model is the note squeezed by the feed wheels. Chain centers of 11.005 in match 104 links. Strength is a rough hand estimate, with no stress test. Wires and the laser's kerf are not in the model.
+Checks: every laser part fits 19.25 x 10.5 in unrotated. The only meaningful overlap in the model is the note squeezed by the feed wheels. Belt centers of 11.005 in are 0.02 in under exact for a 130T belt on 18T pulleys. Strength is a rough hand estimate, with no stress test. Wires and the laser's kerf are not in the model.
 
 ## Requested by Travis, 2027-01-02
 

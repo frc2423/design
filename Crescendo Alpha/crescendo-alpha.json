@@ -435,8 +435,8 @@
    "w1": -8.8,
    "fine": true
   },
-  "chain": {
-   "n": "Chain, #25",
+  "belt": {
+   "n": "Belt, 5 mm HTD, 130T",
    "k": "belt",
    "s": "belt",
    "pl": "side",
@@ -449,31 +449,31 @@
    "w1": -9.1,
    "fine": true,
    "d": 0,
-   "t1": 16,
-   "t2": 16
+   "t1": 18,
+   "t2": 18
   },
   "spr1": {
-   "n": "Sprocket, 16T",
+   "n": "Belt pulley, 18T",
    "k": "roller",
    "s": "circle",
    "pl": "side",
    "g": "deck",
    "u": 15.04,
    "v": 10.65,
-   "d": 1.28,
+   "d": 1.13,
    "w0": -9.4,
    "w1": -9.1,
    "fine": true
   },
   "spr2": {
-   "n": "Sprocket, 16T",
+   "n": "Belt pulley, 18T",
    "k": "roller",
    "s": "circle",
    "pl": "side",
    "g": "deck",
    "u": 23.14,
    "v": 3.2,
-   "d": 1.28,
+   "d": 1.13,
    "w0": -9.4,
    "w1": -9.1,
    "fine": true

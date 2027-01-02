@@ -233,9 +233,7 @@ for sd, g_ in (("r", 1), ("l", -1)):
 # ---- Intake side plates: one design, used on both sides
 RI = [(near(2.3), .75), (near(4.8), .75), (near(SF + 2.7), 1.25)]   # the last one sits clear of the 48T gear
 RI = [P(s, m) for s, m in RI]
-mid = tuple((a + b) / 2 for a, b in zip(IN, FEED)); dl = math.dist(IN, FEED); td = ((FEED[0] - IN[0]) / dl, (FEED[1] - IN[1]) / dl)
-dn = (-td[1], td[0]); dn = dn if dn[1] < 0 else (-dn[0], -dn[1])              # from the chain toward the ramp
-IDL = lambda o: (mid[0] + dn[0] * o, mid[1] + dn[1] * o)
+dl = math.dist(IN, FEED); td = ((FEED[0] - IN[0]) / dl, (FEED[1] - IN[1]) / dl)
 ip = Polygon([Q(ENTRY - .1, -.25), Q(2.9, -.95), Q(.6, -.95), P(.6, -.25), P(SF + 1.5, -.25), *pts(hull((FEED, 1.45)))][:5])
 ip = ip.union(hull((IN, .95), (FEED, 1.42), (P(1.2, .3), .5))).union(hull((FEED, 1.42), (P(SF + 1.1, .3), .5), (P(5, .3), .5))).union(hull((IN, .95), (Q(ENTRY - .35, .1), .3), (Q(1, 0), .3)))
 # Gears: 10 DP and printed (Travis, 2027-01-02), because a MAXPlanetary is hard to mount on the end of a long shaft
@@ -245,10 +243,10 @@ ip = ip.union(hull((FEED, 1.42), (MOT, 1.42), (IN, .95))).union(hull((FEED, 1.42
 ip = ip.buffer(.3, 5).buffer(-.3, 5); ip = Polygon(ip.exterior)
 GH = ring(MOT, 1, 4, 45 - 52)                                                   # four of the SPARK Flex's tapped holes
 flat("intake_plate", "Intake side plate, 1/4 in plywood", ip, [("Shaft holes", 1.125, [IN, FEED, MOT]), ("Motor screws", .201, GH), ("Rail screws", .201, RI), ("Block screws", .201, cy)],
-     "one plate holds both shafts, so it sets the chain's length. The same plate fits both sides, and only the left one uses the motor's holes", slots=[(IDL(.9), IDL(1.5), .201)])
+     "one plate holds both shafts, so it sets the belt's tension. The same plate fits both sides, and only the left one uses the motor's holes")
 
-# ---- Drive of the intake: one NEO Vortex and printed 10 DP gears, 4:1, on the feed shaft, and a chain to the front shaft
-it = Asm("intake", "INTAKE AND FEED", "One NEO Vortex and printed 10 DP gears, 4:1, on the feed shaft, #25 chain 1:1 to the front shaft")
+# ---- Drive of the intake: one NEO Vortex and printed 10 DP gears, 4:1, on the feed shaft, and a belt to the front shaft
+it = Asm("intake", "INTAKE AND FEED", "One NEO Vortex and printed 10 DP gears, 4:1, on the feed shaft, 5 mm HTD belt 1:1 to the front shaft")
 it.plates("intake_plate", ("intake_plate", 8.5), ("intake_plate_left", -8.75))
 for sd, g_ in (("r", 1), ("l", -1)):
     for k, q in enumerate(RI): bolt(it, f"rail_screw_{sd}{k}", X(q, g_ * 7.5), (-g_, 0, 0), 1.75, 1.25)
@@ -264,35 +262,46 @@ def bearing(a, k, p, g_):
     a.put(f"{k}_collar", "am_1526.asm", X(p, g_ * (8.5 - FL - .25)), RIGHT, FRONT, "middle")
 BEAR_UP = True
 W5, W4 = (-6, -3, 0, 3, 6), (-4.5, -1.5, 1.5, 4.5); CI = 8.5 - FL - .5
+PT, HUB = 18, .12; PW = 14.3 / 25.4 + HUB                                      # teeth, and how far a pulley stands off the plate
 for k, p in (("front", IN), ("feed", FEED)):
     bearing(it, k + "_right", p, 1)
     stack(it, k, p, "wheel_3in.part", W5, [(6.5, CI), (-CI, -6.5)])
-    it.put(f"{k}_hub_spacer", "spacer.part", X(p, 8.81), RIGHT, FRONT, length=i(.12)); it.put(f"{k}_sprocket", "wcp_0558.asm", X(p, 9.0575), RIGHT, FRONT, "middle"); it.put(f"{k}_outer_collar", "am_1526.asm", X(p, 9.5), RIGHT, FRONT, "middle")
+    it.put(f"{k}_pulley", "pulley_18t.part", X(p, 8.75 + PW), LEFT, FRONT); it.put(f"{k}_outer_collar", "am_1526.asm", X(p, 8.75 + PW + .25), RIGHT, FRONT, "middle")
 bearing(it, "front_left", IN, -1); bearing(it, "feed_left", FEED, -1)
-shaft(it, "front_shaft", IN, -9.3, 9.9); shaft(it, "feed_shaft", FEED, -10.15, 9.9)
-pd_ = .25 / math.sin(math.pi / 16); ang = math.atan2(td[1], td[0])
-write("chain.part", f"""partdown 3
-part "Chain, #25, 104 links" {{
-  // rough: a smooth band. Links are not drawn. {dl:.3f} in between shafts, 16T to 16T
+shaft(it, "front_shaft", IN, -9.3, 9.95); shaft(it, "feed_shaft", FEED, -10.05, 9.95)
+# Belt, not chain, because it turns all the time (Travis, 2027-01-02). 130T on 18T pulleys wants 11.024 in between shafts.
+# The plate has them 0.02 in closer, which is the course's allowance for intake rollers, so nothing has to tighten it
+BELT = 130; BC = (BELT - PT) * 5 / 2 / 25.4; assert .01 <= BC - dl <= .025, (BC, dl)
+RO = (PT * 5 / math.pi - 1.143) / 2                                            # tooth tips, mm
+from shapely.ops import unary_union
+teeth = Point(0, 0).buffer(RO, 32).difference(unary_union([Point((RO - .5) * math.cos(2 * math.pi * k / PT), (RO - .5) * math.sin(2 * math.pi * k / PT)).buffer(1.65, 8) for k in range(PT)])).buffer(-.3, 4).buffer(.3, 4)
+part("pulley_18t", "Belt pulley, 18T 5 mm HTD, printed", PRINT, f"""  // why: printed with its flanges and its spacer in one piece. The upper flange slopes, so it prints without supports
+  sketch teeth_plan on xy {{ teeth = polygon([{", ".join(f"[{x:.3f} mm, {y:.3f} mm]" for x, y in pts(teeth))}]) }}
+  teeth = extrude(teeth_plan, 13 mm)
+  sketch lower_plan on xy {{ rim = circle(r: 16.25 mm) }}
+  lower_flange = extrude(lower_plan, 1.2 mm)
+  sketch upper_plan on xz {{ half = polygon([[0, 11 mm], [{RO + .15:.3f} mm, 11 mm], [16.25 mm, {11 + 16.1 - RO:.3f} mm], [16.25 mm, 14.3 mm], [9.525 mm, 14.3 mm], [9.525 mm, {14.3 + HUB * 25.4:.3f} mm], [0, {14.3 + HUB * 25.4:.3f} mm]]) }}
+  // The sloped flange, and the hub that keeps it off the plate
+  upper_flange = revolve(upper_plan, axis: y)
+  sketch bore_plan on xy {{ hex = ngon(6, across: 0.52 inch) }}
+  bore = cut(bore_plan)
+""")
+write("belt.part", f"""partdown 3
+part "Belt, 5 mm HTD, {BELT}T, 9 mm wide" {{
+  // rough: a smooth band. Teeth are not drawn
   bought
-  designation "#25 roller chain, 104 links, and one master link"
-  material "1018 steel"
-  color "#6b6f75"
+  designation "5 mm HTD belt, {BELT} teeth (650 mm), 9 mm wide"
+  color "#1d1e20"
+  mass 25 g
   sketch run on yz {{
-    outer = slot(from: [0, 0], to: [{i(dl)}, 0], width: {i(pd_ + .2)})
-    inner = slot(from: [0, 0], to: [{i(dl)}, 0], width: {i(pd_ - .1)})
+    outer = slot(from: [0, 0], to: [{i(dl)}, 0], width: {2 * RO + 3.48:.3f} mm)
+    inner = slot(from: [0, 0], to: [{i(dl)}, 0], width: {2 * RO + .02:.3f} mm)
     outline = outer - inner
   }}
-  band = extrude(run, 0.3 inch, both: true)
+  band = extrude(run, 9 mm, both: true)
   frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }}""")
-it.put("chain", "chain.part", X(IN, 9.0575), (0, -td[1], td[0]), RIGHT)
-io = pd_ / 2 + .1 + .5
-part("chain_idler", "Chain idler, printed", PRINT, f"""  // why: takes up chain slack. Slide its screw in the slot and tighten
-  sketch ring_plan on yz(8.81 inch) {{ ring = circle(d: 1 inch, center: {pt(IDL(io))}) - circle(d: 0.201 inch, center: {pt(IDL(io))}) }}
-  body = extrude(ring_plan, 0.5 inch)
-""")
-it.own("chain_idler"); bolt(it, "idler_screw", X(IDL(io), 8.5), LEFT, 1.25, .81)
+it.put("belt", "belt.part", X(IN, 8.75 + PW - 6.1 / 25.4), (0, -td[1], td[0]), RIGHT)
 # Gears, outside the left plate. The motor is inside it, so its shaft is short and has a bearing right beside the pinion
 GX = -9.0; tg = math.degrees(math.atan2(FEED[1] - MOT[1], FEED[0] - MOT[0]))
 def gear(f, title, teeth, shift, turn, hub, why, holes=""):
@@ -429,5 +438,5 @@ write("main.asm", "partdown 3\n// Crescendo alpha robot, on the team's 2025 driv
 bad = []
 for k, s in CUTS.items():
     r = rect_of(s); print(f"{k:18} {r}"); bad += [k] if r is None and k not in HAND else []
-print("TOO BIG FOR THE LASER:", bad or "none"); print("chain", round(dl, 3), "links", round(dl * 8 + 16, 2))
+print("TOO BIG FOR THE LASER:", bad or "none"); print("belt centers", round(dl, 3), "exact", round(BC, 3))
 json.dump([[a, b, c] for (a, b), c in sorted(SCREWS.items())], sys.stdout); print()

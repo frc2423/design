@@ -5,7 +5,7 @@ const parts={},C=(id,nm,k,s,m,d,w0,w1,x={})=>{const[u,v]=P(s,m);parts[id]={n:nm,
 const Q=(id,nm,k,pts,w0,w1,x={})=>parts[id]={n:nm,k,s:'poly',pl:'side',pts,w0,w1,...x}, B=(id,nm,k,u,v,a,b,w0,w1,x={})=>parts[id]={n:nm,k,s:'box',pl:'side',u,v,a,b,w0,w1,...x};
 const rect=(s0,s1,m0,m1)=>[P(s0,m0),P(s1,m0),P(s1,m1),P(s0,m1)];
 parts.in_r={n:'Intake wheels, 3 in compliant',k:'roller',s:'circle',pl:'side',g:'deck',u:r2(E[0]+1.65),v:3.2,d:3,w0:-7,w1:7};
-// slide the feed roller until the chain has a whole even number of links
+// slide the feed roller to 11 in from the front shaft, which suits a 130T belt on 18T pulleys
 for(S.feed=7;S.feed<9;S.feed+=0.01){const[u,v]=P(S.feed,2.75);if(Math.hypot(parts.in_r.u-u,parts.in_r.v-v)>=11)break}S.shoot=S.feed+11.9;
 C('feed_r','Feed wheels, 3 in compliant','roller',S.feed,2.75,3,-7,7,{g:'deck'});
 C('sh_top','Top shooter wheels, 4 in','roller',S.shoot,3.75,4,-6.5,6.5,{g:'shooter'});
@@ -28,8 +28,8 @@ const und=x=>r2(T[1]+(T[0]-x)*Math.tan(A*R)-.5/c);
 Q('stand','Printed stand, sets the '+A+'° angle','printed',[[12,4.75],[13,4.75],[13,und(13)],[12,und(12)]],4,7,{g:'legs',mir:true,c:'blue'});
 const M=(id,nm,ref,d,w0,w1)=>parts[id]={n:nm,k:'motor',s:'circle',pl:'side',g:parts[ref].g,u:parts[ref].u,v:parts[ref].v,d,w0,w1,fine:true};
 M('m_feed','Intake motor, NEO Vortex and 4:1 gears','feed_r',2.4,8.8,15.5);M('m_top','Top shooter motor, NEO Vortex','sh_top',2.4,8.8,12.4);M('m_bot','Bottom shooter motor, NEO Vortex','sh_bot',2.4,-12.4,-8.8);
-parts.chain={n:'Chain, #25',k:'belt',s:'belt',pl:'side',g:'deck',of:['spr1','spr2'],w0:-9.4,w1:-9.1,fine:true,d:0,t1:16,t2:16};
-for(const[i,r]of[['spr1','feed_r'],['spr2','in_r']])parts[i]={n:'Sprocket, 16T',k:'roller',s:'circle',pl:'side',g:'deck',u:parts[r].u,v:parts[r].v,d:1.28,w0:-9.4,w1:-9.1,fine:true};
+parts.belt={n:'Belt, 5 mm HTD, 130T',k:'belt',s:'belt',pl:'side',g:'deck',of:['spr1','spr2'],w0:-9.4,w1:-9.1,fine:true,d:0,t1:18,t2:18};
+for(const[i,r]of[['spr1','feed_r'],['spr2','in_r']])parts[i]={n:'Belt pulley, 18T',k:'roller',s:'circle',pl:'side',g:'deck',u:parts[r].u,v:parts[r].v,d:1.13,w0:-9.4,w1:-9.1,fine:true};
 B('battery','Battery, where the 2025 robot has it','elec',-4.75,4.2,7.1,6.6,8.6,11.9,{g:'elec',c:'black',lb:13.35});
 B('elec_room','Room for the 2025 electronics on the belly pan','space',-1.5,4.9,17,4.2,-7.4,7.4,{g:'elec',fine:true});
 const note=(id,s,pos,nm)=>{const[u,v]=P(s,1);parts[id]={n:nm||'Note',k:'piece',s:'box',pl:'side',g:'',u,v,a:14,b:2,r:-A,w0:-7,w1:7,c:'orange',in:pos}};
@@ -56,4 +56,4 @@ fs.writeFileSync('crescendo-alpha.json',JSON.stringify(s,null,1));
 // stock check: smallest rectangle round each laser part
 const rectOf=pts=>{let b;for(let a=0;a<180;a++){const q=pts.map(([x,y])=>[x*Math.cos(a*R)+y*Math.sin(a*R),-x*Math.sin(a*R)+y*Math.cos(a*R)]),w=Math.max(...q.map(p=>p[0]))-Math.min(...q.map(p=>p[0])),h=Math.max(...q.map(p=>p[1]))-Math.min(...q.map(p=>p[1]));if(w<=19.25&&h<=10.5&&(!b||w*h<b[0]*b[1]))b=[w,h].map(r2)}return b||'TOO BIG'};
 console.log('intake plate',rectOf(ip),'shooter plate',rectOf(sp),'ramp panels 17 x 10.25');
-const d=(a,b)=>r2(Math.hypot(parts[a].u-parts[b].u,parts[a].v-parts[b].v));console.log('in-feed',d('in_r','feed_r'),'chain links',d('in_r','feed_r')*8+16,'feed-sh',d('feed_r','sh_top'),'exit',P(S.shoot,1));
+const d=(a,b)=>r2(Math.hypot(parts[a].u-parts[b].u,parts[a].v-parts[b].v));console.log('in-feed',d('in_r','feed_r'),'belt teeth',r2(d('in_r','feed_r')*2*25.4/5+18),'feed-sh',d('feed_r','sh_top'),'exit',P(S.shoot,1));
