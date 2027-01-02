@@ -100,7 +100,7 @@ def press(p0, pv, solid, k, c, mu):
     return f * nx + mu * f * tx / w, f * nz + mu * f * tz / w, n.x, n.y, f, Y.PIPE / 2 - d
 
 
-def climb(mu, speed, out=Y.CUSHION, grip=500, wait=37, give=0, accel=200, inner=.45, outer=.75, calm=14, rest=(.35, .6), k=300, c=8):
+def climb(mu, speed, out=Y.CUSHION, grip=1400, wait=33.6, give=3, accel=200, inner=.45, outer=.75, calm=20, rest=(.35, .6), k=300, c=8):
     """mu: friction of the hook lining. out: degrees the intake is held down from stowed when the old bar hits it.
     grip: torque at which its motor gives way, lb in. wait, give: pull to this height, then let out by up to this much
     at the bottom of each swing and pull near its ends, until the swing is small."""
@@ -138,12 +138,14 @@ def climb(mu, speed, out=Y.CUSHION, grip=500, wait=37, give=0, accel=200, inner=
         while True:
             B = Y.CG[1] - s; I = K2 + a * a + B * B; om = (h - a * -v) / I
             L = sqrt(a * a + B * B); phi = th - eq((Y.BAR_X, s)); amp = hypot(phi, om / sqrt(G * L / I)); worst = max(worst, abs(phi)); up = max(up, degrees(th))
-            low = low or s <= wait + .1; lift = lift or low and degrees(amp) < calm and abs(phi) > .6 * amp
+            low = low or s <= wait + .3; lift = lift or low and degrees(amp) < calm and abs(phi) > .6 * amp
             if lift: pull = s > lo
             elif low: pull = s > wait and abs(phi) > outer * amp
             else: pull = s > wait and t - t0 > .15 and not rest[0] < t - t0 < rest[1]
-            goal = -speed if pull else speed if low and not lift and abs(phi) < inner * amp and s < wait + give else 0
+            brake = lambda d: min(speed, sqrt(2 * .8 * accel * max(d, 0)))       # slows in time to stop d further on
+            goal = -brake(s - (lo if lift else wait)) if pull else brake(wait + give - s) if low and not lift and abs(phi) < inner * amp else 0
             v += max(-accel * dt, min(accel * dt, goal - v)); s += v * dt
+            if s < lo: s = lo; v = max(v, 0)                # bottom of the telescope
             # the old bar against the intake, which its motor holds like a slipping brake, and against the bumpers
             p = to_robot(old, (Y.BAR_X, s), bar, th); tq = 0
             if t - t0 > .3 and not met: down = min(out, down + 250 * dt)
@@ -159,7 +161,7 @@ def climb(mu, speed, out=Y.CUSHION, grip=500, wait=37, give=0, accel=200, inner=
                 if f: F.append((*f[:5], "bumper"))
                 for f in F:
                     h += ((f[2] - Y.BAR_X) * f[1] - (f[3] - s) * f[0]) / (Y.WEIGHT / G) * dt
-                    hits.append((round(t, 2), i, round(f[4]), round(f[2], 1), round(f[3], 1), round(s, 1), round(degrees(th)), round(down), f[5]))
+                    hits.append((round(t, 2), i, round(f[4]), round(f[2], 1), round(f[3], 1), round(s, 1), round(degrees(th)), round(down), f[5], round(-(f[0] * (f[2] - X) + f[1] * (f[3] - Z)) / hypot(f[2] - X, f[3] - Z)), round(hypot(f[2] - X, f[3] - Z), 1)))     # the last two: push toward the pivot, and distance from it
             if met:                                 # counterclockwise is down. The motor only resists, up to its grip
                 w += tq / IN_I * dt; w -= copysign(min(abs(w), grip / IN_I * dt), w); down += degrees(w) * dt
                 if down <= 0: down = 0; w = max(0, w)
@@ -169,7 +171,7 @@ def climb(mu, speed, out=Y.CUSHION, grip=500, wait=37, give=0, accel=200, inner=
             th += om * dt; arm = max(0, arm - 90 * dt) if t - t0 > .25 else arm
             log(t, (Y.BAR_X, s), bar, th, s, arm if arm > 0 else defl(s), 4, (("*", "telescope hook"), ("*", "arm hook"), ("*", "arm")) + ((i, "intake"),), down)
             t += dt
-            if s <= lo and done is None: done = t
+            if s <= lo + .15 and done is None: done = t
             if t - t0 > 20: t += 99; break
             if done and (degrees(amp) < calm and abs(degrees(om)) < 25 or t - done > 12): break
     return t, degrees(worst), min(n[0] for n in near.values())
@@ -177,7 +179,7 @@ def climb(mu, speed, out=Y.CUSHION, grip=500, wait=37, give=0, accel=200, inner=
 
 if __name__ == "__main__":
     print("seconds from the start of the drive, largest swing, closest a bar comes, bumper to alliance wall, hardest landing")
-    for n, o in (("intake 35 degrees out, giving way", {}), ("stowed", {"out": 0, "wait": 37, "give": 6})):
+    for n, o in (("intake 24 degrees out, giving way", {}), ("stowed", {"out": 0, "wait": 37, "give": 6})):
         x = climb(.3, 40, **o); print(f"  {n:38} {x[0]:5.1f} s {x[1]:4.0f} deg {x[2]:5.2f} in {wall:5.2f} in {max([q[2] for q in hits], default=0):4} lb")
     climb(.3, 40)
     for k, v in sorted(near.items(), key=lambda kv: kv[1][0]): print("  ", k, v)

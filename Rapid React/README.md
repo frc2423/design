@@ -13,10 +13,10 @@ A 2022 robot that climbs floor, mid, high, traversal with AndyMark climber kits 
 
 1. Two vertical AndyMark 2 stage kits (am-4668, one each side) hook the bar and winch it down to 33.5 in above the robot's floor.
 2. Two free-swinging arms on one low pivot catch the bar. They lean 14 degrees forward at rest and fall back by gravity. The bar pushes them aside on its way down.
-3. The winches pay out. The robot's weight rolls the arms 32 degrees back onto a stop. The bar is now behind the balance point, so the robot hangs 27 degrees nose down and the telescopes point at the next bar.
+3. The winches pay out. The robot's weight rolls the arms 32 degrees back onto two stops, one a side. The bar is now behind the balance point, so the robot hangs 27 degrees nose down and the telescopes point at the next bar.
 4. The kit springs push the telescopes up. The sloped hook slides past the next bar, and the robot settles back under it.
 5. The winches pull, the old bar drops out of the arms, and the robot swings under the new bar.
-6. During the first swing the intake comes out to 35 degrees from stowed, 7.5 in past the frame. On the way back, about 2 degrees nose down, its crash bar end hits the bar the robot just left. The pivot motor holds it like a brake that slips at about 500 lb in, so it folds in about 12 degrees and stops the swing in one hit. The winches finish the pull, the intake stows while the robot tips, and steps 2 to 5 repeat.
+6. The winches pull all the way up during the first swing, with the intake held 24 degrees out from stowed. On the way back the bar the robot just left meets the intake's side plates about 12.8 in from their pivot and pushes them round it. The pivot motor holds like a brake that slips at about 1400 lb in, so it takes the energy out of the swing (Travis, 2027-01-02: use the pivot motor to dampen the hit). The intake stows while the robot tips, and steps 2 to 5 repeat.
 
 The robot finishes on the arms, so the winches carry no load at the end.
 
@@ -33,7 +33,7 @@ The robot finishes on the arms, so the winches carry no load at the end.
 | Next bar, in the robot frame | (2.48, 58.55) |
 | Hook | one plate shape used on telescopes and arms |
 | Winches | one Kraken X60 each, 5:1 MAXPlanetary, 40 in/s. AndyMark's own spool, rope 1:1 to the hook |
-| Motors | 14: 8 swerve, 2 climb, intake pivot, intake roller, feed with floor rollers, flywheel |
+| Motors | 15: 8 swerve, 2 climb, intake pivot, intake roller, feed with floor rollers, 2 flywheel |
 | Battery | X 11.4, under the shooter |
 
 The kit tubes are 30 in long. They are cut to 26.6 (2 in), 22.8 (1.5 in) and 26.9 (1 in), so the inner tubes stop just above the winch kit's cross bolt.
@@ -70,7 +70,7 @@ The hood is fixed in use and bolts at 66 to 80 degrees above level, drawn at 72.
 
 | Rule | Limit | Design |
 |---|---|---|
-| R103 weight without battery and bumpers | 125 lb | about 104, added up from the 3D model. Modules, wires and screws in it are guesses |
+| R103 weight without battery and bumpers | 125 lb | about 106, added up from the 3D model. Modules, wires and screws in it are guesses |
 | R104 start height | 52 | 37.93 |
 | G106 height in the hangar zone | 66 | 64.7 |
 | G107 reach past the frame | 16 | 13.95, intake down |
@@ -81,13 +81,14 @@ The hood is fixed in use and bolts at 66 to 80 degrees above level, drawn at 72.
 
 - No overlap in the 17 sketch positions. The intake's swing was stepped every 6 degrees and clears the robot. It reaches furthest when fully down.
 - No bar comes closer than 2.5 in to the robot, apart from the hooks, arms and intake it is meant to touch.
-- Estimated 15 s from driving in to hanging on traversal, with the winches at 40 in/s. With the 3D model's weight (127 lb) and balance point (0.80, 8.41) it stays 15 s, and the old bar passes 1.1 in from the intake.
+- Estimated 17 s from driving in to hanging on traversal, with the winches at 40 in/s. Over 18 cases (hook friction 0.15 to 0.45, contact stiffness, winch acceleration) the middle one took 17 s and the slowest 22 s. An earlier 15 s was wrong: the winches coasted past the end of their travel in that calculation.
+- Keep the intake at 24 to 26 degrees for the landing. From about 28 degrees the bar hits it end-on, with 170 to 470 lb toward the pivot.
 - The winches have to reach that speed quickly. Slow winches or a badly timed pull add 5 to 15 s.
 - Alliance wall: the front bumper passes about 2.2 in away on the swing to the traversal bar.
 
 ## Guesses that matter
 
-- The intake hits the bar with a peak of about 365 lb in total. Holding 500 lb in takes about a fifth of a Kraken X60's stall torque at 45:1.
+- The bar pushes on the intake with a peak of about 166 lb in the normal case and 172 lb in the worst one, of which up to 75 lb points at the pivot. Slipping at 1400 lb in takes about half of a Kraken X60's stall torque at 45:1, so the motor needs a torque limit in the code. Its heat was not checked.
 - The sketch still assumes 152 lb and a balance point of (0.67, 8.93), from `MASS` in `layout.py`. 1.5 in of error in the balance point moves the next bar about 1.2 in against the telescopes, so the back stop is adjustable.
 - Cargo has to center itself from the 18 in intake to the 10.5 in shooter. Angled wheels on the upper roller would help. Not tested.
 - Between the upper roller and the first floor roller the ball coasts about 4 in.
@@ -101,12 +102,15 @@ The hood is fixed in use and bolts at 66 to 80 degrees above level, drawn at 72.
 
 `3d/build_3d.py FOLDER` writes every custom part and assembly for 3D Builds from the numbers in `layout.py`. FOLDER is the design's project folder, which also holds the configurable drivetrain and the bought parts' STEP files (take both from the design itself). `3d/wires.py` lists the cables for the `robot-wiring` tool, and `3d/stress.py FOLDER` writes the stress tests. In this model +Y is the front.
 
-Checked on 2027-01-01:
+Checked on 2027-01-02:
 
 - All ten match positions, and each joint alone at 14 places through its travel: no overlaps, apart from the makers' own files. This is the quick check. The exact one passed on the frame, intake and cargo path alone, and ran out of time on the whole robot.
 - A 9.5 in cargo in steps from the carpet to the shot. It touches only rollers, wheels, ramp, hood and guides. With two held, the intake has to sit 12 degrees down.
-- Stress, in 6061: arm tower under 275 lb from the old bar on one side (1.65 against buckling, 1.7 in strength, target 1.5), arm tower with the robot hanging (3.3, target 2), hook (7, target 2).
-- **Intake landing fails.** Travis asked for solid 1/4 in polycarbonate intake plates on 2027-01-01. Under the same 275 lb one plate alone buckles at about 5% of the load (factor 0.05, target 1.5). The crash bar ties the two plates together, which the test leaves out, but that can't close the gap. A 3/8 in aluminum arm from the pivot collar to the crash bar beside each plate passed a first test on its own (2.9). It isn't in the model: Travis decides.
+- Stress, in 6061: arm tower with the intake landing (3.7 against buckling, target 1.5), arm tower with the robot hanging and twice the still load on the stop (3.3, target 2), hook (7, target 2).
+- **Intake landing**: the side plates stay solid 1/4 in polycarbonate (Travis, 2027-01-01 and again 2027-01-02). One plate alone buckles at 0.15 of the load, and the pair joined by the crash bar at 0.77. A printed Onyx rib, screwed on the outside of each plate, brings the pair to 1.8 against buckling and 2.2 in strength (target 1.5), with three quarters of the load on one plate. `3d/landing_check.py` writes this test. It counts the rib as glued on, so the real margin is lower.
+- **Back stops** (Travis, 2027-01-02: didn't trust them when the robot swings): each was a sleeve on one 1/4 in bolt sticking out of the tower, and the bolt would have bent. Each is now a 2x1 tube held at both ends with two screws, by the tower and the hopper plate, 7 in up the arm. Each takes about 141 lb hanging still. An Onyx pad on it sets the angle: swap it for a thicker or thinner one. They sit below the arc of the roller motor.
+- **Shooter** (Travis, 2027-01-02): one plate design on both sides, with a flywheel motor inside each. Both drive one flywheel shaft, so one has to run reversed. The feed motor stays outside, because inside it would be in the cargo's path.
+- **Upper roller** (Travis, 2027-01-02: the 14 in tube was heavy): two printed blocks, screwed to nut strip in the crash bar, hold its plates.
 - **Shooter uprights** (Travis, 2027-01-02: add structure for stiffness): the four posts are 1/8 in wall tube now, each with a flat gusset at its foot. Two cross tubes and a brace plate keep the front pair square. By frame formulas the front pair alone gets about 35 times stiffer side to side. That assumes tight joints, so a real robot will gain less. The battery still lifts out over the front bumper, with 0.35 in to spare under the lower cross tube.
 - **How it's made** (Travis, 2027-01-02: no 3 axis metal machining, only flat laser cut parts and Onyx prints): every custom metal part is flat 6061 plate cut by laser, with holes drilled to size, or stock tube cut to length. 7075 was dropped because it is poorly suited to laser cutting. Pulleys, roller plugs, stops and the battery tray are Onyx prints. The polycarbonate plates, ramp, hood and guides are flat cut sheet, and the last three are then bent. The swerve corners, lowering blocks and bumper spacers come from the shared drivetrain, which lists them as prints.
 - Ribs are 0.28 in wide, 0.14 in each side of the center line between holes, on the shooter and hopper plates. The arm towers keep wider ribs for the landing.

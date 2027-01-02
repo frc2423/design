@@ -327,16 +327,18 @@
    "mir": true
   },
   "stop": {
-   "n": "Back stop, adjustable",
-   "k": "printed",
-   "s": "circle",
+   "n": "Stop tube, 2x1, held at both ends",
+   "k": "frame",
+   "s": "bar",
    "pl": "side",
    "g": "",
-   "w0": 10.4,
-   "w1": 12.5,
-   "u": -6.79,
-   "v": 18.21,
-   "d": 1,
+   "w0": 9.35,
+   "w1": 12.25,
+   "u": -6.15,
+   "v": 15.27,
+   "u2": -6.74,
+   "v2": 17.18,
+   "t": 1,
    "mir": true
   },
   "tower": {
@@ -365,16 +367,20 @@
      13
     ],
     [
-     -6.09019646486433,
-     19.011176737520767
+     -6.136532181647077,
+     17.381798213989807
     ],
     [
-     -7.69019646486433,
-     19.011176737520767
+     -6.7365321816470765,
+     17.78179821398981
     ],
     [
-     -7.69019646486433,
-     16.711176737520766
+     -7.336532181647076,
+     17.381798213989807
+    ],
+    [
+     -8.9,
+     17.2
     ]
    ],
    "mir": true
@@ -618,8 +624,8 @@
    "g": "intake",
    "w0": 7.4,
    "w1": 10,
-   "u": -5.258,
-   "v": 16.6,
+   "u": -5.5,
+   "v": 19.565,
    "d": 2.2
   },
   "floor0": {
@@ -947,16 +953,17 @@
    "mir": true
   },
   "smotor": {
-   "n": "Flywheel motor",
+   "n": "Flywheel motors, one a side",
    "k": "motor",
    "s": "circle",
    "pl": "side",
    "g": "",
-   "w0": 5.6,
-   "w1": 9.1,
-   "u": 10.6,
-   "v": 17.75,
-   "d": 2.36
+   "w0": 2.3,
+   "w1": 5.25,
+   "u": 11.12,
+   "v": 17.69,
+   "d": 2.36,
+   "mir": true
   },
   "fmotor": {
    "n": "Feed and floor motor",
@@ -1459,7 +1466,7 @@
    "w0": -42,
    "w1": 42,
    "u": 2.14,
-   "v": 38.1,
+   "v": 36.6,
    "d": 1.66,
    "in": [
     "lean"
@@ -1473,8 +1480,8 @@
    "g": "",
    "w0": -42,
    "w1": 42,
-   "u": -21.31,
-   "v": 21.9,
+   "u": -18.83,
+   "v": 17.29,
    "d": 1.66,
    "in": [
     "lean"
@@ -1754,11 +1761,11 @@
    "n": "Stop on the old bar",
    "o": 16,
    "v": {
-    "tele": 4.6,
+    "tele": 3.1,
     "arm": 0,
-    "intake": 35
+    "intake": 24
    },
-   "say": "The intake is held 35 degrees out. When the robot swings back, its crash bar end hits the bar the robot just left. The motor gives way at a set torque, so the intake folds in about 12 degrees and takes the energy out of the swing.",
+   "say": "The intake is held 24 degrees out. The robot swings back, and the bar it just left pushes the side plates around their pivot. The pivot motor gives way at a set torque, so it soaks up the swing.",
    "set": "Climb"
   },
   "again": {

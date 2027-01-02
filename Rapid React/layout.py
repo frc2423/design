@@ -36,6 +36,7 @@ BAR_X = round(REACH[0] - BIAS, 2)               # the line the telescope pulls a
 ARM = hypot(REST[0] - PIVOT[0], REST[1] - PIVOT[1])
 CATCH = (BAR_X, PIVOT[1] + sqrt(ARM**2 - (BAR_X - PIVOT[0])**2))  # bar when the arm catches it
 ARM_FWD = degrees(atan2(BAR_X - PIVOT[0], CATCH[1] - PIVOT[1]))
+STOP_V = 7.0                                    # how far up the arm the stop tubes sit. Lower than the arc of the roller motor on the intake
 ARM_BACK = degrees(atan2(PIVOT[0] - REST[0], REST[1] - PIVOT[1]))
 SWING = ARM_FWD + ARM_BACK
 # Telescope, AndyMark am-4668
@@ -55,8 +56,8 @@ TURN = WHEEL + BALL - SQUEEZE                   # wheel center to ramp or hood
 FEED = (-1.0, FLOOR + TURN)
 FLY = (FEED[0] + 2 * (WHEEL + (BALL - SQUEEZE) / 2), FEED[1] + 4.7)
 CARRY = 12.0                                   # intake this far down while two cargo are held, so its upper roller clears the second one
-CUSHION = 35.0                                 # intake held this far down from stowed when the old bar hits it
-LEAN, LEAN_S = 2.0, 38.1                        # nose down, and height of the new bar in the robot, at that moment
+CUSHION = 24.0                                 # intake held this far down from stowed when the old bar hits it
+LEAN, LEAN_S = 10.0, 36.6                       # nose down, and height of the new bar in the robot, at that moment
 EXIT = 72.0                                     # exit angle above level. Hood slots: 66 to 80
 
 
@@ -115,9 +116,9 @@ def build():
     P("a_hook", n="Tipping arm hook", k="plate", s="poly", g="arm", pl="side", pts=[r2(arm_pt(x, ARM + z)) for x, z in HOOK], w0=ay - .62, w1=ay + .62, mir=True)
     P("a_hub", n="Pivot hub", k="plate", s="circle", g="arm", pl="side", u=PIVOT[0], v=PIVOT[1], d=3.4, w0=ay - .75, w1=ay + .75, mir=True)
     P("a_axle", n="Pivot axle", k="shaft", s="circle", g="", pl="side", u=PIVOT[0], v=PIVOT[1], d=.5, w0=10.1, w1=12.5, mir=True)
-    stop = arm_pt(OFF - 1.0, 9, ARM_BACK)
-    P("stop", n="Back stop, adjustable", k="printed", s="circle", g="", pl="side", u=round(stop[0], 2), v=round(stop[1], 2), d=1, w0=10.4, w1=12.5, mir=True)
-    P("tower", n="Arm tower plate", k="plate", s="poly", g="", pl="side", pts=[[-6.1, 3.8], [-1.5, 3.8], [-3, 10.5], [-5.2, 13], [stop[0] + .7, stop[1] + .8], [stop[0] - .9, stop[1] + .8], [stop[0] - .9, stop[1] - 1.5]], w0=12.25, w1=12.5, mir=True)
+    stop = arm_pt(OFF - 1.25, STOP_V, ARM_BACK); s0, s1 = (arm_pt(OFF - 1.25, STOP_V + d, ARM_BACK) for d in (-1, 1))
+    P("stop", n="Stop tube, 2x1, held at both ends", k="frame", s="bar", g="", pl="side", u=round(s0[0], 2), v=round(s0[1], 2), u2=round(s1[0], 2), v2=round(s1[1], 2), t=1, w0=9.35, w1=12.25, mir=True)
+    P("tower", n="Arm tower plate", k="plate", s="poly", g="", pl="side", pts=[[-6.1, 3.8], [-1.5, 3.8], [-3, 10.5], [-5.2, 13], [s1[0] + .6, s1[1] + .2], [s1[0], s1[1] + .6], [s1[0] - .6, s1[1] + .2], [-8.9, 17.2]], w0=12.25, w1=12.5, mir=True)
     P("tower2", n="Arm inner plate", k="plate", s="poly", g="", pl="side", pts=[[-6.1, 3.8], [-1.5, 3.8], [-3.3, 10.7], [-5.7, 10.7]], w0=10.1, w1=10.35, mir=True)
     P("winch", n="Winch, 9:1", k="motor", s="circle", g="", pl="side", u=TUBE_X, v=4.6, d=2.5, w0=ty - 8.5, w1=ty - 1.1, mir=True)
     P("battery", n="Battery", k="elec", s="box", g="", pl="side", u=11.4, v=5.3, a=3, b=6.6, w0=-3.55, w1=3.55)
@@ -136,7 +137,7 @@ def build():
     P("i_roll2b", n="Upper roller bearing", k="guide", s="circle", g="intake", pl="side", **c(ROLL2), d=1.13, w0=7.1, w1=7.35, mir=True)
     P("i_pivot", n="Intake pivot, MAXSpline", k="shaft", s="circle", g="intake", pl="side", u=IN_PIVOT[0], v=IN_PIVOT[1], d=1.38, w0=-13.2, w1=13.2)
     P("i_motor", n="Intake pivot motor and MAXPlanetary", k="motor", s="circle", g="", pl="side", u=-9.0, v=3.3, d=2.5, w0=.2, w1=6.3)
-    P("i_rmotor", n="Intake roller motor", k="motor", s="circle", g="intake", pl="side", **c(ROLL2), d=2.2, w0=7.4, w1=10)
+    P("i_rmotor", n="Intake roller motor", k="motor", s="circle", g="intake", pl="side", **c((-22.25, 15.88)), d=2.2, w0=7.4, w1=10)
     # Ball channel, feed wheel and shooter
     for i, x in enumerate((-9.5, -4.9)):
         P(f"floor{i}", n="Floor roller, 2 in flex wheels", k="roller", s="circle", g="", pl="side", u=x, v=FLOOR - .75, d=2, w0=-9, w1=9)
@@ -146,7 +147,7 @@ def build():
     P("front", n="Front wall", k="poly", s="box", g="", pl="side", u=FEED[0] + TURN + .1, v=FEED[1] + 1.1, a=.2, b=2.2, w0=-5.25, w1=5.25)
     P("hood", n="Hood", k="poly", s="poly", g="", pl="side", pts=[r2(p) for p in HOOD], w0=-5.25, w1=5.25)
     P("splate", n="Shooter side plate", k="plate", s="poly", g="", pl="side", pts=[[-2.4, FEED[1] + .8], [-2.4, FEED[1] - 2], [-1.5, FLOOR - .4], [2, 3.8], [10, 3.8], [13.3, 9.5], [13.3, FLY[1] + 1], [11.5, FLY[1] + 1.6], [2.5, FLY[1] + 4.6], [.3, FLY[1] + 4.6], [.3, FEED[1] + 1.2]], w0=5.25, w1=5.5, mir=True)
-    P("smotor", n="Flywheel motor", k="motor", s="circle", g="", pl="side", u=10.6, v=FEED[1] - 1, d=2.36, w0=5.6, w1=9.1)
+    P("smotor", n="Flywheel motors, one a side", k="motor", s="circle", g="", pl="side", u=11.12, v=17.69, d=2.36, w0=2.3, w1=5.25, mir=True)
     P("fmotor", n="Feed and floor motor", k="motor", s="circle", g="", pl="side", u=6.2, v=11.5, d=2.36, w0=-9.1, w1=-5.6)
     ball = lambda i, n, p, where: P(i, n=n, k="piece", s="circle", g="", pl="side", u=round(p[0], 2), v=round(p[1], 2), d=BALL, ball=True, w0=-BALL / 2, w1=BALL / 2, **{"in": where})
     STAGED, HELD = (FEED[0] + 6.25, FEED[1] + 1.2), (FEED[0] - .3, FLOOR + 4.3)
@@ -189,7 +190,7 @@ def build():
            ("tip", "Tip back", 8, SWING, "The winches pay out. The robot's own weight rolls the arms onto the stop and points the telescopes at the next bar."),
            ("hook", "Hook the next bar", TRAVEL, SWING, "The springs push the hooks up past the next bar. The slope on the hook moves the robot aside, and it settles back under the bar."),
            ("swing", "Swing across", t(REACH[1]), 0, "The winches pull. The old bar drops out of the tipping arms, and the robot swings under the new one."),
-           ("lean", "Stop on the old bar", t(LEAN_S), 0, "The intake is held 35 degrees out. When the robot swings back, its crash bar end hits the bar the robot just left. The motor gives way at a set torque, so the intake folds in about 12 degrees and takes the energy out of the swing."),
+           ("lean", "Stop on the old bar", t(LEAN_S), 0, "The intake is held 24 degrees out. The robot swings back, and the bar it just left pushes the side plates around their pivot. The pivot motor gives way at a set torque, so it soaks up the swing."),
            ("again", "Pull up again", 0, 0, "Same as on the mid bar. Repeat once more for the traversal bar, and finish hanging on the tipping arms.")]
     for i, (k, n, v, w, say) in enumerate(pos):
         put("positions/" + k, {"n": n, "o": i + 1, "v": {"tele": round(v, 2), "arm": round(w, 2), "intake": STOW if k in ("touch", "over", "floor", "down") else CUSHION if k == "lean" else CARRY if k in ("ready", "spin", "shoot", "second") else 0}, "say": say, **({"start": True} if k == "start" else {"set": "Intake" if k in ("touch", "over", "floor", "down", "ready") else "Shooter" if k in ("spin", "shoot", "second", "hub") else "Climb"})})

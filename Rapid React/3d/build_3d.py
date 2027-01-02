@@ -264,7 +264,7 @@ part "Tube plug, #10-32" {
   // Tapped for the screws through the part that the tube ends on
   taps = hole(plug.front, at: [[-0.5 inch * two, 0], [0.5 inch * two, 0]], d: 0.159 inch)
   frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
-}""".replace("at: [[-0.5 inch * two, 0], [0.5 inch * two, 0]]", "at: [[0.5 inch * two, 0]]"))
+}""")
 write("standoff.part", """partdown 3
 part "Standoff, 3/8 in rounded hex, tapped #10-32" {
   // X runs along it
@@ -359,8 +359,8 @@ def flat_xz(name, title, shape, y0, holes, cut=(), why=""):
 FLAT = -1                                        # the xz plane faces back, toward -Y
 for nm, y0, xs in (("front", 12.9375, (4.5, 6.5)), ("rear", 1.4375, (4.25, 6.75))):
     gh_ = [((x, z), .201, "") for x in xs for z in (2.25, 3.25)] + [((POST_X, z), .201, "") for z in (5.5, 7.5, 9.5)]
-    wires_ = [(6.72, 3.75), (6.3, 6.4)], [(5.45, 7.0), (5.3, 4.5)]                      # leaves room for the main battery wire and a CAN wire
-    g_ = Polygon([(xs[0] - .35, 1.9), (xs[1] + .35, 1.9), (xs[1] + .35, 3.45)] + wires_[0] + [(6.3, 9.9), (5.45, 9.9)] + wires_[1] + [(xs[0] - .35, 3.6)])
+    wires_ = [(6.72, 3.75), (6.3, 6.4)], [(5.45, 7.0), (5.3, 3.55)]                     # leaves room for the main battery wire, a CAN wire and the left flywheel's wires
+    g_ = Polygon([(xs[0] - .35, 1.9), (xs[1] + .35, 1.9), (xs[1] + .35, 3.45)] + wires_[0] + [(6.3, 9.9), (5.45, 9.9)] + wires_[1] + [(xs[0] - .35, 3.55)])
     flat_xz(f"foot_gusset_{nm}", "Foot gusset for a shooter post, 1/8 in aluminum", soften(g_, .12), y0, gh_, why="one screw in a tube plug lets the post rock sideways. Its feet are screws 2 in or more apart")
 fr.own("foot_gusset_front", "foot_gusset_rear", mirror=True)
 TIES = (13.5, 20.5)                              # the lower one leaves the battery room to lift out over the bumper
@@ -372,24 +372,32 @@ bn = {f"{a}{b}": ((x, z), .3) for a, z in zip("lh", TIES) for b, x in enumerate(
 flat_xz("front_brace", "Front brace plate, 1/8 in aluminum", bs, 12.9375, bh, pockets(bs, bh, bn, [("l0", "c"), ("l3", "c"), ("h0", "c"), ("h3", "c")], edge=.28), why="keeps the two front posts and their ties square, so the shooter can't rack sideways")
 fr.own("front_brace")
 # Arm tower: one plate carries the arm's axle, the back stop, the intake's pivot and its stow stop
-STOP = Y.arm_pt(Y.OFF - 1.0, 9, Y.ARM_BACK)
+STOP = Y.arm_pt(Y.OFF - 1.25, Y.STOP_V, Y.ARM_BACK); STOPS = [Y.arm_pt(Y.OFF - 1.25, Y.STOP_V + d, Y.ARM_BACK) for d in (-.5, .5)]
 STOW_STOP = (-8.3, 17.9)
 ROW = [(x, z) for x in (-6, -5, -4, -3, -2) for z in (2.25, 3.25)]
 LEAF = (-1.9, 13.2)                              # where the front leaf spring bolts on
 mod = box(-15, 0, -6.3, 6.25)                    # the swerve module behind it
 tower = unary_union([hull(((-6.1, 2.3), .4), ((-1.9, 2.3), .4), ((-1.9, 3.3), .4), ((-6.1, 3.3), .4)), hull(((-5.9, 3.3), .6), ((-2.1, 3.3), .6), (PV, .95)),
-                     hull((IN, 1.17), (PV, .95)), hull((PV, .95), (STOP, .62)), hull((STOP, .62), (STOW_STOP, .62)), hull((IN, 1.17), (STOW_STOP, .5)), hull((PV, .95), (LEAF, .45)), hull((STOP, .62), (LEAF, .45))])
+                     hull((IN, 1.17), (PV, .95)), hull((PV, .95), *[(q, .62) for q in STOPS]), hull((STOPS[1], .62), (STOPS[0], .62), (STOW_STOP, .62)), hull((IN, 1.17), (STOW_STOP, .5)), hull((PV, .95), (LEAF, .45)), hull((STOPS[0], .62), (LEAF, .45))])
 tower = soften(Polygon(tower.exterior).difference(mod).difference(box(-20, -5, 5, 1.85)), .25)
 tower = max(getattr(tower, "geoms", [tower]), key=lambda g: g.area)
 LEAF_H = [(LEAF[0] - .15, LEAF[1] + .05), (LEAF[0] - .65, LEAF[1] + .05)]
-th = [(q, .201, "rail screws") for q in ROW] + [(PV, 1.126, "arm axle bearing"), (IN, 1.854, "MAXSpline bearing"), (STOP, .266, "back stop bolt")] + [((STOW_STOP[0] + d, STOW_STOP[1]), .201, "stow stop screws") for d in (-.25, .25)] + [(q, .201, "leaf spring screws") for q in LEAF_H]
-tn = {"rail0": ((-6, 3.25), .5), "rail1": ((-2, 3.25), .35), "pv": (PV, 1.05), "in": (IN, 1.3), "stop": (STOP, .5), "stow": (STOW_STOP, .5), "leaf": (LEAF, .4)}
+th = [(q, .201, "rail screws") for q in ROW] + [(PV, 1.126, "arm axle bearing"), (IN, 1.854, "MAXSpline bearing"), *[(q, .201, "stop tube screws") for q in STOPS]] + [((STOW_STOP[0] + d, STOW_STOP[1]), .201, "stow stop screws") for d in (-.25, .25)] + [(q, .201, "leaf spring screws") for q in LEAF_H]
+tn = {"rail0": ((-6, 3.25), .5), "rail1": ((-2, 3.25), .35), "pv": (PV, 1.05), "in": (IN, 1.3), "stop": (STOP, .9), "stow": (STOW_STOP, .5), "leaf": (LEAF, .4)}
 tower_cut = pockets(tower, th, tn, [("in", "pv"), ("pv", "stop"), ("stop", "stow"), ("in", "stow"), ("in", "stop"), ("pv", "leaf"), ("stop", "leaf"), ("rail0", "pv"), ("rail1", "pv")], rib=.85, edge=.6, corner=.25, extra=[hull(((-6, 2.25), .3), ((-2, 3.25), .3), ((-6, 3.25), .3), ((-2, 2.25), .3))])
 plate("arm_tower", "Arm tower, 1/4 in aluminum", ALU7, tower, 12.25, 12.5, th, tower_cut, why="one plate carries the arm's axle, its stops and the intake's pivot, so the landing on the old bar goes straight into the side rail")
 fr.own("arm_tower", mirror=True)
-part("back_stop", "Back stop, offset so it can be turned to adjust", PADS, f"""  // why: the balance point is a guess. Turning this stop moves the next bar on or off the telescope's line
-  sketch round_plan on yz(10.5 inch) {{ disc = circle(d: 1 inch, center: {pt(STOP)}) - circle(d: 0.266 inch, center: {pt(STOP)}) }}
-  roller = extrude(round_plan, 1.75 inch)
+# Each stop is a short 2x1 tube held at both ends, by the tower outside and the hopper plate inside. Its flat side meets the tipped arm (Travis, 2027-01-02)
+ab = math.radians(Y.ARM_BACK); sv = (-math.sin(ab), math.cos(ab)); sn_ = (sv[1], -sv[0])        # along the arm, and toward it
+sdir = lambda v, s=1: f"[0, {s * v[0]:.6f}, {s * v[1]:.6f}]"
+S0, S1 = HP + PLATE, 12.25
+for s, g in (("right", 1), ("left", -1)):
+    fr.put(f"stop_tube_{s}", "tube.part", (g * (S0 + S1) / 2, *STOP), z=sdir(sv), frame="middle", length=i(S1 - S0), tall="2 inch")
+    for nm, x, q in (("out", S1, g), ("in", S0, -g)): fr.put(f"stop_plug_{nm}_{s}", "plug.part", (g * x, *STOP), z=sdir((-sv[1], sv[0]), q), x=sdir(sv), tall="1.74 inch", two=1)
+sp_ = lambda a, b: (STOP[0] + a * sn_[0] + b * sv[0], STOP[1] + a * sn_[1] + b * sv[1])
+part("back_stop", "Back stop pad, print thicker or thinner to adjust", PADS, f"""  // why: the balance point is a guess. This pad's thickness moves the next bar on or off the telescope's line
+  sketch pad_plan on yz(9.7 inch) {{ pad = polygon([{', '.join(pt(sp_(a, b)) for a, b in ((.5, -.95), (.75, -.95), (.75, .95), (.5, .95)))}]) }}
+  pad = extrude(pad_plan, 2.45 inch)
 """)
 fr.own("back_stop", mirror=True)
 fr.own("stow_stop", mirror=True)
@@ -487,10 +495,28 @@ RL, CB = S_(Y.ROLL), S_(cb)
 open_ = R_((1, 0))
 MID = [S_(q) for q in ((-18.6, 8.2), (-19.2, 10.9))]
 sh = [(RL, 1.126, "roller bearing"), (IN, 1.5, "pivot shaft")] + [(S_((cb[0] + k * cu[0], cb[1] + k * cu[1])), .201, "crash bar screws") for k in (-.5, .5)] + collar_holes(IN, sd_) + [(S_(q), .201, "down stop screws") for q in ((-15.3, 6.75), (-14.6, 6.75))]
+# A printed rib on the outside of each plate. why: the plate alone buckles when the old bar pushes on it in the climb. The plate stays solid polycarbonate
+RIBL = 11.2; ru = (CB[0] - IN[0], CB[1] - IN[1]); ru = (ru[0] / math.hypot(*ru), ru[1] / math.hypot(*ru))
+rp = lambda a, b: (IN[0] + a * ru[0] - b * ru[1], IN[1] + a * ru[1] + b * ru[0])
+rib_screws = [(rp(a, b), .201, "rib screws") for a, b in ((3.2, -.5), (3.2, .5), (5.8, -.5), (5.8, .5), (8.4, -.5), (8.4, .5), (10.8, -.5), (10.8, .5))]
+sh += rib_screws
 side = side.union(Polygon([S_(q) for q in ((-15.9, 7.3), (-15.8, 6.35), (-14.1, 6.35), (-13.4, 6.9), (-13.4, 7.6), (-15.9, 7.9))])); side = soften(side, .1)
 # Solid 1/4 in polycarbonate, never lightened: the intake's plates go outside the robot (Travis, 2027-01-01)
 plate("intake_side", "Intake side plate, 1/4 in polycarbonate", FLAT_POLY, side, 13.07, 13.32, sh, slot=(IN, open_), why="solid, since it goes outside the robot and takes hits. It lands on the old bar in the climb. It bolts to REV shaft collars and is open at the back, so it comes off with the shaft in place")
 it.own("intake_side", mirror=True)
+col_ = [q for q, _, _ in collar_holes(IN, sd_)]
+foot_ = unary_union([MultiPoint(col_).convex_hull.buffer(.33, 8), Polygon([rp(.3, -1.33), rp(3.2, -.8), rp(RIBL, -.8), rp(RIBL, .8), rp(3.2, .8), rp(.3, 1.33)])])
+gap_ = unary_union([disc(IN, .78), Polygon([rp(0, -.78), rp(-3, -.78), rp(-3, .78), rp(0, .78)])])
+foot_ = foot_.difference(gap_).simplify(.01); web_ = Polygon([rp(.8, -.15), rp(RIBL, -.15), rp(RIBL, .15), rp(.8, .15)]).difference(gap_)
+part("plate_rib", "Rib for the intake side plate, printed", PRINT, f"""  // why: keeps the polycarbonate plate from buckling. It is screwed on with the collar screws and 8 more, flat side down on the printer
+  sketch foot_plan on yz(13.32 inch) {{ foot = polygon([{', '.join(pt(q) for q in ring(foot_.exterior))}]) }}
+  foot = extrude(foot_plan, 0.2 inch)
+  sketch web_plan on yz(13.32 inch) {{ web = polygon([{', '.join(pt(q) for q in ring(web_.exterior))}]) }}
+  web = extrude(web_plan, 0.6 inch)
+  sketch screws_plan on yz {{ dots = repeat(circle(d: 0.201 inch), at: [{', '.join(pt(q) for q in col_ + [q for q, _, _ in rib_screws])}]) }}
+  screws = cut(screws_plan)
+""")
+it.own("plate_rib", mirror=True)
 pad = box(STOW_STOP[0] - .55, STOW_STOP[1] - .65, STOW_STOP[0] + .55, STOW_STOP[1] + .65).difference(side.buffer(.01)).exterior
 part("stow_stop", "Intake stow stop", PADS, f"""  // Pad that the intake's side plate rests on when it is folded up
   sketch pad_plan on yz(12.5 inch) {{ pad = polygon([{', '.join(pt(q) for q in ring(pad))}]) }}
@@ -507,7 +533,15 @@ it.own("down_stop", mirror=True)
 it.put("pivot_shaft", "maxspline.part", (0, *IN), z=vec(R_((0, 1))), length=i(26.5))
 for s, g in (("right", 1), ("left", -1)): it.put(f"collar_{s}", "shaft_collar.part", (g * 12.82, *IN), z=vec(R_((0, 1))), x=vec(R_((-1, 0))))
 it.put("crash_bar", "tube.part", (0, *CB), z=vec(R_(cu)), frame="middle", length=i(26.14), tall="2 inch")
-it.put("roller_tie", "tube.part", (0, *S_(TIE)), z=vec(R_(cu)), frame="middle", length=i(14.2))
+part("roller_block", "Upper roller mount, printed", PRINT, """  // why: replaces a 14 in tube. Two screws go through it into nut strip in the crash bar, and two hold the roller plate
+  sketch body_plan on yz { body = rect(1 inch, 1 inch, corner: 0.1 inch) }
+  block = extrude(body_plan, 2.2 inch)
+  sketch bar_plan on xz { dots = repeat(circle(d: 0.201 inch), at: [[0.6 inch, 0], [1.6 inch, 0]]) }
+  bar_screws = cut(bar_plan)
+  // For #10-32 heat-set inserts
+  inserts = hole(block.left, at: [[0, 0.3 inch], [0, -0.3 inch]], d: 0.25 inch, depth: 0.45 inch)
+""")
+for s, g in (("right", 1), ("left", -1)): it.put(f"roller_block_{s}", "roller_block.part", (g * 7.1, *S_(TIE)), z=vec(R_(cu)), x=LEFT if g > 0 else RIGHT)
 it.put("roller_tube", "wcp_1278.part", (0, *RL), frame="middle", length=i(25.4))
 for s, g in (("right", 1), ("left", -1)):
     it.put(f"roller_plug_{s}", "roller_plug.part", (g * 11.65, *RL)); shaft(it, f"roller_stub_{s}", *sorted((g * 10.4, g * 13.3)), RL); bearing(it, f"roller_bearing_{s}", g * 13.32, RL, -g)
@@ -515,7 +549,7 @@ R2, MO, TI = S_(ROLL2), S_(MOT), S_(TIE)
 inner = Polygon([S_(q) for q in ring(soften(unary_union([hull((TIE, .65), (ROLL2, .72)), hull((TIE, .65), (MOT, 1.0)), hull((ROLL2, .72), (MOT, 1.0))]), .2).exterior)])
 bar_cut = Polygon([S_((cb[0] + a * cu[0] + b * ci[0], cb[1] + a * cu[1] + b * ci[1])) for a, b in ((-1.5, -1), (1.5, -1), (1.5, .53), (-1.5, .53))])
 inner = inner.difference(bar_cut)
-ih = [(R2, 1.126, "roller bearing"), (TI, .201, "tie screw")] + [(S_((TIE[0] + a * cu[0] + b * ci[0], TIE[1] + a * cu[1] + b * ci[1])), .201, "tie screw") for a in (-.25, .25) for b in (-.25, .25)][1:3]
+ih = [(R2, 1.126, "roller bearing")] + [(S_((TIE[0] + a * cu[0], TIE[1] + a * cu[1])), .201, "mount screws") for a in (-.3, .3)]
 for nm, x0, more in (("intake_inner_left", -7.35, x44_holes(MO)), ("intake_inner_right", 7.1, [])): plate(nm, "Upper roller plate, 1/4 in polycarbonate", FLAT_POLY, inner, x0, x0 + .25, ih + more)
 it.own("intake_inner_left", "intake_inner_right")
 shaft(it, "upper_shaft", -7.98, 7.45, R2)
@@ -534,7 +568,7 @@ ca = Asm("cargo", "CARGO PATH, hopper, feed and shooter", "Floor rollers bring t
 ccC, _ = belt_center(20, 20, 11.48); R1 = (FEED[0] - math.sqrt(ccC ** 2 - (FEED[1] - 7.5) ** 2), 7.5)
 ccD, _ = belt_center(20, 20, 6.2); R0 = (R1[0] - ccD, 7.5)
 ccE, _ = belt_center(15, 60, 6.85); FM = toward(FEED, (.1, 12.0), ccE)
-ccF, _ = belt_center(30, 30, 5.77); SM = toward(FLY, (11.55, 17.7), ccF)
+ccF, _ = belt_center(30, 30, 5.77); SM = toward(FLY, (11.1, 17.7), ccF)            # motors sit between the plates, pulleys outside
 r_out = Y.TURN + .125 + .225
 pol = lambda c, r, a: (c[0] + r * math.cos(math.radians(a)), c[1] + r * math.sin(math.radians(a)))
 RAMP_S = [pol(FEED, r_out, a) for a in (-82, -48, -14)]
@@ -552,11 +586,11 @@ nodes = {"r1": (R1, .8), "feed": (FEED, .8), "fly": (FLY, .8), "s0": (RAMP_S[0],
 slot_pts = [pol(FLY, r_out, a) for a in range(155, 172, 3)]
 post_strip = [box(POST_R[0] - .1, 7, POST_R[0] + .1, 24)]
 ribs = [("r1", "feed"), ("s0", "feed"), ("r1", "s0"), ("p0", "s1"), ("feed", "p2"), ("p1", "s1"), ("st0", "s1"), ("p1", "st0"), ("feed", "x"), ("x", "p3"), ("p3", "h0"), ("h0", "s2"), ("p2", "s2"), ("s2", "s1"), ("s2", "t1"), ("t1", "fly"), ("fly", "h0"), ("fly", "h1"), ("h1", "top"), ("st1", "fly"), ("fly", "f2"), ("t0", "s2"), ("t0", "f0"), ("t0", "f1"), ("s1", "f0"), ("t0", "s1"), ("st1", "h0"), ("p2", "s1")]
-for nm, x0, more, mn in (("shooter_plate_left", -SP - PLATE, [(q, .201, "motor plate screws") for q in MP] + [(FM, .7, "room for the motor shaft")], {**{f"m{k}": (q, .3) for k, q in enumerate(MP)}, "fm": (FM, .5)}), ("shooter_plate_right", SP, x60_holes(SM), {"sm": (SM, 1.3)})):
-    hs = base_h + more; nd = {**nodes, **mn}
-    rb = ribs + ([("m0", "feed"), ("m2", "p1"), ("m1", "s0"), ("fm", "m0"), ("fm", "m1"), ("fm", "m2")] if "m0" in mn else [("sm", "fly"), ("sm", "t0"), ("sm", "t1")])
-    plate(nm, "Shooter side plate, 1/8 in aluminum", ALU, sp, x0, x0 + PLATE, hs, pockets(sp, hs, nd, rb, edge=.28, least=.5, extra=post_strip + [LineString(slot_pts).buffer(.35)]), slots=[(slot_pts, 0, .201)], why="the slot near the top sets the hood's exit angle, 66 to 80 degrees")
-ca.own("shooter_plate_left", "shooter_plate_right")
+hs = base_h + [(q, .201, "motor plate screws") for q in MP] + [(FM, .7, "room for the motor shaft")] + x60_holes(SM)
+nd = {**nodes, **{f"m{k}": (q, .3) for k, q in enumerate(MP)}, "fm": (FM, .5), "sm": (SM, 1.3)}
+ribs += [("m0", "feed"), ("m2", "p1"), ("m1", "s0"), ("fm", "m0"), ("fm", "m1"), ("fm", "m2"), ("sm", "fly"), ("sm", "t0"), ("sm", "t1")]
+plate("shooter_plate", "Shooter side plate, 1/8 in aluminum, two the same", ALU, sp, SP, SP + PLATE, hs, pockets(sp, hs, nd, ribs, edge=.28, least=.5, extra=post_strip + [LineString(slot_pts).buffer(.35)]), slots=[(slot_pts, 0, .201)], why="one part for both sides, flipped over (Travis, 2027-01-02). The slot near the top sets the hood's exit angle, 66 to 80 degrees")
+ca.own("shooter_plate", mirror=True)
 for k, q in enumerate(RAMP_S + HOOD_S + FRONT_S + [TOP_S]): ca.put(f"standoff_{k}", "standoff.part", (0, *q), length=i(2 * SP))
 ca.put("shooter_cross_tube", "tube.part", (0, *CROSSB), frame="middle", length=i(2 * SP)); plug(ca, "cross_plug_right", (SP, *CROSSB), LEFT); plug(ca, "cross_plug_left", (-SP, *CROSSB), RIGHT)
 def sheet(name, title, a, b_, how=POLY, extra="", w=2 * SP - .06):
@@ -578,13 +612,14 @@ hx0, hx1 = FLY[0] - T0, FLY[0] - T1
 sheet("hood", "Hood, 1/8 in polycarbonate", f"{pt((hx0, FLY[1] - 2.4))}, line({pt((hx0, FLY[1]))}), arc({pt(pol(FLY, T0, 90 + Y.EXIT))}, through: {pt(pol(FLY, T0, 171))}), line({pt(pol(FLY, T1, 90 + Y.EXIT))}), arc({pt((hx1, FLY[1]))}, through: {pt(pol(FLY, T1, 171))}), line({pt((hx1, FLY[1] - 2.4))})", "")
 ca.own("front_wall", "hood")
 # Flywheel
-shaft(ca, "fly_shaft", -5.6, 5.6, FLY); shaft(ca, "feed_shaft", -6.55, 5.6, FEED)
+shaft(ca, "fly_shaft", -6.2, 6.2, FLY); shaft(ca, "feed_shaft", -6.55, 5.6, FEED)
 for k, x in enumerate((-3.6, -1.2, 1.2, 3.6)):
     ca.put(f"fly_wheel_{k}", "wheel_4in.part", (x, *FLY), z=FRONT, x=UP)
 for k, x in enumerate((-3, -1, 1, 3)): ca.put(f"feed_wheel_{k}", "wheel_4in.part", (x, *FEED), z=FRONT, x=UP)
 for nm, q in (("fly", FLY), ("feed", FEED), ("roller_1", R1)): bearing(ca, f"{nm}_bearing_right", SP, q, 1, PLATE); bearing(ca, f"{nm}_bearing_left", -SP, q, -1, PLATE)
-ca.put("fly_motor", "x60.part", (SP + PLATE, *SM), z=LEFT, x=FRONT)
-ca.put("fly_motor_pulley", "pulley.part", (4.72, *SM), teeth=30, bore=i(.4)); ca.put("fly_pulley", "pulley.part", (4.72, *FLY), teeth=30); run(ca, "fly_belt", SM, FLY, 4.72, 30, 30)
+for s, g in (("right", 1), ("left", -1)):
+    ca.put(f"fly_motor_{s}", "x60.part", (g * SP, *SM), z=RIGHT if g > 0 else LEFT, x=FRONT)
+    ca.put(f"fly_motor_pulley_{s}", "pulley.part", (g * 5.82, *SM), teeth=30, bore=i(.4)); ca.put(f"fly_pulley_{s}", "pulley.part", (g * 5.82, *FLY), teeth=30); run(ca, f"fly_belt_{s}", SM, FLY, g * 5.82, 30, 30)
 # Feed motor on its own plate, so its pulley sits outside the ball's way
 MPX = -6.75
 mp = soften(hull(*[(q, .35) for q in MP], (FM, 1.05)), .1)
@@ -603,10 +638,10 @@ bearing(ca, "roller_0_bearing_right", HP, R0, 1, PLATE); bearing(ca, "roller_0_b
 # Hopper plates, and the two guides that steer the cargo to the middle
 ARM_B = [(CROSS_ARM, 7.25), (CROSS_ARM, 8.25)]
 GU = [(-10.9, 9.5), (-10.9, 12.3)]
-hop = soften(unary_union([hull((IN, 1.17), (R0, .9)), hull((R0, .9), (ARM_B[0], .45), (ARM_B[1], .45)), hull((IN, 1.17), (GU[0], .45), (GU[1], .45)), hull((GU[1], .45), (R0, .9)), hull((GU[1], .45), (ARM_B[1], .45))]).difference(mod), .2)
+hop = soften(unary_union([hull((IN, 1.17), (R0, .9)), hull((R0, .9), (ARM_B[0], .45), (ARM_B[1], .45)), hull((IN, 1.17), (GU[0], .45), (GU[1], .45)), hull((GU[1], .45), (R0, .9)), hull((GU[1], .45), (ARM_B[1], .45)), hull((STOPS[0], .62), (STOPS[1], .62)), hull((STOPS[0], .62), (R0, .9)), hull((STOPS[0], .62), (IN, 1.17))]).difference(mod), .2)
 hop = Polygon(max(getattr(hop, "geoms", [hop]), key=lambda g: g.area).exterior)
-hop_h = [(IN, 1.854, "MAXSpline bearing"), (R0, 1.126, "roller bearing")] + [(q, .201, "post screws") for q in ARM_B] + [(q, .201, "guide screws") for q in GU]
-plate("hopper_plate", "Hopper side plate, 1/8 in aluminum", ALU, hop, HP, HP + PLATE, hop_h, pockets(hop, hop_h, {"in": (IN, 1.1), "r": (R0, .8), "a": (ARM_B[1], .4), "g": (GU[1], .35), "g0": (GU[0], .35)}, [("in", "g0"), ("g0", "g"), ("in", "r"), ("g", "r"), ("g", "a")]))
+hop_h = [(IN, 1.854, "MAXSpline bearing"), (R0, 1.126, "roller bearing")] + [(q, .201, "post screws") for q in ARM_B] + [(q, .201, "guide screws") for q in GU] + [(q, .201, "stop tube screws") for q in STOPS]
+plate("hopper_plate", "Hopper side plate, 1/8 in aluminum", ALU, hop, HP, HP + PLATE, hop_h, pockets(hop, hop_h, {"in": (IN, 1.1), "r": (R0, .8), "a": (ARM_B[1], .4), "g": (GU[1], .35), "g0": (GU[0], .35), "st": (STOP, .9)}, [("st", "r"), ("st", "in"), ("in", "g0"), ("g0", "g"), ("in", "r"), ("g", "r"), ("g", "a")]))
 ca.own("hopper_plate", mirror=True)
 bear(ca, "hopper_bearing", HP + PLATE - .0787, IN)
 GX0, GX1 = HP - .0625, SP - .0
