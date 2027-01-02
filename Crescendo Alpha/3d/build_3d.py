@@ -3,7 +3,7 @@
 Run:  python build_3d.py FOLDER     (FOLDER is the design's project folder, with the bought parts' files in it)
 Needs shapely. Every custom part is drawn where it sits on the robot.
 Points are (Y, Z) in inches: Y toward the intake (the sketch's X), Z up from the carpet. 3D X is minus the sketch's left.
-Travis, 2027-01-02: on the 2025 drive base, no bumper needed, laser parts inside 19.25 x 10.5 in, no precise shaft lengths.
+Travis, 2027-01-02: on the 2025 drive base, no bumper needed, laser parts inside 19.25 x 10.5 in (simple parts can be cut by hand instead), no precise shaft lengths.
 """
 import json, math, os, sys
 from shapely.geometry import LineString, MultiPoint, Point, Polygon
@@ -177,21 +177,21 @@ ba.put("belly_pan", "belly_pan.part", (0, 0, 0), UP, LEFT); ba.put("battery_hold
 ba.put("battery", "battery.part", (-12, -4.75, 4.1), UP, FRONT)
 ba.save()
 
-# ---- Ramp: two plywood panels, an entry panel and a soft lip, on two punched tubes
-ra = Asm("ramp", "RAMP", "Plywood panels under two punched 2x1 tubes. The tubes are also the note's side guides, 15 in apart")
-SPLIT = 10.25; END2 = SS - 1.75
-D1 = [near(1.2), near(6.7)]; D2 = [near(SPLIT + 1), near(END2 - 1)]      # where panel screws go up through the rails
+# ---- Ramp: a plywood panel, an entry panel and a soft lip, on two punched tubes
+ra = Asm("ramp", "RAMP", "A plywood panel under two punched 2x1 tubes. The tubes are also the note's side guides, 15 in apart")
+END2 = SS - 1.75
+DECK = [near(1.2), near(6.7), near(11.25), near(END2 - 1)]      # where panel screws go up through the rails
 STAND_S = (T[0] - 12.5) / C + .15
-h1 = [(x, s) for s in D1 for x in (-8, 8)]; hs = [(x, STAND_S) for x in (-6.25, -4.75, 4.75, 6.25)]
+h1 = [(x, s) for s in DECK for x in (-8, 8)]; hs = [(x, STAND_S) for x in (-6.25, -4.75, 4.75, 6.25)]
 from shapely.geometry import box
-def panel(f, title, lo, hi, plain, sunk, why):
-    """A 17 in wide flat panel, drawn flat so that it goes straight to the laser. Its top is Z 0, X across the robot, Y along the slope from the ramp's foot."""
+HAND = set()
+def panel(f, title, lo, hi, plain, sunk, why, hand=False):
+    """A 17 in wide flat panel, drawn flat. hand: cut with a saw, so the laser's size doesn't count. Its top is Z 0, X across the robot, Y along the slope from the ramp's foot."""
     b = f"  // why: {why}\n  param thick = 0.25 inch in 0.19..0.5 inch \"Plywood\"\n  sketch plan on xy {{ board = rect(17 inch, {i(abs(hi - lo))}, center: [0, {i((lo + hi) / 2)}]) }}\n  panel = extrude(plan, thick, down: true)\n"
     if plain: b += f"  // #10 holes\n  sketch holes_plan on xy {{ dots = repeat(circle(d: 0.21 inch), at: {plist(plain)}) }}\n  screw_holes = cut(holes_plan)\n"
-    if sunk: b += f"  // why: these heads sit in the note's way. The laser cuts the holes, and a countersink bit does the rest\n  sinks = hole(panel.start, at: {plist(sunk)}, d: 0.21 inch, countersink_d: 0.4 inch)\n"
-    part(f, title, [PLY[0], PLY[1], "made by laser then drill" if sunk else PLY[2], "or made by saw then drill"], b); CUTS[f] = box(0, 0, 17, abs(hi - lo))
-panel("ramp_panel_low", "Ramp panel, low, 1/4 in plywood", 0, SPLIT, h1, hs, "one of two, so that each fits a 19.25 x 10.5 in laser")
-panel("ramp_panel_high", "Ramp panel, high, 1/4 in plywood", SPLIT, END2, [(x, s) for s in D2 for x in (-8, 8)], [], "one of two, so that each fits a 19.25 x 10.5 in laser")
+    if sunk: b += f"  // why: these heads sit in the note's way. Use a countersink bit\n  sinks = hole(panel.start, at: {plist(sunk)}, d: 0.21 inch, countersink_d: 0.4 inch)\n"
+    part(f, title, [PLY[0], PLY[1], *(["made by saw then drill"] if hand else [PLY[2], "or made by saw then drill"])], b); HAND.update([f] if hand else []); CUTS[f] = box(0, 0, 17, abs(hi - lo))
+panel("ramp_panel", "Ramp panel, 1/4 in plywood", 0, END2, h1, hs, "one big rectangle, cut and drilled by hand, so it doesn't have to fit the laser (Travis, 2027-01-02)", True)
 eb, EH, LH = Q(0, 0), [(x, 1.7) for x in (-8.05, 8.05)], [(x, ENTRY - .6) for x in (-6.5, 0, 6.5)]
 panel("entry_panel", "Entry panel, 1/4 in plywood", -.12, -ENTRY, [(x, -e) for x, e in EH + LH], [], "bends the note in two steps, 25 degrees here and 27 more at the ramp")
 lipm = .0625
@@ -205,12 +205,12 @@ part("lip", "Soft lip, 1/16 in polycarbonate", POLY, f"""  // why: drags close t
   screw_holes = cut(holes_plan)
 """)
 ra.own("lip")
-for f in ("ramp_panel_low", "ramp_panel_high"): ra.put(f, f + ".part", (0, *P(0, -.25)), (0, S_, C), LEFT)
+ra.put("ramp_panel", "ramp_panel.part", (0, *P(0, -.25)), (0, S_, C), LEFT)
 ra.put("entry_panel", "entry_panel.part", (0, *eb), (0, math.sin(B), math.cos(B)), LEFT)
 up = (0, -C, S_); nrm = (0, S_, C); ndn = (0, -S_, -C)
 ra.put("rail_right", "tube.part", X(P(RAILC, .75), 8), nrm, up, "middle", length=i(RAIL_L)); ra.put("rail_left", "tube.part", X(P(RAILC, .75), -8), nrm, up, "middle", length=i(RAIL_L))
 for sd, x in (("r", 8), ("l", -8)):
-    for k, s in enumerate(D1 + D2): bolt(ra, f"deck_screw_{sd}{k}", X(P(s, -.5), x), ndn, 2.75, 2.25)
+    for k, s in enumerate(DECK): bolt(ra, f"deck_screw_{sd}{k}", X(P(s, -.5), x), ndn, 2.75, 2.25)
 for k, (x, e) in enumerate(LH): bolt(ra, f"lip_screw_{k}", X(Q(e, lipm), x), (0, math.sin(B), math.cos(B)), .75, .25 + lipm)
 # Corner block under each end of the entry panel
 cb = [Q(.7, -.25), Q(2.75, -.25), Q(2.75, -.85), Q(.7, -.85)]
@@ -428,6 +428,6 @@ ns = [f'  use note = part("note.part")', f"  // The note, held between the feed 
 write("main.asm", "partdown 3\n// Crescendo alpha robot, on the team's 2025 drive base. +Y is the intake end, and Z 0 is the carpet. Numbers come from the approved sketch\nassembly \"Crescendo alpha robot\" {\n" + "\n".join(f"  use {k} = assembly(\"{k}.asm\")\n  joint {k}_seat = fixed(world, {k}.world, same_way: true)" for k in ("drive_base", "ramp", "intake", "shooter", "legs")) + "\n" + "\n".join(ns) + "\n}")
 bad = []
 for k, s in CUTS.items():
-    r = rect_of(s); print(f"{k:18} {r}"); bad += [k] if r is None else []
+    r = rect_of(s); print(f"{k:18} {r}"); bad += [k] if r is None and k not in HAND else []
 print("TOO BIG FOR THE LASER:", bad or "none"); print("chain", round(dl, 3), "links", round(dl * 8 + 16, 2))
 json.dump([[a, b, c] for (a, b), c in sorted(SCREWS.items())], sys.stdout); print()

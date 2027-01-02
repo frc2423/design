@@ -34,3 +34,4 @@
 | 2027-01-02 | Crescendo Alpha | The note had to climb over a bumper at the intake, which made the ramp steep | Alpha robots don't need bumpers. Leave off the one that is in the way |
 | 2027-01-02 | Crescendo Alpha | The motors were Kraken X60s | Use NEO Vortex motors on alpha robots. The team has many of them |
 | 2027-01-02 | Crescendo Alpha | A MAXPlanetary drove the end of the long feed shaft | It is hard to mount there. Bolt the motor to the side plate and use a pulley or printed 10 DP gears |
+| 2027-01-02 | Crescendo Alpha | The ramp was split into two panels to fit the laser | Simple parts can be cut by hand, so the laser's size limit doesn't apply to them. Don't split them |

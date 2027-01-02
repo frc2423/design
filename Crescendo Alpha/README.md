@@ -13,7 +13,7 @@ A 2024 test robot: picks a note off the carpet and shoots it into the speaker. A
 - The ramp clears the swerve modules, which are 8.02 in tall. They are what now sets its height.
 - Two printed stands on the frame rail set the ramp angle. `node layout.js 50` redraws everything for another angle.
 - Three motors besides swerve: intake and feed together at 4:1, and one on each shooter shaft at 1:1.
-- Every laser part has to fit 19.25 x 10.5 in. `layout.js` prints the smallest rectangle round each side plate.
+- Every laser part has to fit 19.25 x 10.5 in. Simple rectangles can be cut by hand instead, so they don't have to (Travis, 2027-01-02). `layout.js` prints the smallest rectangle round each side plate.
 
 ## The 3D version
 
@@ -24,6 +24,7 @@ Changed from the sketch:
 - Three NEO Vortex motors with SPARK Flex, not Krakens (Travis, 2027-01-02: the team has many of them).
 - Each shooter shaft runs through its plate into the Vortex's 1/2 in hex bore, so there is no coupler. Two collars at the bearing end hold it. It can be 19.5 to 21 in long.
 - The intake runs 4:1 through two printed 10 DP gears, 12T to 48T, 1/2 in wide (Travis, 2027-01-02: a MAXPlanetary is hard to mount on the end of a long shaft). The motor bolts to the inside of the left plate, above the note's path, and the feed shaft has a bearing in both plates. Gear centers are 3.02 in, 0.02 over exact, for printed teeth. Free speed at the wheels is 266 in/s (calculated). Use a 40 A limit: at stall the pinion's teeth would see about 24 MPa (hand estimate).
+- The ramp is one 17 x 18-1/4 in panel, cut with a saw and drilled by hand. It was two laser cut panels.
 - Four laser cut gussets hold the posts. The sketch's 1x2 braces had nothing to bolt to.
 - The feed roller is 1/4 in closer to the ramp and the front roller about 0.1 in up and out. The intake motor moved inside the plate. The sketch page still shows the old places.
 
