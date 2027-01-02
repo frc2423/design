@@ -13588,7 +13588,7 @@ DATA;
 #13564=APPLICATION_PROTOCOL_DEFINITION('international standard','ap242_managed_model_based_3d_engineering',2022,#13563);
 #13565=PRODUCT_CONTEXT('',#13563,'mechanical');
 #13566=PRODUCT_DEFINITION_CONTEXT('part definition',#13563,'design');
-#24=PRODUCT('CANnect Direct V2','CANnect Direct V2','',(#13565));
+#24=PRODUCT('CANnect Direct V1','CANnect Direct V1','',(#13565));
 #13567=PRODUCT_RELATED_PRODUCT_CATEGORY('part','',(#24));
 #13568=PRODUCT_DEFINITION_FORMATION_WITH_SPECIFIED_SOURCE('','',#24,.NOT_KNOWN.);
 #25=PRODUCT_DEFINITION('design','',#13568,#13566);

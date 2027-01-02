@@ -5,8 +5,8 @@ part "Bumper half" {
   made by saw then sew
   param width = 27 inch in 26..29.5 inch "Frame width"
   param length = 26 inch in 26..29.5 inch "Frame length"
-  param front_gap = 0.25 inch in 0.05..1.5 inch "Gap at front and back"
-  param side_gap = 0.25 inch in 0.05..1.5 inch "Gap at the sides"
+  param front_gap = 0.25 inch in 0..1 inch "Gap at front and back"
+  param side_gap = 0.25 inch in 0..1 inch "Gap at the sides"
   param thick = 3 inch in 2..4 inch "Thickness"
   param tall = 4.75 inch in 4..6 inch "Height"
   param split = 0.125 inch in 0..1 inch "Gap between halves"

@@ -5,7 +5,6 @@ MAXPlanetary input couplers,"MAXPlanetary input coupler, 1/2 in hex",REV-21-2110
 MAXPlanetary universal input stage,MAXPlanetary universal input stage V2,REV-21-2146,other-versions/rev-21-2146.step
 Through Bore Encoder,Through Bore Encoder V1,REV-11-1271,other-versions/rev-11-1271.step
 Through Bore Encoder,Through Bore Encoder V2,REV-11-3174,other-versions/rev-11-3174.step
-Snap action breakers,"Snap action breaker, 40 A",,other-versions/40-a-snap-action-breaker.step
 Snap action breakers,"Snap action breaker, 20 and 30 A",,other-versions/20-and-30-a-breaker.step
 MAXSpline spacers,"MAXSpline spacer, 1/16 in",REV-21-2540,other-versions/rev-21-2540.step
 MAXSpline spacers,"MAXSpline spacer, 1/8 in",REV-21-2541,other-versions/rev-21-2541.step
@@ -39,3 +38,12 @@ ThriftyBot urethane wheels,"Solid urethane wheel, 2 x 1 in",TTB-0332,other-versi
 ThriftyBot urethane wheels,"Solid urethane wheel, 4 x 1.5 in",TTB-0106,other-versions/ttb-0106.step
 ThriftyBot squish wheels,"Squish wheel, 3 x 1 in",TTB-0066,other-versions/ttb-0066.step
 ThriftyBot squish wheels,"Squish wheel, 4 x 1 in",TTB-0057,other-versions/ttb-0057.step
+Robot controller,Systemcore (simplified),,other-versions/systemcore.step
+Box tube,"Box tube, 1 x 1 x 1/8 in, 47 in stock",WCP-1023,other-versions/wcp-1023.step
+Gears,"Gear, 20 DP, 18T, 1/2 in hex",WCP-0700,other-versions/wcp-0700.step
+Energy chain,"Energy chain, semi-enclosed, 15 x 30 mm, 1 m",WCP-0157,other-versions/wcp-0157.step
+Energy chain,"Energy chain, semi-enclosed, 15 x 45 mm, 1 m",WCP-0159,other-versions/wcp-0159.step
+Energy chain,"Energy chain, bi-directional, 0.625 in inside, 3 ft",WCP-0369,other-versions/wcp-0369.step
+Energy chain,"Energy chain, bi-directional, 1 in inside, 3 ft",WCP-0370,other-versions/wcp-0370.step
+Cameras,ThriftyBot Thriftiest Cam,TTB-0370,other-versions/ttb-0370.step
+Cameras,ThriftyBot Thriftiest Cam with its camera view volume,TTB-0370,other-versions/ttb-0370-with-camera-view.step
