@@ -17,12 +17,13 @@ RIGHT, UP, FRONT, LEFT = "[1, 0, 0]", "[0, 0, 1]", "[0, 1, 0]", "[-1, 0, 0]"
 n = lambda v: f"{round(v, 4) + 0:g}"
 i = lambda v: f"{n(v)} inch"
 pt = lambda q: f"[{', '.join(i(v) for v in q)}]"
-ALU = ['material "6061-T6"', 'color "#c9cdd2"', "made by waterjet then drill", 'or made by cnc_router then drill']
-ALU7 = ['material "7075-T6"', 'color "#c9cdd2"', "made by waterjet then drill", 'or made by cnc_router then drill, material "6061-T6"']
+# The team cuts flat sheet by laser and prints in Onyx (PA6-CF). It has no 3 axis metal machining (Travis, 2027-01-02)
+ALU = ['material "6061-T6"', 'color "#c9cdd2"', "made by laser then drill"]
+ALU7 = ALU                                      # the plates that take the climb. 6061, since 7075 sheet is poorly suited to laser cutting
 POLY = ['material "Polycarbonate" (density: 1200 kg/m3, modulus: 2.35 GPa, yield: 62 MPa)', 'color "#5d666e"', "made by cnc_router then bend", "or made by laser then bend"]
 FLAT_POLY = POLY[:2] + ["made by cnc_router then drill"]     # never by laser: 1/4 in polycarbonate chars
-PRINT = ['material "PA-CF nylon" (density: 1150 kg/m3)', 'color "#24272c"', "made by print", 'or made by machine, material "6061-T6"']
-TPU = ['material "TPU 95A" (density: 1210 kg/m3)', 'color "#2f6fd6"', "made by print", 'or made by cut, material "Neoprene" (density: 1250 kg/m3)']
+PRINT = ['material "PA-CF nylon" (density: 1150 kg/m3)', 'color "#24272c"', "made by print"]
+PADS = PRINT[:1] + ['color "#2f6fd6"', "made by print"]   # stops, in Onyx like every print
 SEAT = "  // Drawn in place, so it seats on the assembly's origin\n  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])\n"
 
 
@@ -189,7 +190,6 @@ part "Printed pulley, 5 mm HTD" {
   material "PA-CF nylon" (density: 1150 kg/m3)
   color "#24272c"
   made by print
-  or made by machine, material "6061-T6"
   param teeth: count = 20 in 14..60 "Teeth"
   param width = 9.2 mm in 9..16 mm "Belt width"
   param bore = 0.55 inch in 0.3..2.1 inch "Hole for the shaft"
@@ -282,7 +282,6 @@ part "Printed roller plug" {
   material "PA-CF nylon" (density: 1150 kg/m3)
   color "#24272c"
   made by print
-  or made by turn, material "6061-T6"
   param tube_bore = 1.87 inch in 1..3 inch "Inside of the roller tube"
   param depth = 1 inch in 0.5..2 inch "Depth in the tube"
   // Plug with a hole for the 1/2 in hex shaft
@@ -362,10 +361,10 @@ tower = max(getattr(tower, "geoms", [tower]), key=lambda g: g.area)
 LEAF_H = [(LEAF[0] - .15, LEAF[1] + .05), (LEAF[0] - .65, LEAF[1] + .05)]
 th = [(q, .201, "rail screws") for q in ROW] + [(PV, 1.126, "arm axle bearing"), (IN, 1.854, "MAXSpline bearing"), (STOP, .266, "back stop bolt")] + [((STOW_STOP[0] + d, STOW_STOP[1]), .201, "stow stop screws") for d in (-.25, .25)] + [(q, .201, "leaf spring screws") for q in LEAF_H]
 tn = {"rail0": ((-6, 3.25), .5), "rail1": ((-2, 3.25), .35), "pv": (PV, 1.05), "in": (IN, 1.3), "stop": (STOP, .5), "stow": (STOW_STOP, .5), "leaf": (LEAF, .4)}
-tower_cut = pockets(tower, th, tn, [("in", "pv"), ("pv", "stop"), ("stop", "stow"), ("in", "stow"), ("in", "stop"), ("pv", "leaf"), ("stop", "leaf"), ("rail0", "pv"), ("rail1", "pv")], rib=.65, edge=.5, corner=.25, extra=[hull(((-6, 2.25), .3), ((-2, 3.25), .3), ((-6, 3.25), .3), ((-2, 2.25), .3))])
+tower_cut = pockets(tower, th, tn, [("in", "pv"), ("pv", "stop"), ("stop", "stow"), ("in", "stow"), ("in", "stop"), ("pv", "leaf"), ("stop", "leaf"), ("rail0", "pv"), ("rail1", "pv")], rib=.85, edge=.6, corner=.25, extra=[hull(((-6, 2.25), .3), ((-2, 3.25), .3), ((-6, 3.25), .3), ((-2, 2.25), .3))])
 plate("arm_tower", "Arm tower, 1/4 in aluminum", ALU7, tower, 12.25, 12.5, th, tower_cut, why="one plate carries the arm's axle, its stops and the intake's pivot, so the landing on the old bar goes straight into the side rail")
 fr.own("arm_tower", mirror=True)
-part("back_stop", "Back stop, offset so it can be turned to adjust", TPU, f"""  // why: the balance point is a guess. Turning this stop moves the next bar on or off the telescope's line
+part("back_stop", "Back stop, offset so it can be turned to adjust", PADS, f"""  // why: the balance point is a guess. Turning this stop moves the next bar on or off the telescope's line
   sketch round_plan on yz(10.5 inch) {{ disc = circle(d: 1 inch, center: {pt(STOP)}) - circle(d: 0.266 inch, center: {pt(STOP)}) }}
   roller = extrude(round_plan, 1.75 inch)
 """)
@@ -470,12 +469,12 @@ side = side.union(Polygon([S_(q) for q in ((-15.9, 7.3), (-15.8, 6.35), (-14.1, 
 plate("intake_side", "Intake side plate, 1/4 in polycarbonate", FLAT_POLY, side, 13.07, 13.32, sh, slot=(IN, open_), why="solid, since it goes outside the robot and takes hits. It lands on the old bar in the climb. It bolts to REV shaft collars and is open at the back, so it comes off with the shaft in place")
 it.own("intake_side", mirror=True)
 pad = box(STOW_STOP[0] - .55, STOW_STOP[1] - .65, STOW_STOP[0] + .55, STOW_STOP[1] + .65).difference(side.buffer(.01)).exterior
-part("stow_stop", "Intake stow stop", TPU, f"""  // Pad that the intake's side plate rests on when it is folded up
+part("stow_stop", "Intake stow stop", PADS, f"""  // Pad that the intake's side plate rests on when it is folded up
   sketch pad_plan on yz(12.5 inch) {{ pad = polygon([{', '.join(pt(q) for q in ring(pad))}]) }}
   pad = extrude(pad_plan, 0.8 inch)
   screws = hole(pad.left, at: [[{i(-STOW_STOP[0] + .25)}, {i(STOW_STOP[1])}], [{i(-STOW_STOP[0] - .25)}, {i(STOW_STOP[1])}]], d: 0.201 inch)
 """)
-part("down_stop", "Intake down stop, rests on the bumper", TPU, f"""  // Pad on each side plate. why: a hit on the lowered intake goes into the bumper, not into the gearbox
+part("down_stop", "Intake down stop, rests on the bumper", PADS, f"""  // Pad on each side plate. why: a hit on the lowered intake goes into the bumper, not into the gearbox
   sketch pad_plan on yz(12.55 inch) {{ pad = polygon([{', '.join(pt(S_(q)) for q in ((-15.8, 5.8), (-14.1, 5.8), (-14.1, 7.05), (-15.8, 7.05)))}]) }}
   pad = extrude(pad_plan, 0.5 inch)
   sketch screws_plan on yz {{ dots = repeat(circle(d: 0.201 inch), at: [{', '.join(pt(S_(q)) for q in ((-15.3, 6.75), (-14.6, 6.75)))}]) }}
