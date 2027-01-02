@@ -9830,7 +9830,7 @@ DATA;
 #9813=APPLICATION_PROTOCOL_DEFINITION('international standard','ap242_managed_model_based_3d_engineering',2022,#9812);
 #9814=PRODUCT_CONTEXT('',#9812,'mechanical');
 #9815=PRODUCT_DEFINITION_CONTEXT('part definition',#9812,'design');
-#24=PRODUCT('roboRIO','roboRIO','',(#9814));
+#24=PRODUCT('roboRIO 2','roboRIO 2','',(#9814));
 #9816=PRODUCT_RELATED_PRODUCT_CATEGORY('part','',(#24));
 #9817=PRODUCT_DEFINITION_FORMATION_WITH_SPECIFIED_SOURCE('','',#24,.NOT_KNOWN.);
 #25=PRODUCT_DEFINITION('design','',#9817,#9815);

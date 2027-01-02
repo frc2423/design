@@ -1580,7 +1580,7 @@ DATA;
 #1576=APPLICATION_PROTOCOL_DEFINITION('international standard','ap242_managed_model_based_3d_engineering',2022,#1575);
 #1577=PRODUCT_CONTEXT('',#1575,'mechanical');
 #1578=PRODUCT_DEFINITION_CONTEXT('part definition',#1575,'design');
-#24=PRODUCT('Through Bore Encoder','Through Bore Encoder','',(#1577));
+#24=PRODUCT('Through Bore Encoder V1','Through Bore Encoder V1','',(#1577));
 #1579=PRODUCT_RELATED_PRODUCT_CATEGORY('part','',(#24));
 #1580=PRODUCT_DEFINITION_FORMATION_WITH_SPECIFIED_SOURCE('','',#24,.NOT_KNOWN.);
 #25=PRODUCT_DEFINITION('design','',#1580,#1578);
