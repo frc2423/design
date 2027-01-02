@@ -3,7 +3,7 @@
 A 2024 test robot: picks a note off the carpet and shoots it into the speaker. As simple as possible, not competition legal. Stage: 2D sketch, waiting for the team's review.
 
 - `layout.js` has every number and writes `crescendo-alpha.json` (`node layout.js`). The JSON opens in the `robot-sketch` page.
-- Frame: 2423 Configurable Drivetrain, 27 wide x 26 long, 0.25 in bumper offset, 1 in bumper ground clearance.
+- Frame: the 2025 robot's drive base, which the team still has for prototyping. Travis wants every alpha robot built on it (2027-01-02).
 - One straight deck at 50 degrees carries the note from the fixed intake to the shooter, which fires over the rear bumper. Only rollers move.
 - Three motors besides swerve: intake and feed together at 5:1, and one on each shooter shaft at 1:1.
 - Every laser part has to fit 19.25 x 10.5 in. `layout.js` prints the smallest rectangle round each side plate.
@@ -18,3 +18,21 @@ Fixed intake that stays outside the robot. Mostly laser cut plywood, 3D prints, 
 - Exit speed assumes the note gets 60% of the wheel's surface speed.
 - 2024 size limits in the sketch are from memory. Starting with the intake past the frame is knowingly not legal.
 - Speaker and note sizes come from the 2024 game manual.
+- Bumpers: the 2025 STEP files have none. 1.5 to 6.5 in up and 3.5 in out is a guess. The top of the front bumper decides where the ramp goes, so measure it.
+- Where the 2025 electronics sit on the belly pan. The files don't give their place, so 17 x 14.8 in of the pan is kept free up to 7 in.
+
+## 2025 drive base, measured from the STEP export
+
+Inches, Z 0 is the floor. The export keeps the place of parts that occur once; repeated parts were placed by symmetry.
+
+| Item | Size |
+|---|---|
+| Frame | 26 x 26, two 2x1 tubes on top of each other on each side, 1/8 wall, #10 holes on a 1/2 grid |
+| Lower tubes | 15.5 long, 0.75 to 2.75 up |
+| Upper tubes | 19 long, 2.75 to 4.75 up |
+| Belly pan | 26 x 26, 0.09 thick, 2.66 to 2.75 up, between the two tubes |
+| Modules | REV MAXSwerve, 8.02 tall. Wheel centers taken as 1.75 in from the frame edges |
+| Battery holder | on one side, 8.5 to 12 from the middle, 0.75 to 4.8 up |
+| Cross tube | 2x1 x 24, 3.75 to 4.75 up, 2 to 4 in from the middle. It carried the elevator. The layout works with or without it |
+
+The layout assumes everything above 4.75 in, apart from modules, battery and electronics, has been taken off.
