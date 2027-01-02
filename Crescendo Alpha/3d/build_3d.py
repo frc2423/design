@@ -161,6 +161,11 @@ def bought(f, title, step, color, mass, o="[0, 0, 0]", z=UP, x=RIGHT, des=None):
 bought("wheel_3in", "Compliant wheel, 3 x 1 in, 35A", "wheel_3in", "#2e7d46", "90 g", z=FRONT, x=RIGHT, des="AndyMark am-3946, 1/2 in hex")
 bought("wheel_4in", "Stealth wheel, 4 x 1 in, 40A", "wheel_4in", "#33363a", "0.25 lb", z=FRONT, x=RIGHT, des="4 x 1 in stealth wheel, 1/2 in hex")
 bought("gear_output", "MAXPlanetary 1/2 in hex output", "rev_21_2104", "#33363b", "0.3 lb", z=RIGHT, x=FRONT, des="REV-21-2104")
+# why: Vortexes, because the team has many of them (Travis, 2027-01-02). Seat is the face that bolts on, z runs into the motor
+bought("vortex", "NEO Vortex motor", "rev_21_1652", "#2a2c30", "0.99 lb", z=FRONT, des="REV-21-1652")
+bought("spark_flex", "SPARK Flex motor controller", "rev_11_2159", "#17181a", "0.25 lb", des="REV-11-2159")
+bought("vortex_stage", "MAXPlanetary Vortex input stage", "rev_21_2128", "#33363b", "0.15 lb", z=FRONT, des="REV-21-2128, in kit REV-21-2130")
+bought("vortex_coupler", "Vortex shaft, MAXPlanetary input coupler", "rev_21_2127", "#a9adb3", "0.15 lb", o="[0, -1.589 inch, 0]", z=FRONT, des="REV-21-2127, in kit REV-21-2130")
 bought("maxswerve", "REV MAXSwerve module (on the 2025 base)", "maxswerve", "#8d9298", "5 lb", des="")
 bought("belly_pan", "Belly pan (on the 2025 base)", "belly_pan_2025", "#c9cdd2", "4 lb", des="")
 bought("battery_holder", "Battery holder (on the 2025 base)", "battery_holder", "#24272c", "0.8 lb", des="")
@@ -241,8 +246,8 @@ GH = [(FEED[0] + math.cos(math.radians(a)), FEED[1] + math.sin(math.radians(a)))
 flat("intake_plate", "Intake side plate, 1/4 in plywood", ip, [("Shaft holes", 1.125, [IN, FEED]), ("Gearbox screws", .201, GH), ("Rail screws", .201, RI), ("Block screws", .201, cy)],
      "one plate holds both shafts, so it sets the chain's length. The same plate fits both sides, and only the left one uses the gearbox holes", slots=[(IDL(.9), IDL(1.5), .201)])
 
-# ---- Drive of the intake: one Kraken X60 at 9:1 on the feed shaft, and a chain to the front shaft
-it = Asm("intake", "INTAKE AND FEED", "One Kraken X60 at 9:1 on the feed shaft, #25 chain 1:1 to the front shaft")
+# ---- Drive of the intake: one NEO Vortex at 9:1 on the feed shaft, and a chain to the front shaft
+it = Asm("intake", "INTAKE AND FEED", "One NEO Vortex at 9:1 on the feed shaft, #25 chain 1:1 to the front shaft")
 it.plates("intake_plate", ("intake_plate", 8.5), ("intake_plate_left", -8.75))
 for sd, g_ in (("r", 1), ("l", -1)):
     for k, q in enumerate(RI): bolt(it, f"rail_screw_{sd}{k}", X(q, g_ * 7.5), (-g_, 0, 0), 1.75, 1.25)
@@ -288,10 +293,12 @@ part("chain_idler", "Chain idler, printed", PRINT, f"""  // why: takes up chain 
 """)
 it.own("chain_idler"); bolt(it, "idler_screw", X(IDL(io), 8.5), LEFT, 1.25, .81)
 # Gearbox stack, outside the left plate. Output face on the plate.
-# why: two 3:1 cartridges, because REV says a Kraken X60 shaft has to be cut short for a single one
+# why: two 3:1 cartridges from stock. The Vortex kit (REV-21-2130) has the input stage and the coupler
 gx = -8.75
-it.put("gear_output", "gear_output.part", X(FEED, gx - .375), RIGHT, FRONT); it.put("gear_cartridge_a", "rev_21_2101.asm", X(FEED, gx - 1.0), RIGHT, FRONT, "world"); it.put("gear_cartridge_b", "rev_21_2101.asm", X(FEED, gx - 1.5), RIGHT, FRONT, "world"); it.put("gear_input", "rev_21_2146.asm", X(FEED, gx - 2.125), RIGHT, FRONT, "world")
-it.put("intake_motor", "wcp_0940.asm", X(FEED, gx - 2.5), RIGHT, UP, "face")
+it.put("gear_output", "gear_output.part", X(FEED, gx - .375), RIGHT, FRONT); it.put("gear_cartridge_a", "rev_21_2101.asm", X(FEED, gx - 1.0), RIGHT, FRONT, "world"); it.put("gear_cartridge_b", "rev_21_2101.asm", X(FEED, gx - 1.5), RIGHT, FRONT, "world")
+MI = gx - 1.75 - .276                                                          # the motor's face, behind the input stage
+it.put("gear_input", "vortex_stage.part", X(FEED, MI), LEFT, UP); it.put("gear_coupler", "vortex_coupler.part", X(FEED, MI), LEFT, UP)
+it.put("intake_motor", "vortex.part", X(FEED, MI), LEFT, UP); it.put("intake_controller", "spark_flex.part", X(FEED, MI), LEFT, UP)
 for k, q in enumerate(GH): bolt(it, f"gearbox_screw_{k}", X(q, -8.5), RIGHT, .625)
 it.save()
 
@@ -304,7 +311,7 @@ sp = sp.intersection(Polygon([(-20, BEAM_T + .05), (40, BEAM_T + .05), (40, 60),
 ty = [(TIE[0] - .4 * C, TIE[1] + .4 * S_), (TIE[0] + .4 * C, TIE[1] - .4 * S_)]
 flat("shooter_plate", "Shooter side plate, 1/4 in plywood", sp, [("Shaft holes", 1.125, [TOP, BOT]), ("Motor screws", .201, ring(TOP, 1, 4, 52) + ring(BOT, 1, 4, 52)), ("Rail screws", .201, RS), ("Beam screws", .201, BK), ("Tie screws", .2, ty)],
      "one design for both sides. Each shaft has its motor on one side and a bearing on the other")
-sh = Asm("shooter", "SHOOTER", "Two Kraken X60s, each straight on its own shaft. Top motor on the left, bottom motor on the right")
+sh = Asm("shooter", "SHOOTER", "Two NEO Vortexes, each with its roller shaft running straight into the motor's hex bore. Top motor on the left, bottom motor on the right")
 sh.plates("shooter_plate", ("shooter_plate", 8.5), ("shooter_plate_left", -8.75))
 part("tie", "Cross tie, 2x2 lumber", LUMBER, f"""  // why: keeps the tops of the shooter plates apart. Cut it to the width of a ramp panel
   frame end = place(origin: {pt(X(TIE, 0))}, z: [1, 0, 0], x: {vec((0, -C, S_))})
@@ -317,11 +324,13 @@ for sd, g_ in (("r", 1), ("l", -1)):
     for k, q in enumerate(ty): bolt(sh, f"tie_screw_{sd}{k}", X(q, g_ * 8.75), (g_, 0, 0), 2, kind="wood_screw.part")
 for k, p, g_ in (("top", TOP, -1), ("bottom", BOT, 1)):                        # g_: the motor's side
     bearing(sh, k, p, -g_)
-    sh.put(f"{k}_motor", "wcp_0940.asm", X(p, g_ * 8.75), (-g_, 0, 0), UP, "face")
+    up7 = (0, math.cos(math.radians(97)), math.sin(math.radians(97)))           # turned 7 degrees, so its tapped holes meet the plate's
+    for w, f in (("motor", "vortex.part"), ("controller", "spark_flex.part")): sh.put(f"{k}_{w}", f, X(p, g_ * 8.75), (g_, 0, 0), up7)
     for j, q in enumerate(ring(p, 1, 4, 52)): bolt(sh, f"{k}_motor_screw_{j}", X(q, g_ * 8.5), (-g_, 0, 0), .5)
-    sh.put(f"{k}_adapter", "wcp_1118.asm", X(p, g_ * 7.95), RIGHT, FRONT, "middle"); sh.put(f"{k}_coupler", "am_1560.asm", X(p, g_ * 7.35), RIGHT, FRONT, "middle")
-    a, b = sorted((g_ * 7.25, -g_ * 9.1)); shaft(sh, f"{k}_shaft", p, a, b)
-    e = [(-g_ * CI, -g_ * 5), (g_ * 5, g_ * 6.58)]; stack(sh, k, p, "wheel_4in.part", W4, [tuple(sorted(v)) for v in e])
+    # why: the shaft slides through the plate into the motor, so its length can be off by 1/2 in. Two collars at the bearing keep it from sliding out
+    a, b = sorted((g_ * 10.5, -g_ * 9.45)); shaft(sh, f"{k}_shaft", p, a, b)
+    sh.put(f"{k}_outer_collar", "am_1526.asm", X(p, -g_ * 9.07), RIGHT, FRONT, "middle"); sh.put(f"{k}_motor_collar", "am_1526.asm", X(p, g_ * (8.5 - FL - .25)), RIGHT, FRONT, "middle")
+    stack(sh, k, p, "wheel_4in.part", W4, [(-CI, -5), (5, CI)])
 sh.save(); ra.save()
 
 # ---- Legs: posts on the side rails, a 2x4 across, gussets, and two printed stands that set the angle

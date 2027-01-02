@@ -21,7 +21,9 @@ A 2024 test robot: picks a note off the carpet and shoots it into the speaker. A
 
 Changed from the sketch:
 
-- Intake gearbox is 9:1 (two 3:1 cartridges), not 5:1. REV says a single cartridge needs the Kraken shaft cut.
+- Three NEO Vortex motors with SPARK Flex, not Krakens (Travis, 2027-01-02: the team has many of them).
+- Each shooter shaft runs through its plate into the Vortex's 1/2 in hex bore, so there is no coupler. Two collars at the bearing end hold it. It can be 19.5 to 21 in long.
+- Intake gearbox is 9:1 (two 3:1 cartridges) with the Vortex input kit, REV-21-2130. Free speed at the wheels is 118 in/s (calculated).
 - Four laser cut gussets hold the posts. The sketch's 1x2 braces had nothing to bolt to.
 - The feed roller is 1/4 in closer to the ramp and the front roller about 0.1 in up and out. The sketch page still shows the old places.
 

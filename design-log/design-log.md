@@ -32,3 +32,4 @@
 | 2027-01-02 | Rapid React | Found while fixing the stops: the new stop tube sat in the path of the roller motor at 12 degrees | Check every joint's whole travel after adding a part, not only the named positions |
 | 2027-01-02 | Crescendo Alpha | The first sketch used a new frame | Build alpha robots on the 2025 drive base, which the team has for prototyping |
 | 2027-01-02 | Crescendo Alpha | The note had to climb over a bumper at the intake, which made the ramp steep | Alpha robots don't need bumpers. Leave off the one that is in the way |
+| 2027-01-02 | Crescendo Alpha | The motors were Kraken X60s | Use NEO Vortex motors on alpha robots. The team has many of them |

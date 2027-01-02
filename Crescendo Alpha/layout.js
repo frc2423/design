@@ -27,7 +27,7 @@ parts.brace={n:'Brace, 1x2 lumber',k:'printed',s:'bar',pl:'side',g:'legs',u:pu-1
 const und=x=>r2(T[1]+(T[0]-x)*Math.tan(A*R)-.5/c);
 Q('stand','Printed stand, sets the '+A+'° angle','printed',[[12,4.75],[13,4.75],[13,und(13)],[12,und(12)]],4,7,{g:'legs',mir:true,c:'blue'});
 const M=(id,nm,ref,d,w0,w1)=>parts[id]={n:nm,k:'motor',s:'circle',pl:'side',g:parts[ref].g,u:parts[ref].u,v:parts[ref].v,d,w0,w1,fine:true};
-M('m_feed','Intake motor, Kraken X60 and 9:1','feed_r',2.4,8.8,15.5);M('m_top','Top shooter motor, Kraken X60','sh_top',2.4,8.8,12.4);M('m_bot','Bottom shooter motor, Kraken X60','sh_bot',2.4,-12.4,-8.8);
+M('m_feed','Intake motor, NEO Vortex and 9:1','feed_r',2.4,8.8,15.5);M('m_top','Top shooter motor, NEO Vortex','sh_top',2.4,8.8,12.4);M('m_bot','Bottom shooter motor, NEO Vortex','sh_bot',2.4,-12.4,-8.8);
 parts.chain={n:'Chain, #25',k:'belt',s:'belt',pl:'side',g:'deck',of:['spr1','spr2'],w0:-9.4,w1:-9.1,fine:true,d:0,t1:16,t2:16};
 for(const[i,r]of[['spr1','feed_r'],['spr2','in_r']])parts[i]={n:'Sprocket, 16T',k:'roller',s:'circle',pl:'side',g:'deck',u:parts[r].u,v:parts[r].v,d:1.28,w0:-9.4,w1:-9.1,fine:true};
 B('battery','Battery, where the 2025 robot has it','elec',-4.75,4.2,7.1,6.6,8.6,11.9,{g:'elec',c:'black',lb:13.35});
