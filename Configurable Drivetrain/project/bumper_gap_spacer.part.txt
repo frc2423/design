@@ -5,7 +5,7 @@ part "Bumper Gap Spacer" {
   color "#eaeaea"
   made by print
   or made by machine, material "Polycarbonate" (density: 1200 kg/m3)
-  param gap = 0.3 inch in 0.05..1.5 inch "Bumper gap to fill"
+  param gap = 0.3 inch in 0.02..1 inch "Bumper gap to fill"
   // The team's spacer, redrawn so its thickness follows the bumper gap. X runs along the rail with the frame corner at 0, and Y points at the bumper
   sketch plan on xy(-1 inch) {
     strip = rect(4.166 inch, gap, center: [-2.167 inch, gap / 2])
