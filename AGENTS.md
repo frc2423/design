@@ -23,7 +23,9 @@ These come from the team's design reviews. Each row in `design-log/design-log.md
 
 - Use WCP bearing blocks on every elevator, placed as on the 2025 robot. Fit the blocks the team already has first. Four older WCP-0199 blocks are on hand. They plug into the end of a 1/16 in wall tube and need a 1/4 in gap between tubes. WCP-0897 needs 1/2 in.
 - On the 2023 robot the team chose rope for the second stage, in a closed loop over a pulley at each end of the middle stage, like the 2025 elevator. Start from that on similar lifts.
-- A one-piece Onyx print is fine for a rope pulley mount, and better than plates plus spacers because it has fewer parts to assemble (Travis, 2027-01-02). Hold the axle on both sides, print it solid with the layers along the pull, and check its strength. Use flat laser-cut plate where a print comes out too weak. Keep the pulley low and over the middle of its rail, since a pull beside the rail twists a print apart between its layers. Start from the 2025 robot's rope pulley mounts. Give a mount that is pulled above its rail a long foot, with screws far apart, so that it can't tip.
+- Make each rope pulley mount as one solid Onyx print, as on the 2023 robot. The team trusts a print here, and it replaces a block, a spacer and two plates. Lay the pulley flat in a slot, low and over the middle of its rail, with the axle held on both sides. A pull beside the rail twists a print apart between its layers. Use the 2025 robot's pulley mounts for reference.
+- Give a mount that is pulled above its rail a long foot, with screws far apart, so that it can't tip. Estimate its strength in the orientation it will be printed, and pull-test the first print before trusting it.
+- Put a flat metal plate on the outside of a printed block that holds a chain axle, so that the block can't twist when the lift pulls.
 - Line the base of the lift up with the drivetrain's frame rails. Change the size of either one to get there.
 
 ### Joints
@@ -41,13 +43,16 @@ These come from the team's design reviews. Each row in `design-log/design-log.md
 
 ### Plates and parts
 
-- Choose the shop's method before the shape: flat laser-cut plate or an Onyx print. A stronger part that the team can't make is not a solution. (Travis, 2027-01-02)
+- Choose the shop's method before the shape: flat laser-cut plate or an Onyx print. A stronger part that the team can't make is not a solution.
+- Where a print is strong enough, merge neighboring parts into one print, so that there is less to assemble.
 - Lightening ribs are 0.140 in to each side of the centerline between holes, so 0.280 in wide. See [Part Lighten defaults](#team-2471-part-lighten-defaults). Lighten after the design review, and check strength again afterward.
 - The team's choices of electronics, tube, shaft, gears and chain are in [Owned Parts](Owned%20Parts/README.md). The 2025 and 2026 robots have been stripped for parts, so ask before planning to use more from them.
 
 ### Working with the team
 
 - When a design is liked, keep its layout and add a separate mechanism for the missing job. Don't replace what works.
+- When a second mechanism picks up a game piece, let it hand the piece to the main claw, so that one mechanism scores.
+- Look at the team's 2025 and 2026 robots for a proven version before designing a new mechanism.
 - Show the 2D sketch and wait for approval before building in 3D.
 - Check moving mechanisms at every height and angle again after adding screws, brackets or wires.
 
