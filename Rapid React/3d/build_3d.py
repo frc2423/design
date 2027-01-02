@@ -346,8 +346,31 @@ def post(A, k, x, px, z0, z1, wall="0.0625 inch", **o):
     A.both(k, "tube.part", (x, px, (z0 + z1) / 2), z=FRONT, x=UP, frame="middle", length=i(z1 - z0), wall=wall, **o)
     for s, g in (("right", 1), ("left", -1)): plug(A, f"{k}_plug_{s}", (g * x, px, z0), UP)
 post(fr, "arm_post", ARM_X - 1.4, CROSS_ARM, 3.75, 10.25, "0.125 inch", axles=1, axle=i(PV[1] - 7.0))
-post(fr, "shooter_post_rear", 6.0 - .125, *POST_R)
-post(fr, "shooter_post_front", 6.0 - .125, *POST_F)
+POST_X = 6.0 - .125
+post(fr, "shooter_post_rear", POST_X, *POST_R, "0.125 inch")
+post(fr, "shooter_post_front", POST_X, *POST_F, "0.125 inch")
+# Side to side bracing of the shooter's uprights (Travis, 2027-01-02): foot gussets, two cross tubes and a brace plate
+def flat_xz(name, title, shape, y0, holes, cut=(), why=""):
+    """A flat 1/8 in plate in the front plane. Its middle is at Y y0."""
+    row = lambda g: ", ".join(pt(q) for q in ring(g))
+    b = f"  // why: {why}\n  sketch outline_plan on xz({i(FLAT * y0)}) {{ outline = polygon([{row(shape.simplify(.008).exterior)}]) }}\n  plate = extrude(outline_plan, 0.125 inch, both: true)\n"
+    if cut: b += "  // Pockets between the ribs, to save weight\n  sketch pocket_plan on xz {\n" + "".join(f"    p{k} = polygon([{row(g.exterior)}])\n" for k, g in enumerate(cut)) + "  }\n  pockets = cut(pocket_plan)\n"
+    part(name, title, ALU, b + f"  // Screws, #10\n  sketch screws_plan on xz {{ dots = repeat(circle(d: 0.201 inch), at: [{', '.join(pt(q) for q, _, _ in holes)}]) }}\n  screws = cut(screws_plan)\n")
+FLAT = -1                                        # the xz plane faces back, toward -Y
+for nm, y0, xs in (("front", 12.9375, (4.5, 6.5)), ("rear", 1.4375, (4.25, 6.75))):
+    gh_ = [((x, z), .201, "") for x in xs for z in (2.25, 3.25)] + [((POST_X, z), .201, "") for z in (5.5, 7.5, 9.5)]
+    wires_ = [(6.72, 3.75), (6.3, 6.4)], [(5.45, 7.0), (5.3, 4.5)]                      # leaves room for the main battery wire and a CAN wire
+    g_ = Polygon([(xs[0] - .35, 1.9), (xs[1] + .35, 1.9), (xs[1] + .35, 3.45)] + wires_[0] + [(6.3, 9.9), (5.45, 9.9)] + wires_[1] + [(xs[0] - .35, 3.6)])
+    flat_xz(f"foot_gusset_{nm}", "Foot gusset for a shooter post, 1/8 in aluminum", soften(g_, .12), y0, gh_, why="one screw in a tube plug lets the post rock sideways. Its feet are screws 2 in or more apart")
+fr.own("foot_gusset_front", "foot_gusset_rear", mirror=True)
+TIES = (13.5, 20.5)                              # the lower one leaves the battery room to lift out over the bumper
+for nm, z in zip(("low", "high"), TIES):
+    fr.put(f"front_tie_{nm}", "tube.part", (0, POST_F[0], z), frame="middle", length=i(2 * SP)); plug(fr, f"front_tie_{nm}_plug_right", (SP, POST_F[0], z), LEFT); plug(fr, f"front_tie_{nm}_plug_left", (-SP, POST_F[0], z), RIGHT)
+bh = [((x, z), .201, "") for x in (-4, -1.5, 1.5, 4) for z in TIES]
+bs = box(-5.15, TIES[0] - .4, 5.15, TIES[1] + .4).buffer(-.3).buffer(.3)
+bn = {f"{a}{b}": ((x, z), .3) for a, z in zip("lh", TIES) for b, x in enumerate((-4, -1.5, 1.5, 4))}; bn["c"] = ((0, sum(TIES) / 2), .3)
+flat_xz("front_brace", "Front brace plate, 1/8 in aluminum", bs, 12.9375, bh, pockets(bs, bh, bn, [("l0", "c"), ("l3", "c"), ("h0", "c"), ("h3", "c")], edge=.28), why="keeps the two front posts and their ties square, so the shooter can't rack sideways")
+fr.own("front_brace")
 # Arm tower: one plate carries the arm's axle, the back stop, the intake's pivot and its stow stop
 STOP = Y.arm_pt(Y.OFF - 1.0, 9, Y.ARM_BACK)
 STOW_STOP = (-8.3, 17.9)
@@ -518,7 +541,7 @@ RAMP_S = [pol(FEED, r_out, a) for a in (-82, -48, -14)]
 HOOD_S = [(FLY[0] - r_out, FLY[1] - 1.6), pol(FLY, r_out, 176)]
 TOP_S = pol(FLY, r_out, 90 + Y.EXIT + 1)
 FRONT_S = [(12.6, 15.2), (9.95, 20.3)]
-bolts_r = [(POST_R[0], z) for z in (8.25, 12.25, 16.25, 22.25)]; bolts_f = [(POST_F[0], z) for z in (13.25, 16.25, 20.25)]
+bolts_r = [(POST_R[0], z) for z in (8.5, 12.5, 16.5, 22.5)]; bolts_f = [(POST_F[0], z) for z in (TIES[0], 16.5, TIES[1])]      # on the posts' 1/2 in hole grid
 STUBS = [(TX, 12.5), (TX, 24.5)]
 CROSSB = (-.15, 24.6)
 sp = unary_union([hull((R1, .85), (RAMP_S[0], .5)), hull((R1, .85), (FEED, .85)), hull((RAMP_S[0], .5), (RAMP_S[1], .5)), hull((RAMP_S[1], .5), (bolts_f[0], .45)), hull((FEED, .85), (CROSSB, .6)), hull((CROSSB, .6), (TOP_S, .7)), hull((FEED, .85), (RAMP_S[0], .5), (RAMP_S[1], .5), (bolts_f[0], .45), (bolts_f[2], .45), (FLY, .95), (TOP_S, .7), (CROSSB, .6))])

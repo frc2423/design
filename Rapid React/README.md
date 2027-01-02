@@ -70,7 +70,7 @@ The hood is fixed in use and bolts at 66 to 80 degrees above level, drawn at 72.
 
 | Rule | Limit | Design |
 |---|---|---|
-| R103 weight without battery and bumpers | 125 lb | about 102, added up from the 3D model. Modules, wires and screws in it are guesses |
+| R103 weight without battery and bumpers | 125 lb | about 104, added up from the 3D model. Modules, wires and screws in it are guesses |
 | R104 start height | 52 | 37.93 |
 | G106 height in the hangar zone | 66 | 64.7 |
 | G107 reach past the frame | 16 | 13.95, intake down |
@@ -107,6 +107,7 @@ Checked on 2027-01-01:
 - A 9.5 in cargo in steps from the carpet to the shot. It touches only rollers, wheels, ramp, hood and guides. With two held, the intake has to sit 12 degrees down.
 - Stress, in 6061: arm tower under 275 lb from the old bar on one side (1.65 against buckling, 1.7 in strength, target 1.5), arm tower with the robot hanging (3.3, target 2), hook (7, target 2).
 - **Intake landing fails.** Travis asked for solid 1/4 in polycarbonate intake plates on 2027-01-01. Under the same 275 lb one plate alone buckles at about 5% of the load (factor 0.05, target 1.5). The crash bar ties the two plates together, which the test leaves out, but that can't close the gap. A 3/8 in aluminum arm from the pivot collar to the crash bar beside each plate passed a first test on its own (2.9). It isn't in the model: Travis decides.
+- **Shooter uprights** (Travis, 2027-01-02: add structure for stiffness): the four posts are 1/8 in wall tube now, each with a flat gusset at its foot. Two cross tubes and a brace plate keep the front pair square. By frame formulas the front pair alone gets about 35 times stiffer side to side. That assumes tight joints, so a real robot will gain less. The battery still lifts out over the front bumper, with 0.35 in to spare under the lower cross tube.
 - **How it's made** (Travis, 2027-01-02: no 3 axis metal machining, only flat laser cut parts and Onyx prints): every custom metal part is flat 6061 plate cut by laser, with holes drilled to size, or stock tube cut to length. 7075 was dropped because it is poorly suited to laser cutting. Pulleys, roller plugs, stops and the battery tray are Onyx prints. The polycarbonate plates, ramp, hood and guides are flat cut sheet, and the last three are then bent. The swerve corners, lowering blocks and bumper spacers come from the shared drivetrain, which lists them as prints.
 - Ribs are 0.28 in wide, 0.14 in each side of the center line between holes, on the shooter and hopper plates. The arm towers keep wider ribs for the landing.
 
