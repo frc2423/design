@@ -10,8 +10,8 @@ C('feed_r','Feed wheels, 3 in compliant','roller',S.feed,3.0,3,-7,7,{g:'deck'});
 C('sh_top','Top shooter wheels, 4 in','roller',S.shoot,3.75,4,-6.5,6.5,{g:'shooter'});
 C('sh_bot','Bottom shooter wheels, 4 in','roller',S.shoot,-1.75,4,-6.5,6.5,{g:'shooter'});
 Q('tube','Sloped rail, punched 2x1','frame',rect(1.5,26,-0.25,1.75),7.5,8.5,{g:'deck',mir:true});
-Q('deck1','Deck panel 1, plywood','printed',rect(0,10.5,-0.5,-0.25).map(p=>p),-8.5,8.5,{g:'deck',c:'wood'});
-Q('deck2','Deck panel 2, plywood','printed',rect(10.5,21,-0.5,-0.25),-8.5,8.5,{g:'deck',c:'wood'});
+Q('deck1','Deck panel 1, plywood','printed',rect(0,10.25,-0.5,-0.25).map(p=>p),-8.5,8.5,{g:'deck',c:'wood'});
+Q('deck2','Deck panel 2, plywood','printed',rect(10.25,20.5,-0.5,-0.25),-8.5,8.5,{g:'deck',c:'wood'});
 Q('lip','Flexible lip, 1/16 polycarbonate','poly',[P(0,-0.25),P(1,-0.25),P(1,-0.31),[22.75,0.2],[22.8,0.26]],-7.5,7.5,{g:'deck'});
 const ip=[P(-0.6,1.3),P(-0.9,2.9),P(-0.1,4.1),P(1.6,4.6),P(12,4.6),P(13.6,3.6),P(13.6,-0.25),P(1,-0.25)];
 Q('in_plate','Intake side plate, plywood','plate',ip,8.5,8.75,{g:'deck',mir:true});
@@ -56,5 +56,5 @@ delete s.dims.w;
 fs.writeFileSync('crescendo-alpha.json',JSON.stringify(s,null,1));
 // stock check: smallest rectangle round each laser part
 const rectOf=pts=>{let b;for(let a=0;a<180;a++){const q=pts.map(([x,y])=>[x*Math.cos(a*R)+y*Math.sin(a*R),-x*Math.sin(a*R)+y*Math.cos(a*R)]),w=Math.max(...q.map(p=>p[0]))-Math.min(...q.map(p=>p[0])),h=Math.max(...q.map(p=>p[1]))-Math.min(...q.map(p=>p[1]));if(w<=19.25&&h<=10.5&&(!b||w*h<b[0]*b[1]))b=[w,h].map(r2)}return b||'TOO BIG'};
-console.log('intake plate',rectOf(ip),'shooter plate',rectOf(sp),'deck 17 x 10.5, board 19 x 10.2');
+console.log('intake plate',rectOf(ip),'shooter plate',rectOf(sp),'deck 17 x 10.25, board 19 x 10.2');
 const d=(a,b)=>r2(Math.hypot(parts[a].u-parts[b].u,parts[a].v-parts[b].v));console.log('in-feed',d('in_r','feed_r'),'chain links',d('in_r','feed_r')*8+16,'feed-sh',d('feed_r','sh_top'),'exit',P(24,1));
